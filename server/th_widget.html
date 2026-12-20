@@ -1,0 +1,2763 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aion2trade</title>
+<link rel="icon" type="image/png" href="/favicon.png?v=4">
+<link rel="apple-touch-icon" href="/favicon.png?v=4">
+<style>
+:root{
+  --bg:#10151f; --bg2:#171e2c; --bg3:#1e2738; --line:#2a3550;
+  --tx:#dce4f2; --tx2:#8b98b3; --up:#ef6f63; --dn:#4cb877; --ac:#e8b34b;
+}
+html[data-theme="light"]{
+  --bg:#eef1f6; --bg2:#ffffff; --bg3:#e7ecf4; --line:#c5cfdd;
+  --tx:#1f2937; --tx2:#5b6a80; --up:#d64545; --dn:#189a54;
+}
+/* 自訂背景圖時, 卡片表面改半透出圖片 */
+html.hasbg{ --bg2:rgba(23,30,44,.78); --bg3:rgba(30,39,56,.72); }
+html.hasbg[data-theme="light"]{ --bg2:rgba(255,255,255,.84); --bg3:rgba(231,236,244,.8); }
+*{box-sizing:border-box;margin:0;padding:0}
+html{height:100%; background:transparent}
+body{
+  height:100%;
+}
+#frame{
+  position:relative;
+  height:100%;
+  background:var(--bg); color:var(--tx);
+  background-size:cover; background-position:center;
+  border:1px solid var(--line); border-radius:16px;
+  font:13px/1.5 "Microsoft JhengHei",system-ui,sans-serif;
+  display:flex; flex-direction:column; overflow:hidden;
+  user-select:none;
+}
+/* ===== 標題列 (Tauri 拖曳區) ===== */
+#hdr{
+  display:flex; align-items:center; gap:6px;
+  padding:6px 8px; background:var(--bg2);
+  border-bottom:1px solid var(--line);
+  flex:0 0 auto; cursor:move;
+}
+#hdr .ttl{font-weight:bold; font-size:13px; color:var(--ac); letter-spacing:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
+#hdr .hdrlogo{height:24px; width:auto; flex:0 0 auto; filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff) drop-shadow(1px 1px 0 #fff) drop-shadow(-1px -1px 0 #fff) drop-shadow(1px -1px 0 #fff) drop-shadow(-1px 1px 0 #fff)}
+#hdr .sp{flex:1}
+#stbar{display:flex; gap:8px; align-items:center; padding:3px 12px 1px;}
+#stbar .stchip{display:inline-flex; align-items:center; gap:5px; padding:1px 9px; border-radius:11px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.09); font-size:11px; color:var(--tx2); white-space:nowrap; cursor:default;}
+#stbar .stchip .dot{width:7px; height:7px; border-radius:50%; background:#666; flex:0 0 auto;}
+#stbar .stchip.on .dot{background:#4ade80; box-shadow:0 0 5px rgba(74,222,128,.8);}
+#stbar .stchip.off .dot{background:#f87171; box-shadow:0 0 5px rgba(248,113,113,.8);}
+#stbar .stchip.on{color:#bfe9cf;}
+#stbar .stchip.off{color:#f3b4b4;}
+.hbtn{
+  background:var(--bg3); color:var(--tx); border:1px solid var(--line);
+  border-radius:6px; padding:4px 11px; cursor:pointer; font-size:13px;
+}
+.hbtn:hover{border-color:var(--ac)}
+.hbtn.wclose:hover{border-color:var(--up); color:var(--up)}
+#who{
+  flex:0 0 24px; width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center;
+  background:var(--ac); color:#141414; font-size:12px; font-weight:bold;
+  border-radius:50%; cursor:pointer; user-select:none;
+}
+#who:hover{filter:brightness(1.15)}
+#whomenu{position:absolute; top:36px; right:8px; z-index:60; background:#1a2233; border:1px solid rgba(255,255,255,.14); border-radius:8px; padding:5px; box-shadow:0 8px 20px rgba(0,0,0,.55); min-width:140px;}
+#whouser{font-size:12px; color:var(--tx2); padding:4px 8px 6px; border-bottom:1px solid rgba(255,255,255,.08); margin-bottom:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+#mlogout{display:block; width:100%; text-align:left; background:none; border:none; color:#f3b4b4; font-size:12px; padding:6px 8px; border-radius:6px; cursor:pointer; font-family:inherit;}
+#mlogout:hover{background:rgba(255,255,255,.08);}
+#mprofile{display:block; width:100%; text-align:left; background:none; border:none; color:#bcd3ff; font-size:12px; padding:6px 8px; border-radius:6px; cursor:pointer; font-family:inherit;}
+#mprofile:hover{background:rgba(255,255,255,.08);}
+#profov{position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:90; display:flex; align-items:center; justify-content:center;}
+#profcard{background:#1a2233; border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:16px; width:250px; display:flex; flex-direction:column; gap:9px; align-items:center; box-shadow:0 12px 32px rgba(0,0,0,.6);}
+#pavwrap{position:relative; width:80px; height:80px; cursor:pointer; border-radius:50%; padding:3px; background:conic-gradient(from 200deg,#4f8ef7,#8b5cf6,#e8b34b,#4f8ef7);}
+#pavwrap img,#pavph{width:100%; height:100%; border-radius:50%; object-fit:cover; background:#0d1117; display:flex; align-items:center; justify-content:center; font-size:28px; color:#8b96a8; border:3px solid #141b29;}
+#pcam{position:absolute; right:0; bottom:0; width:24px; height:24px; border-radius:50%; background:#2b6cb0; border:2px solid #141b29; display:flex; align-items:center; justify-content:center; font-size:11px;}
+.ptip{color:#8b96a8; font-size:10px; text-align:center; margin:-3px 0 0;}
+#profcard input{width:100%; box-sizing:border-box; background:#0d1117; border:1px solid rgba(255,255,255,.14); color:#fff; padding:8px 10px; border-radius:8px; font-size:13px; font-family:inherit;}
+#profcard input:focus{outline:none; border-color:#4f8ef7;}
+#profcard input[type=date]{color-scheme:dark;}
+#pmail{color:#8b96a8; font-size:11px;}
+#perr{color:#e5534b; font-size:11px; min-height:14px; text-align:center;}
+.pbtns{display:flex; gap:8px; width:100%;}
+.pbtns button{flex:1; padding:8px 0; border-radius:8px; border:1px solid rgba(255,255,255,.14); background:#0d1117; color:#fff; font-size:13px; cursor:pointer; font-family:inherit;}
+.pbtns button:hover{background:rgba(255,255,255,.08);}
+#psave{background:linear-gradient(135deg,#2b6cb0,#4f8ef7); border:none; font-weight:600;}
+#psave:hover{background:linear-gradient(135deg,#2b6cb0,#5f9bff);}
+/* ===== 主體 ===== */
+#main{flex:1 1 auto; overflow-y:auto; padding:8px; display:none; flex-direction:column; gap:8px}
+#main::-webkit-scrollbar{width:8px}
+#main::-webkit-scrollbar-thumb{background:var(--line); border-radius:4px}
+.card{background:var(--bg2); border:1px solid var(--line); border-radius:8px; padding:8px}
+.card h4{font-size:12px; color:var(--tx2); font-weight:normal; margin-bottom:6px; display:flex; align-items:center; gap:6px}
+.card h4 .r{margin-left:auto; color:var(--tx2); font-size:11px}
+/* 基納 + 大盤磁貼 */
+.tiles{display:flex; gap:6px; flex-wrap:wrap}
+.tile{
+  flex:0 1 45%; min-width:120px; background:var(--bg3); border:1px solid var(--line);
+  border-radius:8px; padding:6px 8px;
+}
+.tile .tn{font-size:11px; color:var(--tx2)}
+.tile .tv{font-size:15px; font-weight:bold}
+.tile .tc{font-size:11px}
+.up{color:var(--up)} .dn{color:var(--dn)} .flat{color:var(--tx2)}
+/* 大盤追踪卡片 */
+.mkcards{display:flex; gap:6px; flex-wrap:wrap; margin-top:6px}
+.mkcards .tile{position:relative; padding-right:18px}
+.mkrm{position:absolute; top:2px; right:2px; border:none; background:none; color:var(--tx2); cursor:pointer; font-size:11px; line-height:1; padding:3px 5px}
+.mkrm:hover{color:var(--up)}
+.mkadd{flex:0 1 45%; min-width:120px; background:var(--bg3); border:1px dashed var(--line); border-radius:8px; padding:6px 8px; text-align:center; color:var(--tx2); cursor:pointer; font-size:12px; display:flex; align-items:center; justify-content:center}
+.mkadd:hover{border-color:var(--ac); color:var(--ac)}
+#mkpopwrap:not(:empty){margin-top:6px}
+.mkpick{width:100%; background:var(--bg3); color:var(--tx); border:1px solid var(--line); border-radius:6px; padding:4px 6px; font-size:12px; font-family:inherit; cursor:pointer}
+.mknote{font-size:11px; color:var(--tx2); padding:4px 2px}
+/* 關注清單 */
+.addbox{margin-bottom:6px}
+#q{
+  width:100%; background:var(--bg3); border:1px solid var(--line); border-radius:6px;
+  color:var(--tx); padding:5px 8px; font-size:12px; outline:none;
+}
+#q:focus{border-color:var(--ac)}
+#qres{display:none; margin-top:4px; background:var(--bg3); border:1px solid var(--line); border-radius:6px; overflow:hidden}
+.qrow{display:flex; align-items:center; gap:6px; padding:4px 6px; cursor:pointer; border-bottom:1px solid var(--line)}
+.qrow:last-child{border-bottom:none}
+.qrow:hover{background:var(--bg2)}
+.qrow img{width:20px; height:20px; flex:0 0 20px; image-rendering:pixelated}
+.qrow .qn{flex:1 1 auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px}
+.qrow .qadd{color:var(--ac); font-weight:bold; flex:0 0 auto}
+.qrow.qdone{cursor:default; opacity:.55}
+.qempty{padding:6px 8px; color:var(--tx2); font-size:12px}
+#wlist{display:flex; flex-direction:column; gap:4px}
+.wrow{
+  display:flex; align-items:center; gap:6px; background:var(--bg3);
+  border:1px solid var(--line); border-radius:6px; padding:4px 6px;
+  position:relative;
+}
+.wrow img{width:22px; height:22px; flex:0 0 22px; image-rendering:pixelated}
+.wrow .wn{flex:1 1 auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px}
+.wrow .wp{font-weight:bold; font-size:13px}
+.wrow .wm{font-size:10px; color:var(--tx2); flex:0 0 auto; max-width:74px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.wdel{
+  flex:0 0 auto; cursor:pointer; color:var(--tx2); font-size:13px; line-height:1;
+  padding:2px 4px; border-radius:4px;
+}
+.wdel:hover{color:var(--up); background:var(--bg2)}
+.wempty{color:var(--tx2); font-size:12px; padding:6px 2px}
+/* ===== 到價提醒 ===== */
+.wbell{cursor:pointer; flex:0 0 auto; font-size:12px; color:var(--tx2); padding:2px; line-height:1}
+.wbell:hover{color:#f7b731}
+.wbell.has{color:#f7b731}
+.wpop{
+  position:absolute; top:calc(100% + 3px); right:4px; z-index:40; width:220px;
+  background:var(--bg2); border:1px solid var(--line); border-radius:10px;
+  padding:8px 10px; box-shadow:0 8px 22px rgba(0,0,0,.5);
+}
+.wpop .ph{font-size:12px; font-weight:bold; margin-bottom:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.wpop .phint{font-size:10.5px; color:var(--tx2); margin-bottom:6px; line-height:1.4}
+.wpop input{
+  width:100%; box-sizing:border-box; background:var(--bg3); color:var(--tx);
+  border:1px solid var(--line); border-radius:6px; padding:4px 6px; font-size:12.5px;
+}
+.wpop .pbtns{display:flex; gap:6px; margin-top:6px; justify-content:flex-end}
+.wpop .pbtns button{
+  border:1px solid var(--line); background:var(--bg3); color:var(--tx);
+  border-radius:6px; padding:3px 9px; font-size:11.5px; cursor:pointer;
+}
+.wpop .pbtns button.prim{background:var(--ac); border-color:var(--ac); color:#111; font-weight:bold}
+.wpop .pbtns button.dgr:hover{color:var(--up); border-color:var(--up)}
+#toasts{position:fixed; top:40px; left:10px; right:10px; z-index:300; display:flex; flex-direction:column; gap:6px; pointer-events:none}
+.toast{
+  pointer-events:auto; display:flex; align-items:center; gap:8px;
+  background:var(--bg2); border:1px solid #f7b731; border-radius:10px;
+  padding:7px 10px; box-shadow:0 8px 22px rgba(0,0,0,.55); cursor:pointer;
+  animation:tin .25s ease-out;
+}
+@keyframes tin{from{opacity:0; transform:translateY(-8px)}to{opacity:1; transform:none}}
+.toast img{width:22px; height:22px; flex:0 0 22px; image-rendering:pixelated}
+.toast .tb{flex:1 1 auto; min-width:0; font-size:11.5px; line-height:1.5}
+.toast .tb b{font-size:12px}
+.toast .tb .nums{font-family:Consolas,monospace}
+.toast .tx{flex:0 0 auto; color:var(--tx2); font-size:12px; padding:2px}
+.toast:hover .tx{color:var(--tx)}
+/* 狀態 */
+#status{font-size:11px; color:var(--tx2); text-align:center; padding:2px 0 6px}
+#status.err{color:var(--up)}
+/* ===== 登入頁 ===== */
+#login{
+  flex:1 1 auto; display:none; flex-direction:column; justify-content:safe center;
+  align-items:center; padding:20px; gap:10px; overflow-y:auto;
+}
+#login .logo{font-size:22px; font-weight:bold; color:var(--ac); letter-spacing:2px}
+#login .lglogo{width:170px; height:auto; margin-bottom:14px}
+@media (max-height:600px){
+  #login{padding:10px; gap:7px}
+  #login .lglogo{width:100px; margin-bottom:4px}
+  #login .sub{margin-bottom:2px}
+}
+#login .sub{color:var(--tx2); font-size:12px; margin-bottom:8px}
+#login input{
+  width:220px; background:var(--bg3); border:1px solid var(--line); border-radius:6px;
+  color:var(--tx); padding:7px 10px; font-size:13px; outline:none;
+}
+#login input:focus{border-color:var(--ac)}
+#login .avrow{display:flex; align-items:center; gap:10px; width:220px; margin-bottom:2px}
+#login .avwrap{position:relative; width:52px; height:52px; flex:0 0 52px; cursor:pointer; border-radius:50%; padding:2px; background:conic-gradient(from 200deg,#4f8ef7,#8b5cf6,#e8b34b,#4f8ef7); transition:transform .15s}
+#login .avwrap:hover{transform:scale(1.06)}
+#login .avwrap img,#login .avwrap .avph{width:100%; height:100%; border-radius:50%; object-fit:cover; background:var(--bg3); display:flex; align-items:center; justify-content:center; font-size:20px; color:var(--tx2); border:2px solid var(--bg)}
+#login .avwrap .avcam{position:absolute; right:0; bottom:0; width:17px; height:17px; border-radius:50%; background:#2b6cb0; border:2px solid var(--bg); display:flex; align-items:center; justify-content:center; font-size:9px}
+#login .avrow input{flex:1; min-width:0; width:auto}
+#login .coderow{display:flex; gap:6px; width:220px}
+#login .coderow input{flex:1; width:auto; min-width:0}
+#login .coderow button{
+  flex:none; width:92px; padding:7px 0; border:1px solid var(--line); border-radius:6px;
+  background:var(--bg3); color:var(--tx); font-size:12px; font-weight:bold; cursor:pointer;
+}
+#login .coderow button:disabled{opacity:.55; cursor:default}
+#login .btns{display:flex; gap:8px}
+.lbtn{
+  width:106px; padding:7px 0; border:none; border-radius:6px; cursor:pointer;
+  font-size:13px; font-weight:bold;
+}
+#lgobtn{background:var(--ac); color:#1a1408}
+#regbtn{background:var(--bg3); color:var(--tx); border:1px solid var(--line)}
+#lgerr{color:var(--up); font-size:12px; min-height:18px}
+#login .hint{color:var(--tx2); font-size:11px}
+/* ===== 重設密碼模式 ===== */
+#login #lnp{display:none}
+#login.reset #lnp{display:block}
+#login.reset #lu,#login.reset #lp,#login.reset .avrow,#login.reset #loginhint{display:none}
+#rstbtn{display:none; background:var(--ac); color:#1a1408}
+#login.reset #rstbtn{display:inline-block}
+#login.reset #lgobtn,#login.reset #regbtn{display:none}
+#login .forgot{color:var(--tx2); font-size:12px; cursor:pointer; text-decoration:underline}
+#login .forgot:hover{color:var(--ac)}
+a{color:var(--ac)}
+/* ===== 工具列 + 內嵌面板 (打造計算機/基納比價) ===== */
+.toolrow{display:flex; gap:6px; flex-wrap:wrap}
+.toolbtn{
+  flex:1; background:var(--bg3); border:1px solid var(--line); border-radius:8px;
+  color:var(--tx); padding:8px 4px; font-size:13px; cursor:pointer; font-family:inherit;
+}
+.toolbtn:hover{border-color:var(--ac)}
+#brktool{flex:1 1 100%}
+/* ===== ⚔️ 突7模擬器 panel ===== */
+.bk-intro{border:1px solid var(--line); background:var(--bg3); border-radius:8px; padding:8px; font-size:11px; color:var(--tx2); line-height:1.7; margin-bottom:10px}
+.bk-intro b{color:var(--tx)}
+.bk-row{display:grid; grid-template-columns:76px 1fr; gap:8px; align-items:center; margin-bottom:8px}
+.bk-lab{font-size:12px; color:var(--tx2); text-align:right}
+.bk-vals{display:flex; gap:6px; align-items:center; min-width:0}
+.bk-vals .psel, .bk-vals .pinput{flex:1 1 auto; width:auto; min-width:0}
+.bk-unit{font-size:11px; color:var(--tx2); flex:none}
+.bk-note{font-size:11px; color:var(--tx2); margin:-4px 0 8px 84px}
+.bk-btns{display:flex; gap:6px; justify-content:flex-end; margin-top:10px}
+.bk-btns .lbtn{width:auto; padding:7px 14px}
+.bk-res{border:1px solid var(--line); border-radius:8px; overflow:hidden; margin-top:10px}
+.bk-reslbl{background:var(--bg3); padding:6px 10px; font-size:12px; font-weight:700; color:var(--ac)}
+.bk-resrow{display:flex; justify-content:space-between; gap:8px; padding:5px 10px; font-size:12px; border-top:1px solid var(--line)}
+.bk-resrow .k{color:var(--tx2)}
+.bk-resrow .v{font-weight:600}
+#panel{flex:1 1 auto; min-height:0; display:none; flex-direction:column; background:var(--bg)}
+#panel.open{display:flex}
+#phdr{
+  display:flex; align-items:center; gap:6px; padding:6px 8px;
+  background:var(--bg2); border-bottom:1px solid var(--line); flex:0 0 auto; cursor:move;
+}
+#phdr .pttl{font-weight:bold; font-size:13px; color:var(--ac)}
+#pbody{flex:1 1 auto; overflow-y:auto; padding:8px}
+#pbody::-webkit-scrollbar{width:8px}
+#pbody::-webkit-scrollbar-thumb{background:var(--line); border-radius:4px}
+.chips{display:flex; flex-wrap:wrap; gap:4px; margin-bottom:6px}
+.chip{
+  background:var(--bg3); border:1px solid var(--line); border-radius:999px;
+  padding:3px 10px; font-size:12px; cursor:pointer; color:var(--tx2);
+}
+.chip.on{border-color:var(--ac); color:var(--ac)}
+.pnote{color:var(--tx2); font-size:11px; margin-bottom:6px}
+.jrow{display:flex; align-items:center; gap:6px; padding:5px 4px; border-bottom:1px solid var(--line); font-size:12px}
+.jrow .jr1{flex:1 1 auto; overflow:hidden}
+.jrow .jn{display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.jrow .jd{display:block; color:var(--tx2); font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.jrow .jp{color:var(--tx2); font-size:11px; flex:0 0 auto; text-align:right}
+.jrow .jrt{font-weight:bold; font-size:14px; flex:0 0 auto; text-align:right}
+.ctotal{background:var(--bg3); border:1px solid var(--line); border-radius:8px; padding:8px; margin-bottom:6px; text-align:center}
+.ctotal .ct1{font-size:12px; color:var(--tx2)}
+.ctotal .ct2{font-size:18px; font-weight:bold; color:var(--ac)}
+.ctotal .ct3{font-size:11px; color:var(--tx2)}
+.crow{
+  display:flex; align-items:center; gap:6px; background:var(--bg3);
+  border:1px solid var(--line); border-radius:6px; padding:4px 6px; margin-bottom:4px;
+}
+.crow img{width:20px; height:20px; flex:0 0 20px; image-rendering:pixelated}
+.crow .cn{flex:1 1 auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px}
+.crow .cq{color:var(--tx2); font-size:11px; flex:0 0 auto}
+.crow .cp{font-weight:bold; flex:0 0 auto; font-size:12px; text-align:right}
+
+/* ===== full tool panel (craft / jina) ===== */
+.gchips{display:flex; flex-wrap:wrap; gap:5px}
+.gchip{font-size:11px; padding:1px 8px; border-radius:9px; border:1px solid var(--line); color:var(--tx2); cursor:pointer; background:none; font-family:inherit}
+.gchip:hover{color:var(--tx); border-color:var(--ac)}
+.gchip.on{color:var(--ac); border-color:var(--ac); font-weight:700}
+.gr-Common{color:#ccd4e2;} .gr-Rare{color:#52B35C;} .gr-Legend{color:#3D94D8;}
+.gr-Unique{color:#E9A43A;} .gr-Epic{color:#EE6C2A;} .gr-Mythic{color:#D33939;} .gr-Special{color:#34B798;}
+.psel{background:var(--bg3); border:1px solid var(--line); border-radius:6px; color:var(--tx); padding:5px 6px; font-size:12px; font-family:inherit; outline:none; min-width:0}
+.psel:focus{border-color:var(--ac)}
+.pinput{background:var(--bg3); border:1px solid var(--line); border-radius:6px; color:var(--tx); padding:6px 8px; font-size:12px; outline:none; font-family:inherit}
+.pinput:focus{border-color:var(--ac)}
+.jst{background:var(--bg3); border:1px solid var(--line); border-left:4px solid var(--line); border-radius:8px; padding:5px 8px; min-width:130px; flex:1 1 45%}
+.jst .cn{font-size:11px; color:var(--cc,var(--tx2)); font-weight:700}
+.jst .cn span{color:var(--tx2); font-weight:400}
+.jst .cp{font-size:14px; font-weight:700; font-family:Consolas,monospace; color:var(--cc,#fff); white-space:nowrap}
+.jst .cd{font-size:10px; color:var(--tx2); font-family:Consolas,monospace}
+.ico{width:20px; height:20px; border-radius:3px; background:#0d1117 center/contain no-repeat; flex:0 0 20px; align-self:center; image-rendering:pixelated}
+.ico14{width:14px; height:14px; flex-basis:14px}
+.craftname{flex:0 0 88px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.craftunit{color:var(--tx2)}
+/* ===== settings panel ===== */
+.setttl{font-size:11px; color:var(--tx2); font-weight:700; letter-spacing:.5px; margin:12px 2px 4px}
+.setttl:first-child{margin-top:2px}
+.setrow{display:flex; align-items:center; gap:8px; padding:5px 2px; font-size:12.5px}
+.setrow>span:first-child{flex:1 1 auto; min-width:0}
+.seg{display:flex; gap:4px; flex:none}
+.segbtn{background:var(--bg3); border:1px solid var(--line); color:var(--tx2); border-radius:6px; padding:4px 12px; font-size:12px; cursor:pointer; font-family:inherit}
+.segbtn:hover{border-color:var(--ac)}
+.segbtn.on{border-color:var(--ac); color:var(--ac); font-weight:700}
+.kbtn{background:var(--bg3); border:1px solid var(--line); color:var(--tx); border-radius:6px; padding:4px 10px; font-size:11.5px; cursor:pointer; font-family:Consolas,monospace; min-width:118px; flex:none}
+.kbtn:hover{border-color:var(--ac)}
+.kbtn.rec{border-color:var(--ac); color:var(--ac)}
+.swrow{flex-wrap:wrap}
+.sw{width:22px; height:22px; border-radius:6px; border:1px solid var(--line); cursor:pointer; padding:0; flex:none}
+.sw.on{outline:2px solid var(--tx); outline-offset:1px}
+#setop{-webkit-appearance:none; appearance:none; flex:0 0 130px; height:4px; border-radius:2px; background:var(--line); outline:none}
+#setop::-webkit-slider-thumb{-webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--ac); cursor:pointer}
+.setval{flex:none; font-size:11px; color:var(--tx2); font-family:Consolas,monospace; min-width:38px; text-align:right}
+/* light theme: darken accent-colored text for contrast */
+html[data-theme="light"] #hdr .ttl,
+html[data-theme="light"] #login .logo,
+html[data-theme="light"] #phdr .pttl,
+html[data-theme="light"] .segbtn.on,
+html[data-theme="light"] .gchip.on{color:color-mix(in srgb, var(--ac) 55%, #111)}
+/* ---------- 遊戲輪播模式（偵測到 Aion2.exe 時） ---------- */
+#miniview{display:none; flex-direction:column; gap:6px; padding:10px 12px 12px}
+body.mini #miniview{display:flex}
+body.mini #stbar, body.mini #main{display:none}
+body.mini .hbtn{display:none}
+body.mini #clsbtn{display:flex}
+body.mini #lkbtn{display:flex}
+body:not(.mini) #lkbtn{display:none}
+.hbtn.on{border-color:var(--ac); color:var(--ac)}
+.mncard{position:relative; background:var(--bg2); border:1px solid var(--ln); border-radius:12px; padding:12px 14px; cursor:pointer; display:flex; flex-direction:column; gap:3px; transition:border-color .15s}
+.mncard:hover{border-color:var(--ac)}
+.mnl{font-size:11px; color:var(--tx2)}
+.mnv{font-size:26px; font-weight:700; color:var(--tx); font-family:Consolas,monospace; line-height:1.1}
+.mnc{font-size:11px; color:var(--tx2)}
+.mndots{position:absolute; right:12px; top:15px; display:flex; gap:4px}
+.mndots i{width:5px; height:5px; border-radius:50%; background:var(--ln)}
+.mndots i.on{background:var(--ac)}
+.mnhint{text-align:center; font-size:10px; color:var(--tx2); opacity:.65}
+/* mini 輪播緊湊版：遊戲開啟時整體再縮一號 */
+body.mini #hdr{padding:3px 8px}
+body.mini #hdr .hdrlogo{height:16px}
+body.mini #clsbtn{padding:1px 9px; font-size:12px}
+body.mini #miniview{padding:8px 10px 9px; gap:4px}
+body.mini .mncard{padding:8px 12px; gap:2px}
+body.mini .mnv{font-size:20px}
+body.mini .mnl, body.mini .mnc{font-size:10.5px}
+body.mini .mnhint{font-size:9.5px}
+body.mini .mndots{top:10px; right:12px}
+</style>
+</head>
+<body>
+
+<div id="frame">
+<div id="hdr" data-tauri-drag-region>
+  <img class="hdrlogo" src="/logo_wordmark.png?v=1" alt="Aion2trade">
+  <span class="sp"></span>
+  <span id="who"></span>
+  <button class="hbtn" id="webbtn" data-i18n-tip="tip_web" title="開啟網頁版">🌐</button>
+  <button class="hbtn" id="stbtn" data-i18n-tip="tip_settings" title="設定">⚙</button>
+  <button class="hbtn" id="rfbtn" data-i18n-tip="tip_refresh" title="重新整理">⟳</button>
+  <button class="hbtn" id="minbtn" data-i18n-tip="tip_min" title="最小化">–</button>
+  <button class="hbtn" id="lkbtn" title="鎖定大小">🔓</button>
+  <button class="hbtn wclose" id="clsbtn" data-i18n-tip="tip_close" title="關閉浮窗">✕</button>
+</div>
+
+<div id="whomenu" style="display:none">
+  <div id="whouser"></div>
+  <button id="mprofile"><span data-i18n="profile">個人主頁</span></button>
+  <button id="mlogout"><span data-i18n="tip_logout">登出</span></button>
+</div>
+
+<div id="stbar">
+  <span class="stchip" id="feedst" title=""><span class="dot"></span><span class="stt">交易行…</span></span>
+  <span class="stchip" id="salesst" title=""><span class="dot"></span><span class="stt">挂单…</span></span>
+</div>
+
+<div id="miniview">
+  <div class="mncard" id="mnbody" data-i18n-tip="mini_hint">
+    <div class="mnl" id="mnlbl"></div>
+    <div class="mnv" id="mnval">—</div>
+    <div class="mnc" id="mnchg"></div>
+    <div class="mndots" id="mndots"></div>
+  </div>
+  <div class="mnhint" data-i18n="mini_hint">點擊卡片展開完整應用</div>
+</div>
+
+<div id="login">
+  <div class="sub" data-i18n="login_sub">需要帳號才能使用，請登入或註冊</div>
+  <div class="avrow">
+    <div class="avwrap" id="avwrap" data-i18n-title="av_tip" title="點選上傳頭像（5MB 以內，自動壓縮）">
+      <img id="avimg" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" style="display:none"><div class="avph" id="avph">👤</div>
+      <span class="avcam">📷</span>
+    </div>
+    <input id="ln" data-i18n-ph="ph_nick" placeholder="暱稱（可選）" maxlength="20">
+  </div>
+  <input id="lu" data-i18n-ph="ph_user" placeholder="帳號" autocomplete="username" maxlength="40">
+  <input id="lp" data-i18n-ph="ph_pw" placeholder="密碼" type="password" autocomplete="current-password" maxlength="80">
+  <input id="le" data-i18n-ph="ph_mail" placeholder="電子信箱（新註冊）" autocomplete="email" maxlength="100">
+  <div class="coderow">
+    <input id="lc" data-i18n-ph="ph_code" placeholder="驗證碼" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
+    <button id="codebtn" data-i18n="btn_code">發送驗證碼</button>
+  </div>
+  <input id="lnp" data-i18n-ph="ph_newpw" placeholder="新密碼（至少6位）" type="password" autocomplete="new-password" maxlength="80">
+  <div id="lgerr"></div>
+  <div class="btns">
+    <button class="lbtn" id="lgobtn" data-i18n="btn_login">登入</button>
+    <button class="lbtn" id="regbtn" data-i18n="btn_reg">註冊</button>
+    <button class="lbtn" id="rstbtn" data-i18n="btn_reset">確認重設</button>
+  </div>
+  <div class="forgot" id="forgot" data-i18n="forgot">忘記密碼？</div>
+  <div class="hint" id="loginhint" data-i18n="login_hint">已有帳號按「登入」；新帳號按「註冊」直接建立。</div>
+</div>
+
+<div id="main">
+  <div class="card">
+    <h4><span data-i18n="card_market">基納比價・大盤</span> <span class="r" id="upts"></span></h4>
+    <div class="mkcards" id="mkcards"></div>
+    <div id="mkpopwrap"></div>
+  </div>
+  <div class="toolrow">
+    <button class="toolbtn" id="crafttool" data-i18n="tool_craft">🧮 打造計算機</button>
+    <button class="toolbtn" id="jinatool" data-i18n="tool_jina">💱 基納比價</button>
+    <button class="toolbtn" id="brktool" data-i18n="tool_brk">⚔️ 突7模擬器</button>
+  </div>
+  <div class="card">
+    <h4><span data-i18n="card_watch">我的關注</span> <span class="r" data-i18n="watch_note">全市場最低價</span></h4>
+    <div class="addbox">
+      <input id="q" data-i18n-ph="ph_search" placeholder="＋ 搜尋物品，加入關注…" autocomplete="off">
+      <div id="qres"></div>
+    </div>
+    <div id="wlist"><div class="wempty" data-i18n="loading">載入中…</div></div>
+  </div>
+  <div id="status"></div>
+</div>
+
+<div id="panel">
+  <div id="phdr" data-tauri-drag-region>
+    <span class="pttl" id="pttl">工具</span>
+    <span style="flex:1"></span>
+    <button class="hbtn" id="pback" data-i18n-tip="tip_back" title="回上一頁" style="display:none">↩</button>
+    <button class="hbtn" id="pclose" data-i18n-tip="tip_pclose" title="關閉面板">✕</button>
+  </div>
+  <div id="pbody"></div>
+</div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const REFRESH_MS = 60000;
+let META = null, META_TS = 0, NAME = {}, MNAME = {}, timers = [], busy = false;
+
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
+function fmt(n){ return Number(n||0).toLocaleString("en-US"); }
+function pct(n){
+  if (n === null || n === undefined) return '<span class="flat">—</span>';
+  const c = n > 0 ? "up" : (n < 0 ? "dn" : "flat");
+  const a = n > 0 ? "▲" : (n < 0 ? "▼" : "");
+  return `<span class="${c}">${a}${Math.abs(n).toFixed(2)}%</span>`;
+}
+async function j(u){
+  const r = await fetch(u);
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+function tok(){ return localStorage.getItem("th_token") || ""; }
+function clearAuth(){ localStorage.removeItem("th_token"); localStorage.removeItem("th_user"); }
+
+/* ---------- i18n / 設定 ---------- */
+const LANGS = { t:"繁體中文", c:"简体中文", e:"English", k:"한국어" };
+const TR = {
+  app_title:{t:"Aion2trade",c:"Aion2trade",e:"Aion2trade",k:"Aion2trade"},
+  tip_refresh:{t:"重新整理",c:"重新载入",e:"Refresh",k:"새로고침"},
+  tip_settings:{t:"設定",c:"设置",e:"Settings",k:"설정"},
+  tip_web:{t:"開啟網頁版",c:"打开网页版",e:"Open web version",k:"웹 버전 열기"},
+  tip_logout:{t:"登出",c:"退出登录",e:"Log out",k:"로그아웃"},
+  tip_min:{t:"最小化",c:"最小化",e:"Minimize",k:"최소화"},
+  tip_lock:{t:"鎖定大小（目前可自由調整）",c:"锁定大小（目前可自由调整）",e:"Lock size (currently resizable)",k:"크기 고정 (현재 조정 가능)"},
+  tip_unlock:{t:"解除鎖定（目前鎖定中）",c:"解除锁定（目前锁定中）",e:"Unlock size (currently locked)",k:"크기 해제 (현재 고정됨)"},
+  tip_close:{t:"關閉浮窗",c:"关闭浮窗",e:"Close",k:"닫기"},
+  mini_hint:{t:"點擊卡片展開完整應用",c:"点击卡片展开完整应用",e:"Click card to expand",k:"카드를 클릭해 확장"},
+  mini_back:{t:"收合為輪播",c:"收合为轮播",e:"Collapse",k:"접기"},
+  s_upd:{t:"軟體更新",c:"软件更新",e:"Software update",k:"소프트웨어 업데이트"},
+  upd_cur:{t:"目前版本",c:"当前版本",e:"Current version",k:"현재 버전"},
+  upd_check:{t:"檢查更新",c:"检查更新",e:"Check update",k:"업데이트 확인"},
+  upd_found:{t:"發現新版本",c:"发现新版本",e:"New version",k:"새 버전 발견"},
+  upd_do:{t:"立即升級",c:"立即升级",e:"Update now",k:"지금 업그레이드"},
+  upd_down:{t:"下載安裝中，請勿關閉…",c:"下载与安装中，请勿关闭…",e:"Downloading & installing…",k:"다운로드 및 설치 중…"},
+  upd_ready:{t:"更新完成，正在重啟…",c:"更新完成，正在重启…",e:"Update done, restarting…",k:"업데이트 완료, 재시작 중…"},
+  upd_latest:{t:"已是最新版本",c:"已是最新版本",e:"You are up to date",k:"최신 버전입니다"},
+  upd_fail:{t:"檢查更新失敗（伺服器無回應）",c:"检查更新失败（服务器无回应）",e:"Update check failed",k:"업데이트 확인 실패"},
+  tip_back:{t:"回上一頁",c:"回上一页",e:"Back",k:"뒤로"},
+  tip_pclose:{t:"關閉面板",c:"关闭面板",e:"Close panel",k:"패널 닫기"},
+  login_sub:{t:"需要帳號才能使用，請登入或註冊",c:"需要账号才能使用，请登入或注册",e:"Account required — log in or register",k:"계정이 필요합니다. 로그인 또는 가입하세요"},
+  ph_user:{t:"帳號",c:"账号",e:"Username",k:"아이디"},
+  ph_pw:{t:"密碼",c:"密码",e:"Password",k:"비밀번호"},
+  btn_login:{t:"登入",c:"登录",e:"Log in",k:"로그인"},
+  btn_reg:{t:"註冊",c:"注册",e:"Register",k:"가입"},
+  login_hint:{t:"已有帳號按「登入」；新帳號按「註冊」直接建立。",c:"已有账号按「登录」；新账号按「注册」直接建立。",e:"Have an account? Log in. New here? Register.",k:"기존 계정은 로그인, 신규 계정은 가입을 누르세요."},
+  err_need:{t:"請輸入帳號與密碼",c:"请输入账号与密码",e:"Enter username and password",k:"아이디와 비밀번호를 입력하세요"},
+  err_conn:{t:"連線失敗",c:"连线失败",e:"Connection failed",k:"연결 실패"},
+  err_loginfail:{t:"登入失敗",c:"登录失败",e:"Login failed",k:"로그인 실패"},
+  err_regfail:{t:"註冊失敗",c:"注册失败",e:"Register failed",k:"가입 실패"},
+  ph_mail:{t:"電子信箱（新註冊）",c:"电子邮箱（新注册）",e:"Email (new register)",k:"이메일 (신규 가입)"},
+  ph_code:{t:"驗證碼",c:"验证码",e:"Code",k:"인증코드"},
+  btn_code:{t:"發送驗證碼",c:"发送验证码",e:"Send code",k:"코드 전송"},
+  err_mail:{t:"請輸入正確的電子信箱",c:"请输入正确的电子邮箱",e:"Enter a valid email",k:"올바른 이메일을 입력하세요"},
+  err_badpw:{t:"密碼至少 6 字元",c:"密码至少 6 位",e:"Password needs 6+ chars",k:"비밀번호는 6자 이상"},
+  err_used:{t:"此帳號已被使用",c:"此账号已被使用",e:"Username already taken",k:"이미 사용 중인 아이디"},
+  err_nocode:{t:"請先按「發送驗證碼」",c:"请先按「发送验证码」",e:"Send the code first",k:"먼저 코드 전송을 누르세요"},
+  err_expired:{t:"驗證碼已過期，請重新發送",c:"验证码已过期，请重新发送",e:"Code expired, resend",k:"코드 만료, 재전송하세요"},
+  err_badcode:{t:"驗證碼錯誤",c:"验证码错误",e:"Wrong code",k:"인증코드 오류"},
+  err_toomany:{t:"錯誤次數太多，請重新發送",c:"错误次数太多，请重新发送",e:"Too many tries, resend",k:"시도 초과, 재전송하세요"},
+  err_wait60:{t:"驗證碼已發送，60 秒後才能重發",c:"验证码已发送，60 秒后才能重发",e:"Code sent; wait 60s to resend",k:"전송됨; 60초 후 재전송"},
+  err_iplimit:{t:"发送太频繁，請 10 分鐘後再試",c:"发送太频繁，请 10 分钟后再试",e:"Too frequent; retry in 10 min",k:"너무 잦음; 10분 후 재시도"},
+  err_smtp:{t:"郵件伺服器錯誤，請稍後再試",c:"邮件服务器错误，请稍后再试",e:"Mail server error, retry later",k:"메일 서버 오류, 잠시 후 재시도"},
+  ph_nick:{t:"暱稱（可選）",c:"昵称（可选）",e:"Nickname (optional)",k:"닉네임 (선택)"},
+  av_tip:{t:"點選上傳頭像，自動壓縮（5MB 以內）",c:"点击上传头像，自动压缩（5MB 以内）",e:"Click to upload an avatar (max 5MB)",k:" 눌러 아바타 업로드 (5MB 이하)"},
+  err_av_big:{t:"頭像檔太大，請選 5MB 以内的圖片",c:"头像文件太大，请选 5MB 以内的图片",e:"Avatar too big — pick an image under 5MB",k:"아바타가 큽니다 (5MB 이하)"},
+  err_av_type:{t:"請選擇圖片文件",c:"请选择图片文件",e:"Please pick an image file",k:"이미지 파일을 선택하세요"},
+  forgot:{t:"忘記密碼？",c:"忘记密码？",e:"Forgot password?",k:"비밀번호를 잊으셨나요?"},
+  back:{t:"返回登入",c:"返回登录",e:"Back to sign in",k:"로그인으로 돌아가기"},
+  btn_reset:{t:"確認重設",c:"确认重设",e:"Confirm reset",k:"재설정 확인"},
+  ph_newpw:{t:"新密碼（至少6位）",c:"新密码（至少6位）",e:"New password (6+ chars)",k:"새 비밀번호 (6자 이상)"},
+  reset_ok:{t:"重設成功！請用新密碼登入",c:"重设成功！请用新密码登录",e:"Reset! Please sign in with the new password",k:"재설정 완료! 새 비밀번호로 로그인하세요"},
+  err_no_user:{t:"此信箱沒有對應的帳號",c:"此邮箱没有对应的账号",e:"No account is registered with this email",k:"이 이메일에 등록된 계정이 없습니다"},
+  profile:{t:"個人主頁",c:"个人主页",e:"Profile",k:"프로필"},
+  btn_save:{t:"儲存",c:"储存",e:"Save",k:"저장"},
+  bday:{t:"生日",c:"生日",e:"Birthday",k:"생일"},
+  err_bday:{t:"生日格式錯誤",c:"生日格式错误",e:"Invalid birthday",k:"생일 형식 오류"},
+  profile_saved:{t:"已儲存",c:"已储存",e:"Saved",k:"저장했습니다"},
+  logged_out:{t:"已登出。",c:"已登出。",e:"Logged out.",k:"로그아웃했습니다."},
+  server_down:{t:"伺服器無法連線，請確認網路。",c:"无法连接服务器，请确认网络。",e:"Cannot reach server. Check your network.",k:"서버에 연결할 수 없습니다. 네트워크를 확인하세요."},
+  need_login:{t:"需要登入才能讀取關注清單",c:"需要登录才能读取关注清单",e:"Login required to load watchlist",k:"관심 목록을 보려면 로그인하세요"},
+  card_market:{t:"基納比價・大盤",c:"基纳比价・大盘",e:"Kinah index & markets",k:"키나 시세・대장"},
+  card_watch:{t:"我的關注",c:"我的关注",e:"My watchlist",k:"관심 목록"},
+  watch_note:{t:"全市場最低價",c:"全市场最低价",e:"Lowest price market-wide",k:"전 시장 최저가"},
+  ph_search:{t:"＋ 搜尋物品，加入關注…",c:"＋ 搜索物品，加入关注…",e:"+ Search items to watch",k:"+ 관심 아이템 검색…"},
+  loading:{t:"載入中…",c:"加载中…",e:"Loading…",k:"불러오는 중…"},
+  tool_craft:{t:"🧮 打造計算機",c:"🧮 打造计算器",e:"🧮 Crafting Calc",k:"🧮 제작 계산기"},
+  tool_jina:{t:"💱 基納比價",c:"💱 基纳比价",e:"💱 Kinah Exchange",k:"💱 키나 시세"},
+  tool_brk:{t:"⚔️ 突7模擬器",c:"⚔️ 突7模拟器",e:"⚔️ +7 Simulator",k:"⚔️ +7 시뮬레이터"},
+  b_intro:{t:"模擬裝備突破 5→6→7（失敗不降級，每次嘗試都燒錢燒石）：<br>· 5→6：每把 1,500萬 基納 + 10 顆上級突破石<br>· 6→7：每把 2,000萬 基納 + 20 顆上級突破石<br>· 每失敗 1 次，該階段成功率 +1%（例：5%→6%→7%…）",c:"模拟装备突破 5→6→7（失败不降级，每次尝试都烧钱烧石）：<br>· 5→6：每把 1,500万 基纳 + 10 颗上级突破石<br>· 6→7：每把 2,000万 基纳 + 20 颗上级突破石<br>· 每失败 1 次，该阶段成功率 +1%（例：5%→6%→7%…）",e:"Simulate gear breakthrough 5→6→7 (no downgrade on fail; each attempt burns kinah + stones):<br>· 5→6: 15,000,000 kinah + 10 superior breakthrough stones per try<br>· 6→7: 20,000,000 kinah + 20 stones per try<br>· Each failure adds +1% success to that stage (e.g. 5%→6%→7%…)",k:"장비 돌파 5→6→7 시뮬레이션 (실패 시 강등 없음, 시도마다 키나+돌파석 소모):<br>· 5→6: 시도당 1,500만 키나 + 상위 돌파석 10개<br>· 6→7: 시도당 2,000만 키나 + 20개<br>· 실패 1회마다 해당 단계 성공률 +1% (예: 5%→6%→7%…)"},
+  b_r1:{t:"5→6 成功率(%)",c:"5→6 成功率(%)",e:"5→6 rate (%)",k:"5→6 성공률(%)"},
+  b_r2:{t:"6→7 成功率(%)",c:"6→7 成功率(%)",e:"6→7 rate (%)",k:"6→7 성공률(%)"},
+  b_stonesrc:{t:"石頭來源",c:"石头来源",e:"Stone source",k:"돌파석 출처"},
+  b_stone:{t:"石頭單價",c:"石头单价",e:"Stone price",k:"돌파석 단가"},
+  b_stoneunit:{t:"基納/顆",c:"基纳/颗",e:"kinah/stone",k:"키나/개"},
+  b_plat:{t:"大區",c:"大区",e:"Region",k:"지역"},
+  b_srv:{t:"小服",c:"小服",e:"Server",k:"서버"},
+  b_rate:{t:"區服匯率",c:"区服汇率",e:"Server rate",k:"서버 환율"},
+  b_rateunit:{t:"萬/元",c:"万/元",e:"10k/CNY",k:"만/위안"},
+  b_n:{t:"模擬次數",c:"模拟次数",e:"Runs",k:"횟수"},
+  b_nunit:{t:"次",c:"次",e:"runs",k:"회"},
+  b_run:{t:"🎲 開始模擬",c:"🎲 开始模拟",e:"🎲 Run",k:"🎲 시작"},
+  b_simming:{t:"模擬中…",c:"模拟中…",e:"Simulating…",k:"시뮬레이션 중…"},
+  b_simfail:{t:"模擬失敗",c:"模拟失败",e:"Simulation failed",k:"시뮬레이션 실패"},
+  b_src_m:{t:"魔族世界",c:"魔族世界",e:"Demon world",k:"마족 세계"},
+  b_src_t:{t:"天族世界",c:"天族世界",e:"Angel world",k:"천족 세계"},
+  b_src_srv:{t:"臺服區服",c:"台服区服",e:"TW server",k:"대만 서버"},
+  b_platph:{t:"大區…",c:"大区…",e:"Region…",k:"지역…"},
+  b_srvph:{t:"請選擇區服…",c:"请选择区服…",e:"Pick a server…",k:"서버 선택…"},
+  b_note_src:{t:"挂單采集目前僅限臺服區服",c:"挂单采集目前仅限台服区服",e:"Order-book collection is TW-server only", k:"주문 장부는 대만 서버만 지원"},
+  b_note_plat:{t:"該大區無獨立挂單, 石頭價按臺服計",c:"该大区无独立挂单, 石头价按台服计",e:"No independent orders here; stone price uses TW",k:"독립 주문 없음, 대만 시세 적용"},
+  b_stonefail:{t:"石頭價取得失敗",c:"石头价取得失败",e:"Failed to load stone price",k:"돌파석 시세 로드 실패"},
+  b_theory:{t:"理論期望",c:"理论期望",e:"Expected",k:"기대값"},
+  b_th_sub:{t:"含失敗+1%補正",c:"含失败+1%补正",e:"incl. +1%/fail bonus",k:"실패 +1% 보정 포함"},
+  b_th_56:{t:"5→6 平均",c:"5→6 平均",e:"5→6 mean",k:"5→6 평균"},
+  b_th_67:{t:"6→7 平均",c:"6→7 平均",e:"6→7 mean",k:"6→7 평균"},
+  b_th_total:{t:"共",c:"共",e:"total",k:"총"},
+  b_th_sum:{t:"合計 {k} 基納 + {s} 顆石頭",c:"合计 {k} 基纳 + {s} 颗石头",e:"Total {k} kinah + {s} stones",k:"총 {k} 키나 + {s}개 돌파석"},
+  b_avg:{t:"平均",c:"平均",e:"Mean",k:"평균"},
+  b_med:{t:"中位數",c:"中位数",e:"Median",k:"중앙값"},
+  b_lucky:{t:"最歐 😇",c:"最欧 😇",e:"Luckiest 😇",k:"최행운 😇"},
+  b_unlucky:{t:"最非 😭",c:"最非 😭",e:"Unluckiest 😭",k:"최불행 😭"},
+  b_simn:{t:"{n} 次模擬",c:"{n} 次模拟",e:"{n} runs",k:"{n}회 시뮬"},
+  b_col_t:{t:"總把數",c:"总把数",e:"Tries",k:"시도 횟수"},
+  b_col_k:{t:"總基納",c:"总基纳",e:"Kinah",k:"키나"},
+  b_col_s:{t:"石頭(顆)",c:"石头(颗)",e:"Stones",k:"돌파석(개)"},
+  b_col_r:{t:"總造價",c:"总造价",e:"Total cost",k:"총 비용"},
+  b_unit_try:{t:"把",c:"把",e:"tries",k:"회"},
+  b_ld_stone:{t:"載入最低挂單價…",c:"载入最低挂单价…",e:"Loading lowest order…",k:"최저 주문가 불러오는 중…"},
+  b_stone_ok:{t:"已自動填入 上級突破石(英雄) 最低挂單價",c:"已自动填入 上级突破石(英雄) 最低挂单价",e:"Auto-filled lowest order price",k:"최저 주문가를 자동 입력함"},
+  b_stone_none:{t:"暫無挂單數據, 請自行輸入單價",c:"暂无挂单数据, 请自行输入单价",e:"No order data; enter price manually",k:"주문 데이터 없음, 직접 입력"},
+  b_stone_fail:{t:"挂單價加載失敗, 請自行輸入單價",c:"挂单价加载失败, 请自行输入单价",e:"Failed to load order price",k:"주문가 로드 실패, 직접 입력"},
+  b_src_ok:{t:"已填入所選來源最低挂單價 (挂單僅限臺服)",c:"已填入所选来源最低挂单价 (挂单仅限台服)",e:"Filled lowest order of chosen source (TW only)",k:"선택 출처의 최저 주문가 입력 (대만만 지원)"},
+  b_foot_stone:{t:"石頭按 {p} 基納/顆 計價; ",c:"石头按 {p} 基纳/颗 计价; ",e:"Stones at {p} kinah each; ",k:"돌파석 {p}키나/개 적용; "},
+  b_foot_nostone:{t:"石頭單價未填, 造價只含基納; ",c:"石头单价未填, 造价只含基纳; ",e:"No stone price; cost is kinah only; ",k:"돌파석 단가 미입력, 키나만 반영; "},
+  b_foot_rate:{t:"匯率 {r} 萬/元 (可改區服)。娛樂向參考, 實際看臉 🎲",c:"汇率 {r} 万/元 (可改区服)。娱乐向参考, 实际看脸 🎲",e:"Rate {r} 10k/CNY (server-specific). For fun 🎲",k:"환율 {r}만/위안 (서버별 상이). 엔터용 🎲"},
+  st_updating:{t:"更新中…",c:"更新中…",e:"Updating…",k:"업데이트 중…"},
+  st_updated:{t:"已更新",c:"已更新",e:"Updated",k:"업데이트됨"},
+  st_auto60:{t:"每 60 秒自動更新",c:"每 60 秒自动更新",e:"auto-refresh every 60s",k:"60초마다 자동 갱신"},
+  st_fail:{t:"部分更新失敗",c:"部分更新失败",e:"Partial update failed",k:"일부 업데이트 실패"},
+  st_added:{t:"已加入",c:"已加入",e:"Added",k:"추가됨"},
+  st_removed:{t:"已移除",c:"已移除",e:"Removed",k:"제거됨"},
+  st_addfail:{t:"加入失敗",c:"加入失败",e:"Add failed",k:"추가 실패"},
+  st_rmfail:{t:"移除失敗",c:"移除失败",e:"Remove failed",k:"제거 실패"},
+  q_nofind:{t:"找不到相符物品",c:"找不到相符物品",e:"No matching items",k:"일치하는 아이템 없음"},
+  q_added:{t:"已加入",c:"已加入",e:"Added",k:"추가됨"},
+  q_add:{t:"＋加入",c:"＋加入",e:"+ Add",k:"+ 추가"},
+  tip_rm:{t:"移除關注",c:"移除关注",e:"Remove from watchlist",k:"관심 해제"},
+  tip_bell:{t:"價位提醒",c:"价位提醒",e:"Price alert",k:"가격 알림"},
+  a_hint:{t:"價格 ≤ 此值時彈窗提醒並響鈴",c:"价格 ≤ 此值时弹窗提醒并响铃",e:"Pop up + chime when price ≤ this",k:"가격이 이하가 되면 알림과 알림음"},
+  a_save:{t:"儲存",c:"储存",e:"Save",k:"저장"},
+  a_del:{t:"刪除",c:"删除",e:"Delete",k:"삭제"},
+  a_cancel:{t:"取消",c:"取消",e:"Cancel",k:"취소"},
+  a_hit:{t:"🔔 價位提醒 — 價格到囉",c:"🔔 价位提醒 — 价格到啰",e:"🔔 Price alert — target reached",k:"🔔 가격 알림 — 목표 도달"},
+  a_now:{t:"現在價格",c:"现在价格",e:"Current",k:"현재 가격"},
+  a_target:{t:"提醒設定",c:"提醒设定",e:"Alert at",k:"알림 설정값"},
+  s_snd:{t:"到價提醒音效",c:"到价提醒音效",e:"Alert sound",k:"알림음"},
+  s_snd_on:{t:"開",c:"开",e:"On",k:"켜기"},
+  s_snd_off:{t:"關",c:"关",e:"Off",k:"끄기"},
+  s_snd_test:{t:"試聽",c:"试听",e:"Test",k:"미리듣기"},
+  snd_is_custom:{t:"目前：自訂音效",c:"目前：自定义音效",e:"Current: custom sound",k:"현재: 사용자 소리"},
+  snd_is_default:{t:"目前：內建音效",c:"目前：内置音效",e:"Current: built-in",k:"현재: 내장 소리"},
+  snd_pick:{t:"選擇音效檔…",c:"选择音效文件…",e:"Pick sound file…",k:"소리 파일 선택…"},
+  snd_reset:{t:"恢復內建",c:"恢复内置",e:"Use built-in",k:"내장 사용"},
+  snd_toobig:{t:"音效檔太大，請選 3MB 以內的檔案",c:"音效文件太大，请选 3MB 以内的文件",e:"Sound file too big — pick one under 3MB",k:"소리 파일이 큽니다 (3MB 이하)"},
+  s_bg:{t:"軟體背景圖片",c:"软件背景图片",e:"Background image",k:"배경 이미지"},
+  bg_hint:{t:"選一張本地圖片铺滿整個浮窗",c:"选一张本地图片铺满整个浮窗",e:"Pick a local image to fill the widget",k:"로컬 이미지로 위젯을 채우기"},
+  bg_is_set:{t:"已套用自訂背景",c:"已套用自定义背景",e:"Custom background applied",k:"사용자 배경 적용됨"},
+  bg_pick:{t:"選擇圖片…",c:"选择图片…",e:"Pick image…",k:"이미지 선택…"},
+  bg_rm:{t:"移除背景",c:"移除背景",e:"Remove",k:"제거"},
+  bg_toobig:{t:"圖片太大，請選 3MB 以內的檔案",c:"图片太大，请选 3MB 以内的文件",e:"Image too big — pick one under 3MB",k:"이미지가 큽니다 (3MB 이하)"},
+  w_empty:{t:"尚未加入關注物品。用上方搜尋框加入。",c:"尚未加入关注物品。用上方搜索框加入。",e:"No watched items yet. Use the search box above.",k:"관심 아이템이 없습니다. 위 검색창에서 추가하세요."},
+  no_order:{t:"無挂單",c:"无挂单",e:"No orders",k:"매도 없음"},
+  tile_jina1:{t:"基納比價（萬/金）",c:"基纳比价（万/金）",e:"Kinah ratio (10k/gold)",k:"키나 비율(만/금)"},
+  tile_jina2:{t:"基納比價",c:"基纳比价",e:"Kinah ratio",k:"키나 비율"},
+  tile_nodata:{t:"暫無數據",c:"暂无数据",e:"No data",k:"데이터 없음"},
+  tile_avg:{t:"大盤均價",c:"大盘均价",e:"Market avg",k:"시장 평균가"},
+  k_rate:{t:"基納匯率",c:"基纳汇率",e:"Kinah rate",k:"키나 환율"},
+  k_byfac:{t:"種族",c:"种族",e:"Faction",k:"종족"},
+  k_byreg:{t:"地區",c:"地区",e:"Region",k:"지역"},
+  k_bysrv:{t:"伺服器",c:"服务器",e:"Server",k:"서버"},
+  k_addcard:{t:"添加卡片",c:"添加卡片",e:"Add card",k:"카드 추가"},
+  k_pick:{t:"選擇要追蹤的走勢…",c:"选择要追踪的走势…",e:"Pick a series to track…",k:"추적할 시세를 선택…"},
+  k_accum:{t:"K線數據累積中，稍後即顯示。",c:"K线数据累积中，稍后即显示。",e:"Candle data is accumulating…",k:"캔들 데이터를 축적 중입니다…"},
+  h24:{t:"24時",c:"24時",e:"24h",k:"24h"},
+  s_title:{t:"⚙ 設定",c:"⚙ 设置",e:"⚙ Settings",k:"⚙ 설정"},
+  s_lang:{t:"語言",c:"语言",e:"Language",k:"언어"},
+  s_op:{t:"視窗透明度",c:"窗口透明度",e:"Opacity",k:"불투명도"},
+  s_theme:{t:"主題模式",c:"主题模式",e:"Theme mode",k:"테마 모드"},
+  s_dark:{t:"深色",c:"深色",e:"Dark",k:"다크"},
+  s_light:{t:"淺色",c:"浅色",e:"Light",k:"라이트"},
+  s_accent:{t:"主題顏色",c:"主题颜色",e:"Accent color",k:"강조 색상"},
+  s_keys:{t:"全域快捷鍵",c:"全局快捷键",e:"Global shortcuts",k:"전역 단축키"},
+  s_khint:{t:"（組合鍵需含 Ctrl+Alt）",c:"（组合键需含 Ctrl+Alt）",e:"(combos must include Ctrl+Alt)",k:"(Ctrl+Alt 포함)"},
+  s_k1:{t:"滑鼠穿透（點到下方視窗）",c:"鼠标穿透（点到下方窗口）",e:"Click-through (pass clicks down)",k:"마우스 통과(아래 창 클릭)"},
+  s_k2:{t:"釘選／取消最上層",c:"钉选／取消置顶",e:"Toggle always-on-top",k:"항상 최상단 토글"},
+  s_k3:{t:"顯示／隱藏視窗",c:"显示／隐藏窗口",e:"Show / hide window",k:"창 표시/숨기기"},
+  s_press:{t:"按下快捷鍵…",c:"按下快捷键…",e:"Press keys…",k:"키를 누르세요…"},
+  s_need:{t:"需含 Ctrl+Alt",c:"需含 Ctrl+Alt",e:"Need Ctrl+Alt",k:"Ctrl+Alt 필요"},
+  s_default:{t:"預設",c:"默认",e:"Default",k:"기본값"},
+  s_rm:{t:"移除",c:"移除",e:"Remove",k:"제거"},
+  j_note1:{t:"載入比價資料…（約 2MB，僅第一次較慢）",c:"载入比价资料…（约 2MB，仅第一次较慢）",e:"Loading price data… (~2MB, slow the first time)",k:"시세 데이터 불러오는 중…(약 2MB, 첫 번째만 느림)"},
+  j_fail:{t:"載入失敗：",c:"载入失败：",e:"Failed to load: ",k:"불러오기 실패: "},
+  j_retry:{t:"重試",c:"重试",e:"Retry",k:"다시 시도"},
+  j_nodata:{t:"尚無比價資料 — 等待抓取程序更新",c:"尚无比价数据 — 等待抓取程序更新",e:"No price data yet — waiting for the fetcher",k:"시세 데이터 없음 — 수집 프로그램 대기 중"},
+  j_upd:{t:"數據更新：",c:"数据更新：",e:"Data updated: ",k:"데이터 갱신: "},
+  j_ratiohint:{t:"比例＝幾萬基納＝1 元・點列開挂單網頁",c:"比例＝几万基纳＝1 元・点列开挂单网页",e:"Ratio = 10k kinah per ¥ ・ click a row for orders",k:"비율 = 만 키나당 1위안 ・ 행 클릭으로 주문 페이지"},
+  j_allplat:{t:"全部平台",c:"全部平台",e:"All platforms",k:"모든 플랫폼"},
+  j_allrace:{t:"全部種族",c:"全部种族",e:"All races",k:"모든 종족"},
+  j_allzone:{t:"全部分區",c:"全部分区",e:"All zones",k:"모든 존"},
+  j_minph:{t:"最低價",c:"最低价",e:"Min",k:"최저"},
+  j_maxph:{t:"最高價",c:"最高价",e:"Max",k:"최고"},
+  j_best:{t:"全場最佳比例",c:"全场最佳比例",e:"Best ratio overall",k:"최고 비율"},
+  j_unit:{t:"萬/元",c:"万/元",e:"10k/¥",k:"만/위안"},
+  j_yuan:{t:"元",c:"元",e:"¥",k:"위안"},
+  j_stale:{t:"⚠舊數據",c:"⚠旧数据",e:"⚠ stale",k:"⚠ 구 데이터"},
+  j_stale_tip:{t:"本輪抓取失敗, 沿用舊數據",c:"本轮抓取失败, 沿用旧数据",e:"Fetch failed this round; reusing old data",k:"이번 회 수집 실패, 이전 데이터 사용"},
+  j_rows:{t:"條",c:"条",e:"rows",k:"건"},
+  j_bestlbl:{t:"最佳",c:"最佳",e:"Best",k:"최고"},
+  j_avglbl:{t:"平均",c:"平均",e:"Avg",k:"평균"},
+  j_nomatch:{t:"無符合條件的數據",c:"无符合条件的数据",e:"No matching data",k:"조건에 맞는 데이터 없음"},
+  j_total:{t:"共 {n} 條",c:"共 {n} 条",e:"{n} rows total",k:"총 {n}건"},
+  j_clickopen:{t:"點擊開啟挂單網頁",c:"点击打开挂单网页",e:"Click to open the order page",k:"클릭하면 주문 페이지가 열림"},
+  j_qty:{t:"數量",c:"数量",e:"Qty",k:"수량"},
+  j_price:{t:"價格",c:"价格",e:"Price",k:"가격"},
+  j_cap400:{t:"比例最佳的前 400 條 — 用上方篩選縮小範圍",c:"比例最佳的前 400 条 — 用上方筛选缩小范围",e:"Top 400 by ratio — use the filters above",k:"비율 상위 400건 — 위쪽 필터를 사용하세요"},
+  j_openhint:{t:"數據點一下會在新視窗開啟挂單頁",c:"数据点一下会在新窗口打开挂单页",e:"Click a row to open orders in a new window",k:"행을 클릭하면 새 창에서 주문 페이지가 열림"},
+  j_nomatch2:{t:"無符合條件的挂單",c:"无符合条件的挂单",e:"No matching orders",k:"조건에 맞는 주문 없음"},
+  c_note:{t:"在下方分類清單選擇加入材料, 或切換 🛡️ 繼承裝備 清單, 或搜尋新增材料, 按最低挂單價加總",c:"在下方分类清单选择加入材料, 或切换 🛡️ 继承装备 清单, 或搜索新增材料, 按最低挂单价加总",e:"Pick materials from the category list below, switch to the 🛡️ inherit list, or search. Summed at lowest order price.",k:"아래 분류 목록에서 재료를 추가하거나 🛡️ 계승 목록으로 전환하세요. 최저 매도가로 합산합니다."},
+  c_mktlbl:{t:"計價市場:",c:"计价市场:",e:"Market:",k:"가격 시장:"},
+  c_rmblbl:{t:"RMB換算:",c:"RMB换算:",e:"RMB conv:",k:"RMB 환산:"},
+  c_wldnone:{t:"世界: 不選",c:"世界: 不选",e:"World: none",k:"세계: 미선택"},
+  c_regnone:{t:"區服: 不選",c:"区服: 不选",e:"Zone: none",k:"존: 미선택"},
+  c_racehdr:{t:"大區服: 不選",c:"大区服: 不选",e:"Region: none",k:"지역: 미선택"},
+  c_srvnone:{t:"小區服: 不選",c:"小区服: 不选",e:"Server: none",k:"서버: 미선택"},
+  c_platauto:{t:"平臺: 自動選最佳",c:"平台: 自动选最佳",e:"Platform: auto best",k:"플랫폼: 자동 최고"},
+  c_noratio:{t:"此區服無比例數據",c:"此区服无比例数据",e:"No ratio data for this zone",k:"이 존에 비율 데이터 없음"},
+  c_noratio2:{t:"無比例數據, 無法換算 RMB",c:"无比例数据, 无法换算 RMB",e:"no ratio data, cannot convert RMB",k:"비율 데이터 없음, RMB 환산 불가"},
+  c_ratio:{t:"比例",c:"比例",e:"Ratio",k:"비율"},
+  c_all:{t:"全部",c:"全部",e:"All",k:"전체"},
+  race_d:{t:"魔族",c:"魔族",e:"魔族",k:"魔族"},
+  race_l:{t:"天族",c:"天族",e:"天族",k:"天族"},
+  c_fee:{t:"打造/繼承費用",c:"打造/继承费用",e:"Craft/inherit fee",k:"제작/계승 비용"},
+  c_inclfee:{t:"含打造/繼承費用",c:"含打造/继承费用",e:"incl. craft/inherit fees",k:"제작/계승 비용 포함"},
+  c_calc:{t:"計算中…",c:"计算中…",e:"Calculating…",k:"계산 중…"},
+  c_addmat:{t:"尚未添加材料, 請在下方搜索加入",c:"尚未添加材料, 请在下方搜索加入",e:"No materials yet — add via the search below",k:"재료가 없습니다 — 아래 검색에서 추가하세요"},
+  c_ownqty:{t:"自己擁有的數量(0=沒有)",c:"自己拥有的数量(0=没有)",e:"Qty you own (0 = none)",k:"보유 수량(0 = 없음)"},
+  c_reqtot:{t:"配方需求總數",c:"配方需求总数",e:"Total required",k:"총 필요 수량"},
+  c_needpre:{t:"需",c:"需",e:"need ",k:"필요 "},
+  c_buyneed:{t:"還需購買數量",c:"还需购买数量",e:"Still to buy",k:"구입 필요"},
+  c_stillpre:{t:"還",c:"还",e:"+",k:"남음 "},
+  c_pcs:{t:"個",c:"个",e:"pcs",k:"개"},
+  c_enough:{t:"已足夠",c:"已足够",e:"Enough",k:"충분"},
+  c_proc:{t:"觸發",c:"触发",e:"proc ",k:"발동 "},
+  c_needcraft:{t:"約需打造",c:"约需打造",e:"need ",k:"필요 제작 "},
+  c_times:{t:"次",c:"次",e:"x",k:"회"},
+  c_craftable:{t:"可打造",c:"可打造",e:"Craftable",k:"제작 가능"},
+  c_inheritable:{t:"可繼承",c:"可继承",e:"Inheritable",k:"계승 가능"},
+  c_inh:{t:"繼承",c:"继承",e:"Inherit",k:"계승"},
+  c_total:{t:"總成本",c:"总成本",e:"Total cost",k:"총 비용"},
+  c_miss:{t:"無挂單(或資料超過3小時未更新)",c:"无挂单(或资料超过3小时未更新)",e:"no orders (or data older than 3h)",k:"매도 없음(또는 3시간 이상 미갱신)"},
+  c_searchph:{t:"搜尋材料名稱或ID…",c:"搜索材料名称或ID…",e:"Search material name or ID…",k:"재료 이름 또는 ID 검색…"},
+  c_brcraft_lab:{t:"可打造物品(配方固定), 點名稱加入:",c:"可打造物品(配方固定), 点名称加入:",e:"Craftable items (fixed recipe), click name to add:",e2:"",k:"제작 가능 아이템(레시피 고정), 이름 클릭으로 추가:"},
+  c_brequip_lab:{t:"繼承裝備(僅配方表項目, 點名稱自動展開底子+材料+費用):",c:"继承装备(仅配方表项目, 点名称自动展开底子+材料+费用):",e:"Inheritable gear (recipe-table items only; click auto-expands base+materials+fees):",k:"계승 장비(레시피 표 항목만; 클릭 시 자동 전개):"},
+  c_catf_craft:{t:"篩選配方名稱或ID…",c:"筛选配方名称或ID…",e:"Filter recipe name or ID…",k:"레시피 이름/ID 필터…"},
+  c_catf_equip:{t:"篩選裝備名稱或ID…",c:"筛选装备名称或ID…",e:"Filter equipment name or ID…",k:"장비 이름/ID 필터…"},
+  c_clear:{t:"清空",c:"清空",e:"Clear",k:"비우기"},
+  c_close:{t:"關閉",c:"关闭",e:"Close",k:"닫기"},
+  c_dataloading:{t:"資料載入中…",c:"资料载入中…",e:"Loading data…",k:"데이터 불러오는 중…"},
+  c_reloading:{t:"配方資料載入中…",c:"配方资料载入中…",e:"Loading recipe data…",k:"레시피 데이터 불러오는 중…"},
+  c_recfail:{t:"配方資料載入失敗",c:"配方资料载入失败",e:"Recipe data failed to load",k:"레시피 데이터 불러오기 실패"},
+  c_hasinh:{t:"有繼承配方, 點擊自動展開底子+材料+費用",c:"有继承配方, 点击自动展开底子+材料+费用",e:"has inherit recipe; click auto-expands base+materials+fees",k:"계승 레시피 있음; 클릭 시 자동 전개"},
+  c_nolist:{t:"目前無挂單",c:"目前无挂单",e:"currently no orders",k:"현재 매도 없음"},
+  c_clickadd:{t:"點擊加入計算機",c:"点击加入计算器",e:"click to add to calculator",k:"클릭하여 계산기에 추가"},
+  c_nomatch_eq:{t:"無符合「{q}」的裝備",c:"无符合「{q}」的装备",e:"No equipment matching “{q}”",k:"「{q}」에 맞는 장비 없음"},
+  c_noequip:{t:"無裝備資料",c:"无装备资料",e:"No equipment data",k:"장비 데이터 없음"},
+  c_nomatch_rc:{t:"無符合「{q}」的配方",c:"无符合「{q}」的配方",e:"No recipes matching “{q}”",k:"「{q}」에 맞는 레시피 없음"},
+  c_nocraft:{t:"無可打造物品",c:"无可打造物品",e:"No craftable items",k:"제작 가능 아이템 없음"},
+  c_noquality:{t:"無品質",c:"无品质",e:"No quality",k:"품질 없음"},
+  cat_weapon:{t:"武器",c:"武器",e:"Weapons",k:"무기"},
+  cat_armor:{t:"防具",c:"防具",e:"Armor",k:"방어구"},
+  cat_acc:{t:"飾品",c:"饰品",e:"Accessories",k:"장신구"},
+  cat_cons:{t:"消耗品",c:"消耗品",e:"Consumables",k:"소모품"},
+  cat_fashion:{t:"外觀",c:"外观",e:"Costumes",k:"의상"},
+  cat_land:{t:"領地",c:"领地",e:"Territory",k:"영지"},
+  cat_other:{t:"其他",c:"其他",e:"Other",k:"기타"},
+  cat_uncat:{t:"未分類",c:"未分类",e:"Uncategorized",k:"미분류"},
+  gr_Common:{t:"普通",c:"普通",e:"Common",k:"一般"},
+  gr_Rare:{t:"稀有",c:"稀有",e:"Rare",k:"레어"},
+  gr_Legend:{t:"傳奇",c:"传奇",e:"Legend",k:"레전드"},
+  gr_Epic:{t:"英雄",c:"英雄",e:"Epic",k:"에픽"},
+  gr_Unique:{t:"獨特",c:"独特",e:"Unique",k:"유니크"},
+  gr_Mythic:{t:"神話",c:"神话",e:"Mythic",k:"신화"},
+  gr_Special:{t:"特別",c:"特别",e:"Special",k:"스페셜"}
+};
+function tr(k){ const d = TR[k]; if (!d) return k; return d[SET.lang] || d.t || k; }
+let SET;
+try{ SET = Object.assign({lang:"t", op:1, theme:"dark", ac:"", lock:0, keys:{}}, JSON.parse(localStorage.getItem("widget_settings")||"{}")); }
+catch(e){ SET = {lang:"t", op:1, theme:"dark", ac:"", keys:{}}; }
+if (!SET.keys || typeof SET.keys !== "object") SET.keys = {};
+if (!LANGS[SET.lang]) SET.lang = "t";
+function setSave(){ try{ localStorage.setItem("widget_settings", JSON.stringify(SET)); }catch(e){} }
+function applyTheme(){
+  document.documentElement.dataset.theme = (SET.theme === "light") ? "light" : "dark";
+  applyBg();
+}
+function applyBg(){
+  const f = document.getElementById("frame");
+  if (!f) return;
+  if (SET.bgData){
+    document.documentElement.classList.add("hasbg");
+    const ov = (SET.theme === "light") ? "rgba(240,243,248,.6)" : "rgba(13,16,25,.55)";
+    f.style.backgroundImage = `linear-gradient(${ov},${ov}), url("${SET.bgData}")`;
+  } else {
+    document.documentElement.classList.remove("hasbg");
+    f.style.backgroundImage = "";
+  }
+}
+function applyAccent(){
+  if (/^#[0-9a-fA-F]{6}$/.test(SET.ac || "")) document.documentElement.style.setProperty("--ac", SET.ac);
+  else document.documentElement.style.removeProperty("--ac");
+}
+function applyOpacity(){
+  const o = Math.min(1, Math.max(0.4, Number(SET.op) || 1));
+  // WebView2 透明視窗下 body 層的 opacity 不會合成到視窗，改套在內容層 #frame 上（實測有效）
+  document.getElementById("frame").style.opacity = (o >= 1) ? "" : String(o);
+}
+function applyLang(){
+  document.documentElement.lang = (SET.lang === "c") ? "zh-Hans" : (SET.lang === "e") ? "en" : (SET.lang === "k") ? "ko" : "zh-Hant";
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = tr(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = tr(el.dataset.i18nPh); });
+  document.querySelectorAll("[data-i18n-tip]").forEach(el => { el.title = tr(el.dataset.i18nTip); });
+  applyLock();
+}
+function applySettings(){ applyTheme(); applyAccent(); applyOpacity(); applyLang(); }
+function tauriIpc(cmd, args){
+  const core = window.__TAURI__ && window.__TAURI__.core;
+  return core ? core.invoke(cmd, args || {}) : Promise.reject(new Error("no-tauri"));
+}
+function relang(){
+  applyLang();
+  if (pTitles.length) $("pttl").textContent = tr(pTitles[pTitles.length - 1]);
+  if (pStack.length) pStack[pStack.length - 1]();
+  else if (LOGGED){ loadTiles().catch(() => {}); fillPrices().catch(() => {}); mkDraw(); }
+}
+/* 快捷鍵重新綁定 */
+let _capBtn = null, _capH = null, _capA = "";
+function stopKeyCap(){
+  if (_capH){ window.removeEventListener("keydown", _capH, true); _capH = null; }
+  if (_capBtn) _capBtn.classList.remove("rec");
+}
+function startKeyCap(a, btn){
+  stopKeyCap();
+  _capA = a; _capBtn = btn; btn.classList.add("rec"); btn.textContent = tr("s_press");
+  _capH = e => {
+    if (["Control","Alt","Shift","Meta"].includes(e.key)) return;
+    e.preventDefault(); e.stopPropagation();
+    if (e.key === "Escape"){
+      stopKeyCap();
+      btn.textContent = SET.keys[_capA] || tr("s_default");
+      return;
+    }
+    const k = e.key.toLowerCase();
+    if (!/^([a-z0-9]|f[1-9]|f1[0-9]|f2[0-4])$/.test(k)) return;
+    const mods = [];
+    if (e.ctrlKey) mods.push("ctrl");
+    if (e.altKey) mods.push("alt");
+    if (e.shiftKey) mods.push("shift");
+    if (!mods.includes("ctrl") || !mods.includes("alt")){ btn.textContent = tr("s_need"); return; }
+    const combo = mods.join("+") + "+" + k;
+    stopKeyCap();
+    applyKeyCombo(a, combo, btn);
+  };
+  window.addEventListener("keydown", _capH, true);
+}
+async function applyKeyCombo(a, combo, btn){
+  let res = null;
+  try{ res = await tauriIpc("rebind_shortcuts", { map: { [String(a)]: combo } }); }catch(e){}
+  const got = (res && res[String(a)]) || combo;
+  SET.keys[String(a)] = got; setSave();
+  btn.classList.remove("rec");
+  btn.textContent = (got === combo) ? combo : (combo + " → " + got);
+}
+function syncKeys(){
+  const m = {};
+  for (const a of ["1","2","3"]) if (SET.keys[a]) m[a] = SET.keys[a];
+  if (!Object.keys(m).length) return;
+  tauriIpc("rebind_shortcuts", { map: m }).then(res => {
+    if (res){ SET.keys = Object.assign({}, SET.keys, res); setSave(); }
+  }).catch(() => {});
+}
+function pickFile(accept, cb){
+  const inp = document.createElement("input");
+  inp.type = "file"; inp.accept = accept;
+  inp.style.cssText = "position:fixed;left:-9999px;";
+  document.body.appendChild(inp);
+  inp.onchange = () => {
+    const f = inp.files && inp.files[0];
+    inp.remove();
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => cb(String(r.result || ""));
+    r.onerror = () => inp.remove();
+    r.readAsDataURL(f);
+  };
+  inp.click();
+}
+function settingsView(){
+  const box = $("pbody");
+  const opPct = Math.round(Math.min(1, Math.max(0.4, Number(SET.op)||1))*100);
+  const swatches = ["#e8b34b","#60a5fa","#4ade80","#ef6f63","#c084fc","#f472b6","#2dd4bf","#94a3b8"];
+  const kbtn = (a, label) => `<div class="setrow"><span>${esc(tr(label))}</span><button class="kbtn" data-ka="${a}">${esc(SET.keys[a] || tr("s_default"))}</button></div>`;
+  box.innerHTML =
+    `<div class="setttl">${esc(tr("s_lang"))}</div>` +
+    `<div class="setrow"><span class="seg">` + Object.keys(LANGS).map(k => `<button class="segbtn${SET.lang===k?" on":""}" data-lg="${k}">${LANGS[k]}</button>`).join("") + `</span></div>` +
+    `<div class="setttl">${esc(tr("s_op"))}</div>` +
+    `<div class="setrow"><input type="range" id="setop" min="40" max="100" value="${opPct}"><span class="setval" id="setopv">${opPct}%</span></div>` +
+    `<div class="setttl">${esc(tr("s_theme"))}</div>` +
+    `<div class="setrow"><span class="seg"><button class="segbtn${SET.theme==="light"?"":" on"}" data-th="dark">${esc(tr("s_dark"))}</button><button class="segbtn${SET.theme==="light"?" on":""}" data-th="light">${esc(tr("s_light"))}</button></span></div>` +
+    `<div class="setttl">${esc(tr("s_accent"))}</div>` +
+    `<div class="setrow swrow">` + swatches.map(c=>`<button class="sw${(SET.ac||"").toLowerCase()===c?" on":""}" data-ac="${c}" style="background:${c}"></button>`).join("") +
+      `<input type="color" id="setacc" value="${/^#[0-9a-fA-F]{6}$/.test(SET.ac||"")?SET.ac:"#e8b34b"}" style="width:30px;height:24px;border:1px solid var(--line);border-radius:6px;background:var(--bg3);padding:1px;cursor:pointer;flex:none;"></div>` +
+    `<div class="setttl">${esc(tr("s_snd"))}</div>` +
+    `<div class="setrow"><span class="seg"><button class="segbtn${SET.snd===false?"":" on"}" data-snd="1">${esc(tr("s_snd_on"))}</button><button class="segbtn${SET.snd===false?" on":""}" data-snd="0">${esc(tr("s_snd_off"))}</button></span>` +
+      `<button class="kbtn" id="sndtest" style="flex:0 0 auto">${esc(tr("s_snd_test"))}</button></div>` +
+    `<div class="setrow"><span>${esc(SET.sndData ? tr("snd_is_custom") : tr("snd_is_default"))}</span>` +
+      `<button class="kbtn" id="sndpick" style="flex:0 0 auto">${esc(tr("snd_pick"))}</button>` +
+      (SET.sndData ? `<button class="kbtn" id="sndreset" style="flex:0 0 auto">${esc(tr("snd_reset"))}</button>` : "") + `</div>` +
+    `<div class="setttl">${esc(tr("s_bg"))}</div>` +
+    `<div class="setrow"><span>${esc(SET.bgData ? tr("bg_is_set") : tr("bg_hint"))}</span>` +
+      `<button class="kbtn" id="bgpick" style="flex:0 0 auto">${esc(tr("bg_pick"))}</button>` +
+      (SET.bgData ? `<button class="kbtn" id="bgrm" style="flex:0 0 auto">${esc(tr("bg_rm"))}</button>` : "") + `</div>` +
+    `<div class="setttl">${esc(tr("s_upd"))}</div>` +
+    `<div class="setrow"><span id="updstat">${esc(tr("upd_cur"))}: <b id="updver">…</b></span>` +
+      `<button class="kbtn" id="updchk" style="flex:0 0 auto">${esc(tr("upd_check"))}</button></div>` +
+    `<div class="setttl">${esc(tr("s_keys"))} <span style="font-weight:400;">${esc(tr("s_khint"))}</span></div>` +
+    kbtn("1","s_k1") + kbtn("2","s_k2") + kbtn("3","s_k3");
+  box.querySelectorAll("[data-lg]").forEach(b => { b.onclick = () => { SET.lang = b.dataset.lg; setSave(); relang(); }; });
+  $("setop").oninput = function(){
+    const v = Number(this.value);
+    $("setopv").textContent = v + "%";
+    SET.op = v / 100; applyOpacity(); setSave();
+  };
+  box.querySelectorAll("[data-th]").forEach(b => { b.onclick = () => { SET.theme = b.dataset.th; setSave(); applyTheme(); settingsView(); }; });
+  box.querySelectorAll("[data-ac]").forEach(b => { b.onclick = () => { SET.ac = b.dataset.ac; setSave(); applyAccent(); settingsView(); }; });
+  $("setacc").oninput = function(){ SET.ac = this.value; applyAccent(); setSave(); };
+  box.querySelectorAll("[data-ka]").forEach(b => { b.onclick = () => startKeyCap(b.dataset.ka, b); });
+  box.querySelectorAll("[data-snd]").forEach(b => { b.onclick = () => { SET.snd = (b.dataset.snd === "1"); setSave(); settingsView(); }; });
+  $("sndtest").onclick = () => beep();
+  $("sndpick").onclick = () => pickFile("audio/*", d => {
+    if (d.length > 4.2e6){ setStat(tr("snd_toobig"), true); return; }
+    SET.sndData = d; setSave(); settingsView(); beep();
+  });
+  const sndR = $("sndreset");
+  if (sndR) sndR.onclick = () => { delete SET.sndData; setSave(); settingsView(); beep(); };
+  $("bgpick").onclick = () => pickFile("image/*", d => {
+    if (d.length > 4.2e6){ setStat(tr("bg_toobig"), true); return; }
+    SET.bgData = d; setSave(); applyBg(); settingsView();
+  });
+  const bgR = $("bgrm");
+  if (bgR) bgR.onclick = () => { delete SET.bgData; setSave(); applyBg(); settingsView(); };
+  const updChk = $("updchk");
+  if (updChk) updChk.onclick = () => checkUpdate(true);
+  getAppV().then(v => { const el = $("updver"); if (el) el.textContent = v; });
+}
+
+/* ---------- 在線升級 ---------- */
+let APPV = "";
+function isDesktop(){ return !!(window.__TAURI__ && window.__TAURI__.core); }
+async function getAppV(){
+  if (APPV) return APPV;
+  if (!isDesktop()){ APPV = "web"; return APPV; }
+  try{ APPV = String(await tauriIpc("app_version")); }catch(e){ APPV = "?"; }
+  return APPV;
+}
+function vcmp(a, b){
+  const pa = String(a).split(".").map(Number), pb = String(b).split(".").map(Number);
+  for (let i = 0; i < 3; i++){
+    const x = pa[i] || 0, y = pb[i] || 0;
+    if (x > y) return 1;
+    if (x < y) return -1;
+  }
+  return 0;
+}
+let UPD = null;   /* {version, url} 發現的新版本 */
+async function fetchUpdMeta(){
+  try{
+    const r = await (await fetch("/update/version.json?t=" + Date.now(), {cache:"no-store"})).json();
+    return (r && r.version) ? r : null;
+  }catch(e){ return null; }
+}
+async function checkUpdate(manual){
+  const st = $("updstat");
+  const cur = await getAppV();
+  if (!isDesktop()){ if (st) st.innerHTML = esc(tr("upd_cur")) + ": web"; return; }
+  const meta = await fetchUpdMeta();
+  if (!meta){ if (st && manual) st.innerHTML = esc(tr("upd_cur")) + ": <b>" + esc(cur) + "</b> ・ " + esc(tr("upd_fail")); return; }
+  UPD = vcmp(meta.version, cur) > 0 ? meta : null;
+  if (!st) return;
+  if (!UPD){ st.innerHTML = esc(tr("upd_cur")) + ": <b>" + esc(cur) + "</b> ・ " + esc(tr("upd_latest")); return; }
+  st.innerHTML = esc(tr("upd_found")) + " <b>v" + esc(UPD.version) + "</b>（目前 v" + esc(cur) + "）" +
+    ` <button class="kbtn" id="updgo" style="flex:0 0 auto">${esc(tr("upd_do"))}</button>`;
+  const go = $("updgo");
+  if (go) go.onclick = doUpgrade;
+  if (manual === false) notifyUpdate();
+}
+function doUpgrade(){
+  const st = $("updstat");
+  if (st) st.textContent = tr("upd_down");
+  tauriIpc("apply_update", {url: UPD.url}).catch(() => {});
+}
+function updStage(s){
+  if (s === "ready"){
+    const st = $("updstat");
+    if (st) st.textContent = tr("upd_ready");
+    tauriIpc("restart_app").catch(() => {});
+  } else if (typeof s === "string" && s.startsWith("error:")){
+    const st = $("updstat");
+    if (st) st.innerHTML = esc(tr("upd_fail")) + " <span style='opacity:.6'>" + esc(s.slice(6)) + "</span>";
+  }
+}
+let updNotified = false;
+function notifyUpdate(){
+  if (updNotified || !UPD) return;
+  updNotified = true;
+  const box = $("toasts"); if (!box) return;
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.innerHTML = `<div class="tb"><b>⬆️ ${esc(tr("upd_found"))} v${esc(UPD.version)}</b><br>` +
+    `<span style="opacity:.75">${esc(tr("upd_cur"))} v${esc(APPV)}</span></div>` +
+    `<button class="kbtn" style="flex:0 0 auto">${esc(tr("upd_do"))}</button><span class="tx">✕</span>`;
+  el.querySelector(".kbtn").onclick = (e) => { e.stopPropagation(); doUpgrade(); };
+  el.querySelector(".tx").onclick = (e) => { e.stopPropagation(); el.remove(); };
+  box.appendChild(el);
+  setTimeout(() => el.remove(), 20000);
+}
+if (window.__TAURI__ && window.__TAURI__.event){
+  window.__TAURI__.event.listen("upd", e => updStage(e.payload));
+}
+$("stbtn").onclick = () => {
+  if (pTitles[pTitles.length - 1] === "s_title") return;
+  openPanel("s_title", settingsView);
+};
+$("webbtn").onclick = () => openUrl(location.origin + "/");
+
+/* ---------- 登入 ---------- */
+function showLogin(msg){
+  $("login").style.display = "flex";
+  $("main").style.display = "none";
+  if (msg) $("lgerr").textContent = msg;
+  stopTimers();
+}
+function showMain(user){
+  $("login").style.display = "none";
+  $("main").style.display = "flex";
+  const u = user || "";
+  const av = localStorage.getItem("th_avatar") || "";
+  if (av){
+    $("who").innerHTML = `<img src="${av.replace(/"/g,"&quot;")}" style="width:100%;height:100%;border-radius:50%;object-fit:cover" alt="">`;
+  } else {
+    $("who").textContent = u ? u.slice(0, 1).toUpperCase() : "?";
+  }
+  $("who").dataset.full = u;
+  $("who").title = u;
+}
+const AERR = {bad_name:"err_need", bad_pw:"err_badpw", bad_email:"err_mail", used:"err_used",
+  no_code:"err_nocode", expired:"err_expired", bad_code:"err_badcode", too_many:"err_toomany",
+  wait:"err_wait60", ip_limit:"err_iplimit", smtp_fail:"err_smtp", no_user:"err_no_user"};
+function aerrMsg(c){ return AERR[c] ? tr(AERR[c]) : (c || ""); }
+let _cdTimer = null;
+async function sendCode(){
+  const em = $("le").value.trim(), b = $("codebtn");
+  $("lgerr").textContent = "";
+  if (!em){ $("lgerr").textContent = tr("err_mail"); return; }
+  b.disabled = true;
+  let r;
+  try{
+    const res = await fetch("/api/auth/send_code", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({email: em})});
+    r = await res.json();
+  }catch(e){ r = {ok:0, error:"err_conn"}; }
+  if (!r.ok){
+    b.disabled = false; b.textContent = tr("btn_code");
+    $("lgerr").textContent = aerrMsg(r.error);
+    return;
+  }
+  $("lgerr").textContent = "";
+  let s = 60;
+  b.textContent = s + "s";
+  if (_cdTimer) clearInterval(_cdTimer);
+  _cdTimer = setInterval(() => {
+    s--;
+    if (s <= 0){ clearInterval(_cdTimer); _cdTimer = null; b.disabled = false; b.textContent = tr("btn_code"); }
+    else b.textContent = s + "s";
+  }, 1000);
+}
+$("codebtn").onclick = sendCode;
+let _avData = "";
+$("avwrap").onclick = () => {
+  const inp = document.createElement("input");
+  inp.type = "file"; inp.accept = "image/*";
+  inp.style.cssText = "position:fixed;left:-9999px;";
+  document.body.appendChild(inp);
+  inp.onchange = () => {
+    const f = inp.files && inp.files[0];
+    inp.remove();
+    if (!f) return;
+    if (!/^image\//.test(f.type)){ $("lgerr").textContent = tr("err_av_type"); return; }
+    if (f.size > 5*1024*1024){ $("lgerr").textContent = tr("err_av_big"); return; }
+    const img = new Image();
+    img.onload = () => {
+      const S = 256, c = document.createElement("canvas");
+      c.width = c.height = S;
+      const g = c.getContext("2d");
+      const s = Math.min(img.width, img.height);
+      g.drawImage(img, (img.width-s)/2, (img.height-s)/2, s, s, 0, 0, S, S);
+      _avData = c.toDataURL("image/jpeg", 0.85);
+      $("avimg").src = _avData; $("avimg").style.display = "";
+      $("avph").style.display = "none";
+      $("lgerr").textContent = "";
+      URL.revokeObjectURL(img.src);
+    };
+    img.onerror = () => { $("lgerr").textContent = tr("err_av_type"); URL.revokeObjectURL(img.src); };
+    img.src = URL.createObjectURL(f);
+  };
+  inp.click();
+};
+async function doAuth(mode){
+  const u = $("lu").value.trim(), p = $("lp").value;
+  $("lgerr").textContent = "";
+  if (!u || !p){ $("lgerr").textContent = tr("err_need"); return; }
+  const payload = {user:u, pw:p};
+  if (mode === "register"){
+    payload.email = $("le").value.trim();
+    payload.code = $("lc").value.trim();
+    payload.nick = $("ln").value.trim();
+    if (_avData) payload.avatar = _avData;
+    if (!payload.email){ $("lgerr").textContent = tr("err_mail"); return; }
+    if (!payload.code){ $("lgerr").textContent = tr("err_nocode"); return; }
+  }
+  let r;
+  try{
+    const res = await fetch("/api/auth/" + mode, {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify(payload)
+    });
+    r = await res.json();
+  }catch(e){ $("lgerr").textContent = tr("err_conn") + "：" + e.message; return; }
+  if (!r.ok){ $("lgerr").textContent = r.error ? aerrMsg(r.error) : (mode === "register" ? tr("err_regfail") : tr("err_loginfail")); return; }
+  localStorage.setItem("th_token", r.token);
+  localStorage.setItem("th_user", r.user);
+  if (r.nick !== undefined) localStorage.setItem("th_nick", r.nick || "");
+  if (r.avatar !== undefined) localStorage.setItem("th_avatar", r.avatar || "");
+  $("lp").value = "";
+  showMain(r.user);
+  boot();
+}
+/* ---------- 重設密碼 ---------- */
+function setResetMode(on){
+  $("login").classList.toggle("reset", on);
+  $("forgot").textContent = on ? tr("back") : tr("forgot");
+  $("lgerr").textContent = "";
+  if (on) setTimeout(() => $("le").focus(), 50);
+}
+$("forgot").onclick = () => setResetMode(!$("login").classList.contains("reset"));
+async function doReset(){
+  const em = $("le").value.trim(), pw = $("lnp").value;
+  $("lgerr").style.color = "";
+  if (!em){ $("lgerr").textContent = tr("err_mail"); return; }
+  if (!pw || pw.length < 6){ $("lgerr").textContent = tr("err_badpw"); return; }
+  let r;
+  try{
+    const res = await fetch("/api/auth/reset_pw", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({email: em, code: $("lc").value.trim(), pw: pw})});
+    r = await res.json();
+  }catch(e){ $("lgerr").textContent = tr("err_conn") + "：" + e.message; return; }
+  if (!r.ok){ $("lgerr").textContent = r.error ? aerrMsg(r.error) : tr("err_smtp"); return; }
+  localStorage.setItem("th_user", r.user);
+  $("lgerr").style.color = "var(--dn, #3fb950)";
+  $("lgerr").textContent = tr("reset_ok");
+  setTimeout(() => { setResetMode(false); $("lnp").value = ""; }, 1500);
+}
+$("rstbtn").onclick = doReset;
+$("lnp").addEventListener("keydown", e => { if (e.key === "Enter") doReset(); });
+$("lc").addEventListener("keydown", e => { if (e.key === "Enter" && $("login").classList.contains("reset")) doReset(); });
+async function doLogout(){
+  try{ await fetch("/api/auth/logout", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({token: tok()})}); }catch(e){}
+  clearAuth(); META = null;
+  localStorage.removeItem("th_nick"); localStorage.removeItem("th_avatar");
+  showLogin(tr("logged_out"));
+}
+
+/* ---------- 資料 ---------- */
+async function loadMeta(){
+  if (META && Date.now() - META_TS < 600000) return META;
+  META = await j("/api/meta"); META_TS = Date.now();
+  NAME = {}; MNAME = {};
+  for (const it of (META.items || [])) NAME[it[0]] = it;
+  for (const m of (META.markets || [])) MNAME[m.id] = m.name;
+  return META;
+}
+function chgHtml(c){ return pct(c); }
+
+async function loadTiles(){
+  await loadMeta();   // 市場名稱依賴 META, 必須先載入 (與 loadWatch 並行時有競態)
+  const [ji, ix] = await Promise.all([j("/api/jina_index"), j("/api/indices")]);
+  MK.ji = (ji && ji.ok && ji.v) ? ji : null;
+  MK.ix = (ix && ix.data) || null;
+  mkDraw();
+  $("upts").textContent = new Date().toLocaleTimeString(undefined, {hour12:false});
+}
+
+async function loadWatch(){
+  const w = await j("/api/watch/get?token=" + encodeURIComponent(tok()));
+  if (!w.ok) throw new Error(tr("need_login"));
+  WATCH = (w.items || []).slice(0, 200);
+  await loadMeta();
+  await fillPrices();
+}
+
+let WATCH = [];
+
+async function fillPrices(){
+  const box = $("wlist");
+  if (!WATCH.length){
+    box.innerHTML = `<div class="wempty">${esc(tr("w_empty"))}</div>`;
+    return;
+  }
+  box.innerHTML = WATCH.map(k => {
+    const n = NAME[k] || [];
+    const ab = ALERTS[k];
+    return `<div class="wrow" data-k="${esc(k)}">
+      <img src="/icon/${encodeURIComponent(k)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+      <span class="wn" title="${esc(n[1] || k)}">${esc(n[1] || k)}</span>
+      <span class="wm" data-mk></span>
+      <span class="wp" data-pk>${fmt0()}</span>
+      <span class="wbell${ab != null ? " has" : ""}" data-bk="${esc(k)}" title="${esc(tr("tip_bell"))}">🔔</span>
+      <span class="wdel" title="${esc(tr("tip_rm"))}">✕</span>
+    </div>`;
+  }).join("");
+  let px = {};
+  try{
+    const r = await j("/api/craft?keys=" + encodeURIComponent(WATCH.join(",")));
+    px = r.prices || {};
+  }catch(e){}
+  for (const row of box.querySelectorAll(".wrow")){
+    const k = row.dataset.k, p = px[k];
+    const mp = row.querySelector("[data-mk]"), pp = row.querySelector("[data-pk]");
+    if (p){
+      mp.textContent = p.sid !== undefined ? (MNAME[p.sid] || ("#" + p.sid)) : "";
+      pp.textContent = fmt(p.p);
+    } else {
+      mp.textContent = "";
+      pp.innerHTML = `<span class="flat">${esc(tr("no_order"))}</span>`;
+    }
+  }
+  checkAlerts(px);
+}
+function fmt0(){ return '<span class="flat">…</span>'; }
+
+async function saveWatch(){
+  const r = await fetch("/api/watch/save", {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({token: tok(), items: WATCH})
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!d.ok) throw new Error(d.error || ("HTTP " + r.status));
+}
+
+async function addWatch(k){
+  if (WATCH.includes(k)) return;
+  WATCH.push(k);
+  await saveWatch();
+  await fillPrices();
+  setStat(tr("st_added") + "：" + ((NAME[k] || [])[1] || k));
+}
+async function removeWatch(k){
+  WATCH = WATCH.filter(x => x !== k);
+  await saveWatch();
+  await fillPrices();
+  setStat(tr("st_removed") + "：" + ((NAME[k] || [])[1] || k));
+}
+
+/* ---------- 到價提醒 (彈窗 + 音效) ---------- */
+let ALERTS = {};
+try{ ALERTS = JSON.parse(localStorage.getItem("th_alerts") || "{}") || {}; }catch(e){ ALERTS = {}; }
+const alertFired = {};
+function saveAlerts(){ try{ localStorage.setItem("th_alerts", JSON.stringify(ALERTS)); }catch(e){} }
+let _acCtx = null;
+function beep(){
+  if (SET.snd === false) return;
+  if (SET.sndData){
+    try{
+      const a = new Audio(SET.sndData);
+      a.play().catch(() => {});
+      return;
+    }catch(e){}
+  }
+  try{
+    _acCtx = _acCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const c = _acCtx;
+    if (c.state === "suspended") c.resume();
+    const t0 = c.currentTime;
+    [[880, 0], [1174.66, 0.18]].forEach(([f, dt]) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0 + dt);
+      g.gain.exponentialRampToValueAtTime(0.25, t0 + dt + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 0.5);
+      o.connect(g); g.connect(c.destination);
+      o.start(t0 + dt); o.stop(t0 + dt + 0.55);
+    });
+  }catch(e){}
+}
+function showToast(k, p, target){
+  const box = $("toasts"); if (!box) return;
+  const n = (NAME[k] || [])[1] || k;
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.title = tr("a_hit");
+  el.innerHTML = `<img src="/icon/${encodeURIComponent(k)}" alt="" onerror="this.style.visibility='hidden'">
+    <div class="tb"><b>🔔 ${esc(n)}</b><br>
+      ${esc(tr("a_now"))}: <span class="nums">${fmt(p)}</span> ・ ${esc(tr("a_target"))}: <span class="nums">${fmt(target)}</span></div>
+    <span class="tx">✕</span>`;
+  el.onclick = () => el.remove();
+  box.appendChild(el);
+  setTimeout(() => el.remove(), 12000);
+  beep();
+}
+function checkAlerts(px){
+  for (const k in ALERTS){
+    const c = px[k];
+    if (!c || c.p == null) continue;
+    if (c.p <= ALERTS[k]){
+      if (!alertFired[k]){
+        alertFired[k] = true;
+        showToast(k, c.p, ALERTS[k]);
+      }
+    } else alertFired[k] = false;
+  }
+}
+function closeWPop(){ const p = document.querySelector(".wpop"); if (p) p.remove(); }
+function openWPop(row){
+  closeWPop();
+  const k = row.dataset.k;
+  const n = (NAME[k] || [])[1] || k;
+  const cur = ALERTS[k] != null ? ALERTS[k] : "";
+  const pop = document.createElement("div");
+  pop.className = "wpop";
+  pop.innerHTML = `<div class="ph">🔔 ${esc(n)}</div>
+    <div class="phint">${esc(tr("a_hint"))}</div>
+    <input type="number" min="0" step="any" value="${esc(cur)}" placeholder="0">
+    <div class="pbtns">
+      ${cur !== "" ? `<button class="dgr" data-a="del">${esc(tr("a_del"))}</button>` : ""}
+      <button data-a="cancel">${esc(tr("a_cancel"))}</button>
+      <button class="prim" data-a="save">${esc(tr("a_save"))}</button>
+    </div>`;
+  row.appendChild(pop);
+  const inp = pop.querySelector("input");
+  setTimeout(() => { inp.focus(); inp.select(); }, 30);
+  inp.onkeydown = e => { if (e.key === "Enter") doWPopAct("save"); if (e.key === "Escape") closeWPop(); };
+  const doWPopAct = a => {
+    if (a === "save"){
+      const v = parseFloat(inp.value);
+      if (isNaN(v) || v < 0) return;
+      ALERTS[k] = v; delete alertFired[k]; saveAlerts();
+    } else if (a === "del"){
+      delete ALERTS[k]; delete alertFired[k]; saveAlerts();
+    }
+    closeWPop();
+    const bell = row.querySelector(".wbell");
+    if (bell) bell.classList.toggle("has", ALERTS[k] != null);
+  };
+  pop.querySelectorAll("[data-a]").forEach(b => { b.onclick = () => doWPopAct(b.dataset.a); });
+}
+
+/* ---------- 搜尋 ---------- */
+let qTimer = null;
+function doSearch(){
+  const box = $("qres");
+  const s = $("q").value.trim().toLowerCase();
+  if (!s){ box.style.display = "none"; box.innerHTML = ""; return; }
+  const hits = [];
+  for (const it of (META && META.items || [])){
+    const k = it[0], nm = String(it[1] || "");
+    if (k.toLowerCase().includes(s) || nm.toLowerCase().includes(s)){
+      hits.push(it);
+      if (hits.length >= 8) break;
+    }
+  }
+  if (!hits.length){
+    box.innerHTML = `<div class="qempty">${esc(tr("q_nofind"))}</div>`;
+    box.style.display = "block";
+    return;
+  }
+  box.innerHTML = hits.map(it => {
+    const k = it[0], done = WATCH.includes(k);
+    return `<div class="qrow${done ? " qdone" : ""}" data-k="${esc(k)}">
+      <img src="/icon/${encodeURIComponent(k)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+      <span class="qn">${esc(it[1] || k)}</span>
+      <span class="qadd">${done ? tr("q_added") : tr("q_add")}</span>
+    </div>`;
+  }).join("");
+  box.style.display = "block";
+}
+
+$("q").addEventListener("input", () => { clearTimeout(qTimer); qTimer = setTimeout(doSearch, 200); });
+$("q").addEventListener("focus", async () => { await loadMeta().catch(() => {}); doSearch(); });
+$("q").addEventListener("keydown", e => { if (e.key === "Escape"){ $("q").value = ""; doSearch(); } });
+$("qres").addEventListener("mousedown", async e => {
+  const row = e.target.closest(".qrow");
+  if (!row || row.classList.contains("qdone")) return;
+  e.preventDefault();
+  $("q").value = ""; doSearch();
+  try{ await addWatch(row.dataset.k); }catch(err){ setStat(tr("st_addfail") + "：" + err.message, true); }
+});
+$("wlist").addEventListener("click", async e => {
+  const bell = e.target.closest(".wbell");
+  if (bell){
+    const row = bell.closest(".wrow");
+    if (row.querySelector(".wpop")) closeWPop();
+    else openWPop(row);
+    return;
+  }
+  const del = e.target.closest(".wdel");
+  if (!del) return;
+  try{ await removeWatch(del.closest(".wrow").dataset.k); }catch(err){ setStat(tr("st_rmfail") + "：" + err.message, true); }
+});
+document.addEventListener("mousedown", e => {
+  if (!e.target.closest(".wpop") && !e.target.closest(".wbell")) closeWPop();
+});
+
+function setStat(msg, err){
+  const s = $("status");
+  s.textContent = msg || "";
+  s.className = err ? "err" : "";
+}
+
+async function loadSvc(){
+  try{
+    const r = await j("/api/visits");
+    if (!r || !r.ok) return;
+    const f = $("feedst"), s = $("salesst");
+    if (f){
+      const on = r.feed === 1;
+      f.className = "stchip " + (on ? "on" : "off");
+      f.querySelector(".stt").textContent = on ? "交易行在线" : "交易行离线";
+      f.title = on ? "抓取程序运行正常, 行情每小时更新" : "离线原因: " + (r.feed_err || "未知");
+    }
+    if (s){
+      const on = r.sales === 1;
+      s.className = "stchip " + (on ? "on" : "off");
+      s.querySelector(".stt").textContent = on ? "挂单在线" : "挂单离线";
+      s.title = on ? ("挂单抓取通道正常 " + (r.sales_info || "")).trim() : "挂单抓取异常: " + (r.sales_info || "未知");
+    }
+  }catch(e){}
+}
+
+/* ===== 大盤追踪卡片: 可自選加入想追蹤的走勢卡片 ===== */
+let MK = { hist:null, histAt:0, cards:null };
+const MK_SPAN = 864e5;   /* 24時漲跌 */
+try{ MK.cards = JSON.parse(localStorage.getItem("th_mk_cards")||"null"); }catch(e){}
+if (!Array.isArray(MK.cards)) MK.cards = ["ji","mkt:魔族(世界)","mkt:天族(世界)"];
+function mkSaveCards(){ try{ localStorage.setItem("th_mk_cards", JSON.stringify(MK.cards)); }catch(e){} }
+function mkTs(s){ return new Date(String(s||"").replace(/-/g,"/")).getTime(); }
+function mkVal(s, sel){
+  if (!s) return null;
+  if (sel === "v") return s.v || null;
+  const i = sel.indexOf(":"), g = sel.slice(0, i), k = sel.slice(i+1);
+  const o = g === "fac" ? s.fac : g === "reg" ? s.reg : s.srv;
+  return (o && o[k]) || null;
+}
+function mkLabel(sel){
+  if (sel === "v") return tr("k_rate");
+  if (sel === "ji") return tr("tile_jina1");
+  if (sel.slice(0,4) === "mkt:") return sel.slice(4) + "・" + tr("tile_avg");
+  const i = sel.indexOf(":"); return sel.slice(i+1);
+}
+function mkNum(v){ return Number(v).toLocaleString("en-US", {maximumFractionDigits:2}); }
+function mkCard(sel){
+  if (sel === "ji") return MK.ji ? {v:MK.ji.v, chg:chgHtml(MK.ji.chg)} : null;
+  if (sel.slice(0,4) === "mkt:"){
+    const name = sel.slice(4);
+    const sid = Object.keys(MNAME).find(k => MNAME[k] === name);
+    const d = sid && MK.ix && MK.ix[String(sid)] ? MK.ix[String(sid)]["__ALL__"] : null;
+    return (d && d.avg) ? {v:d.avg, chg:chgHtml(d.chg)} : null;
+  }
+  const l = mkLatest(sel), chg = mkChg(sel);
+  if (l == null) return null;
+  const chgH = chg == null ? '<span class="flat">—</span>'
+    : `<span class="${chg>=0?"up":"dn"}">${chg>=0?"▲":"▼"}${Math.abs(chg).toFixed(2)}%</span>`;
+  return {v:l, chg:chgH};
+}
+function mkDraw(){
+  const box = $("mkcards"); if (!box) return;
+  let html = MK.cards.map(sel => {
+    const d = mkCard(sel);
+    return `<div class="tile"><div class="tn">${esc(mkLabel(sel))}</div>
+      <div class="tv">${d ? mkNum(d.v) : "—"}</div>
+      <div class="tc">${esc(tr("h24"))} ${d ? d.chg : '<span class="flat">—</span>'}</div>
+      <button class="mkrm" data-rm="${esc(sel)}" title="${esc(tr("tip_rm"))}">✕</button></div>`;
+  }).join("");
+  html += `<div class="mkadd" id="mkaddbtn">＋ ${esc(tr("k_addcard"))}</div>`;
+  box.innerHTML = html;
+}
+function mkLatest(sel){
+  for (let i = (MK.hist||[]).length-1; i >= 0; i--){
+    const v = mkVal(MK.hist[i], sel);
+    if (v != null && isFinite(v)) return v;
+  }
+  return null;
+}
+function mkChg(sel){
+  const now = Date.now(), since = now - MK_SPAN, win = [];
+  for (const s of (MK.hist||[])){
+    const ts = mkTs(s.ts); if (!isFinite(ts) || ts < since) continue;
+    const v = mkVal(s, sel); if (v == null || !isFinite(v) || !v) continue;
+    win.push({v, ts});
+  }
+  if (win.length < 2) return null;
+  win.sort((a,b)=>a.ts-b.ts);
+  return (win[win.length-1].v - win[0].v) / win[0].v * 100;
+}
+function mkCloseAdd(){ const w=$("mkpopwrap"); if(w){ w.innerHTML=""; w.dataset.open=""; } }
+function mkOpenAdd(){
+  const wrap = $("mkpopwrap"); if (!wrap) return;
+  if (wrap.dataset.open){ mkCloseAdd(); return; }
+  const latest = {};
+  const facSet = new Set(), regSet = new Set();
+  for (const s of (MK.hist||[])){
+    for (const k in (s.fac||{})) facSet.add(k);
+    for (const k in (s.reg||{})) regSet.add(k);
+    for (const k in (s.srv||{})) latest["srv:"+k] = s.srv[k];
+  }
+  const grp = (title, keys) => keys.length ? `<optgroup label="${esc(title)}">` + keys.map(k=>`<option value="${esc(k)}">${esc(mkLabel(k))}</option>`).join("") + `</optgroup>` : "";
+  const notIn = a => a.filter(k => !MK.cards.includes(k));
+  const facOrd = ["魔族","天族","跨服專區"];
+  const facKeys = notIn([...facSet].map(k=>"fac:"+k)).sort((a,b)=>(facOrd.indexOf(a.slice(4))+99)-(facOrd.indexOf(b.slice(4))+99)||a.localeCompare(b,"zh"));
+  const desc = a => notIn(a).sort((x,y)=>(latest[y]||0)-(latest[x]||0));
+  let html = `<select id="mkpick" class="mkpick"><option value="">${esc(tr("k_pick"))}</option>`;
+  if (!MK.cards.includes("ji")) html += `<option value="ji">${esc(tr("tile_jina1"))}</option>`;
+  if (!MK.cards.includes("v")) html += `<option value="v">${esc(tr("k_rate"))}</option>`;
+  const mktNames = Object.keys(MNAME).map(k => MNAME[k]).filter((n,i,a) => a.indexOf(n)===i && !MK.cards.includes("mkt:"+n));
+  if (mktNames.length) html += `<optgroup label="${esc(tr("tile_avg"))}">` + mktNames.map(n=>`<option value="mkt:${esc(n)}">${esc(n)}</option>`).join("") + `</optgroup>`;
+  html += grp(tr("k_byfac"), facKeys) + grp(tr("k_byreg"), desc([...regSet].map(k=>"reg:"+k))) + grp(tr("k_bysrv"), desc(Object.keys(latest)));
+  html += `</select>`;
+  wrap.innerHTML = html;
+  wrap.dataset.open = "1";
+  $("mkpick").onchange = function(){
+    if (!this.value) return;
+    MK.cards.push(this.value); mkSaveCards(); mkDraw(); mkOpenAdd();
+  };
+}
+async function loadKline(){
+  if (!MK.hist || Date.now()-MK.histAt > 60000){
+    const d = await j("/api/jina_hist");
+    MK.hist = (d && Array.isArray(d.hist)) ? d.hist : [];
+    MK.histAt = Date.now();
+  }
+  mkDraw();
+  if ($("mkpopwrap").dataset.open) mkOpenAdd();
+}
+$("mkcards").addEventListener("click", e => {
+  const rm = e.target.closest("[data-rm]");
+  if (rm){
+    MK.cards = MK.cards.filter(k => k !== rm.dataset.rm);
+    mkSaveCards(); mkDraw(); mkCloseAdd();
+    return;
+  }
+  if (e.target.closest("#mkaddbtn")) mkOpenAdd();
+});
+
+async function refreshAll(){
+  if (busy) return;
+  busy = true;
+  setStat(tr("st_updating"));
+  try{
+    const errs = [];
+    const rs = await Promise.allSettled([loadTiles(), loadWatch(), loadSvc(), loadKline()]);
+    for (const r of rs) if (r.status === "rejected") errs.push(r.reason && r.reason.message || r.reason);
+    if (errs.length) setStat(tr("st_fail") + "：" + errs[0], true);
+    else setStat(tr("st_updated") + " " + new Date().toLocaleTimeString(undefined, {hour12:false}) + "・" + tr("st_auto60"));
+  } finally { busy = false; }
+}
+
+function stopTimers(){ for (const t of timers) clearInterval(t); timers = []; }
+function startTimers(){
+  stopTimers();
+  timers.push(setInterval(refreshAll, REFRESH_MS));
+}
+
+async function boot(){
+  if (!tok()){ showLogin(); return; }
+  let me;
+  try{ me = await j("/api/auth/me?token=" + encodeURIComponent(tok())); }
+  catch(e){ showLogin(tr("server_down")); return; }
+  if (!me.user){ clearAuth(); showLogin(); return; }
+  localStorage.setItem("th_user", me.user);
+  if (me.nick !== undefined) localStorage.setItem("th_nick", me.nick || "");
+  if (me.avatar !== undefined) localStorage.setItem("th_avatar", me.avatar || "");
+  showMain(me.user);
+  refreshAll();
+  startTimers();
+  if (isDesktop()) checkUpdate(false);   /* 開機靜默檢查在線升級 */
+}
+
+$("lgobtn").onclick = () => doAuth("login");
+$("regbtn").onclick = () => doAuth("register");
+$("lp").addEventListener("keydown", e => { if (e.key === "Enter") doAuth("login"); });
+$("lu").addEventListener("keydown", e => { if (e.key === "Enter") $("lp").focus(); });
+$("rfbtn").onclick = () => { META_TS = 0; refreshAll(); };
+$("who").onclick = e => {
+  e.stopPropagation();
+  const m = $("whomenu");
+  if (m.style.display === "none"){
+    $("whouser").textContent = $("who").dataset.full || $("who").textContent;
+    m.style.display = "block";
+  } else m.style.display = "none";
+};
+$("mlogout").onclick = () => { $("whomenu").style.display = "none"; doLogout(); };
+/* ---------- 個人主頁 ---------- */
+let _pAvData = "";
+function openProfile(){
+  const u = $("who").dataset.full || "";
+  if (!u) return;
+  _pAvData = "";
+  const ov = document.createElement("div");
+  ov.id = "profov";
+  ov.innerHTML = `<div id="profcard">
+    <div id="pavwrap" title="">
+      <img id="pavimg" src="" style="display:none"><div id="pavph">👤</div>
+      <span id="pcam">📷</span>
+    </div>
+    <div class="ptip" id="pavtip"></div>
+    <input id="pnick" maxlength="20">
+    <input id="pbd" type="date" title="">
+    <div id="pmail"></div>
+    <div id="perr"></div>
+    <div class="pbtns">
+      <button id="pcancel"></button>
+      <button id="psave"></button>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+  $("pavtip").textContent = tr("av_tip");
+  $("pnick").placeholder = tr("ph_nick");
+  $("pbd").title = tr("bday");
+  $("pmail").textContent = "@" + u;
+  $("pcancel").textContent = tr("a_cancel");
+  $("psave").textContent = tr("btn_save");
+  const av0 = localStorage.getItem("th_avatar") || "";
+  if (av0){ $("pavimg").src = av0; $("pavimg").style.display = ""; $("pavph").style.display = "none"; }
+  $("pnick").value = localStorage.getItem("th_nick") || "";
+  /* 拉最新資料（生日/暱稱/頭像） */
+  fetch("/api/auth/me?token=" + encodeURIComponent(tok())).then(r => r.json()).then(me => {
+    if (!me.user) return;
+    if (me.nick) $("pnick").value = me.nick;
+    if (me.birthday) $("pbd").value = me.birthday;
+    if (me.avatar){ $("pavimg").src = me.avatar; $("pavimg").style.display = ""; $("pavph").style.display = "none"; }
+  }).catch(() => {});
+  ov.addEventListener("click", e => { if (e.target === ov) ov.remove(); });
+  $("pcancel").onclick = () => ov.remove();
+  $("pavwrap").onclick = () => {
+    const inp = document.createElement("input");
+    inp.type = "file"; inp.accept = "image/*";
+    inp.style.cssText = "position:fixed;left:-9999px;";
+    document.body.appendChild(inp);
+    inp.onchange = () => {
+      const f = inp.files && inp.files[0];
+      inp.remove();
+      if (!f) return;
+      if (!/^image\//.test(f.type)){ $("perr").textContent = tr("err_av_type"); return; }
+      if (f.size > 5*1024*1024){ $("perr").textContent = tr("err_av_big"); return; }
+      const img = new Image();
+      img.onload = () => {
+        const S = 256, c = document.createElement("canvas");
+        c.width = c.height = S;
+        const g = c.getContext("2d");
+        const s = Math.min(img.width, img.height);
+        g.drawImage(img, (img.width-s)/2, (img.height-s)/2, s, s, 0, 0, S, S);
+        _pAvData = c.toDataURL("image/jpeg", 0.85);
+        $("pavimg").src = _pAvData; $("pavimg").style.display = "";
+        $("pavph").style.display = "none";
+        $("perr").textContent = "";
+        URL.revokeObjectURL(img.src);
+      };
+      img.onerror = () => { $("perr").textContent = tr("err_av_type"); URL.revokeObjectURL(img.src); };
+      img.src = URL.createObjectURL(f);
+    };
+    inp.click();
+  };
+  $("psave").onclick = async () => {
+    const nick = $("pnick").value.trim(), bday = $("pbd").value || "";
+    let r;
+    try{
+      r = await (await fetch("/api/profile", {method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({token: tok(), nick: nick, birthday: bday})})).json();
+    }catch(e){ $("perr").textContent = tr("server_down"); return; }
+    if (!r.ok){ $("perr").textContent = (r.error === "bad_birthday") ? tr("err_bday") : tr("server_down"); return; }
+    if (_pAvData){
+      try{
+        const ra = await (await fetch("/api/auth/avatar", {method:"POST", headers:{"Content-Type":"application/json"},
+          body: JSON.stringify({token: tok(), avatar: _pAvData})})).json();
+        if (ra.ok) localStorage.setItem("th_avatar", ra.avatar);
+      }catch(e){}
+    }
+    localStorage.setItem("th_nick", r.nick || "");
+    showMain(u);
+    $("perr").style.color = "#6ee07e";
+    $("perr").textContent = tr("profile_saved");
+    setTimeout(() => ov.remove(), 900);
+  };
+}
+$("mprofile").onclick = () => { $("whomenu").style.display = "none"; openProfile(); };
+document.addEventListener("click", e => {
+  if (!e.target.closest("#who") && !e.target.closest("#whomenu")) $("whomenu").style.display = "none";
+});
+
+/* ---------- 視窗控制（僅在桌面版內生效；瀏覽器開啟時自動跳過） ---------- */
+function tauriWin(){
+  return (window.__TAURI__ && window.__TAURI__.window)
+    ? window.__TAURI__.window.getCurrentWindow() : null;
+}
+$("minbtn").onclick = () => { const w = tauriWin(); if (w) w.minimize(); };
+$("clsbtn").onclick = (e) => {
+  /* 輪播工作階段中（遊戲開著、剛從輪播展開）：✕ 收合回輪播；Shift+✕ 或遊戲關閉後 ✕ 才真正關閉 */
+  if (MNEXP && !e.shiftKey){ enterMini(); return; }
+  const w = tauriWin();
+  if (w) w.close(); else window.close();
+};
+
+/* ================= 遊戲輪播模式（偵測到 Aion2.exe 自動縮小） ================= */
+const MINI_H = 142;
+let AION2 = false, MINI = false, MNEXP = false, mnIdx = 0, mnTimer = null;
+function mnDraw(){
+  if (!MK.cards || !MK.cards.length) return;
+  const sel = MK.cards[mnIdx % MK.cards.length];
+  const d = mkCard(sel);
+  $("mnlbl").textContent = mkLabel(sel);
+  $("mnval").textContent = d ? mkNum(d.v) : "—";
+  $("mnchg").innerHTML = esc(tr("h24")) + " " + (d ? d.chg : '<span class="flat">—</span>');
+  $("mndots").innerHTML = MK.cards.map((_,i) => `<i class="${i === mnIdx % MK.cards.length ? "on" : ""}"></i>`).join("");
+}
+function mnStop(){ if (mnTimer){ clearInterval(mnTimer); mnTimer = null; } }
+function mnStart(){ mnIdx = 0; mnDraw(); mnStop(); mnTimer = setInterval(() => { mnIdx = (mnIdx + 1) % Math.max(1, MK.cards.length); mnDraw(); }, 5000); }
+function enterMini(){
+  if (!LOGGED) return;
+  MINI = true; MNEXP = false;
+  document.body.classList.add("mini");
+  $("main").style.display = "none";   /* inline 樣式蓋過 body.mini #main{display:none}，需手動收起 */
+  mkCloseAdd();
+  applyLock();
+  setWinH(MINI_H);
+  mnStart();
+}
+function expandFull(){
+  MINI = false; MNEXP = false;
+  document.body.classList.remove("mini");
+  $("main").style.display = "flex";
+  mnStop();
+  applyLock();
+  setWinH(HOME_H);
+}
+$("mnbody").onclick = () => {
+  if (!MINI) return;
+  MINI = false; MNEXP = true;
+  document.body.classList.remove("mini");
+  $("main").style.display = "flex";
+  mnStop();
+  applyLock();
+  setWinH(HOME_H);
+};
+function applyAion(on){
+  AION2 = !!on;
+  if (AION2){ if (LOGGED && !MINI && !MNEXP) enterMini(); }
+  else { if (MINI) expandFull(); }
+}
+if (window.__TAURI__ && window.__TAURI__.event){
+  window.__TAURI__.event.listen("aion2", e => applyAion(e.payload));
+  tauriIpc("aion2_state").then(v => applyAion(v)).catch(() => {});
+}
+/* 瀏覽器預覽鉤子: #mini 進輪播模式, #devpw 讓密碼框可打字（QA 用） */
+if (location.hash.includes("mini")) setTimeout(() => applyAion(true), 600);
+if (location.hash.includes("devpw")) setTimeout(() => { const el = $("lp"); if (el) el.type = "text"; }, 0);
+
+/* ================= 內嵌工具面板 ================= */
+/* 視窗高度自動調整: 首頁/login 用矮版, 開工具面板時拉高到 844 */
+const HOME_H = 560, PANEL_H = 844;
+/* ---------- 尺寸鎖定：僅輪播迷你框有效；解鎖可拖曳邊緣自由調整，主頁視圖固定不可調 ---------- */
+function setWinH(h){
+  if (!(window.__TAURI__ && window.__TAURI__.core)) return;   /* 純瀏覽器開啟時跳過 */
+  /* 輪播保留使用者調整後的寬度；主頁還原 390 */
+  tauriIpc("set_win_h", {h: h, w: MINI ? 0 : 390}).catch(()=>{});
+}
+function applyLock(){
+  const w = tauriWin();
+  if (w){
+    /* 只有迷你框且解鎖時才允許拖曳調整 */
+    if (w.setResizable) w.setResizable(MINI && !SET.lock);
+    /* 軟限制：主頁還原 1.1.1 固定值（即使 resizable 失效也拖不動）；輪播放寬讓使用者自由調整 */
+    if (w.setMinSize && w.setMaxSize){
+      if (MINI){ w.setMinSize({width:300, height:120}); w.setMaxSize({width:900, height:1400}); }
+      else { w.setMinSize({width:390, height:400}); w.setMaxSize({width:390, height:844}); }
+    }
+  }
+  const b = $("lkbtn");
+  if (!b) return;
+  b.textContent = SET.lock ? "🔒" : "🔓";
+  b.classList.toggle("on", !!SET.lock);
+  b.title = tr(SET.lock ? "tip_unlock" : "tip_lock");
+}
+$("lkbtn").onclick = () => {
+  SET.lock = !SET.lock; setSave(); applyLock();
+};
+function fitPanelH(){
+  try{
+    const pb = $("pbody");
+    if (!pb) return;
+    const h = Math.ceil(pb.scrollHeight) + 120;
+    setWinH(Math.min(PANEL_H, Math.max(HOME_H, h)));
+  }catch(e){}
+}
+let LOGGED = false, pStack = [];
+const _showMain0 = showMain, _showLogin0 = showLogin;
+showMain = function(u){ LOGGED = true; _showMain0(u); if (AION2 && !MINI && !MNEXP) enterMini(); };
+showLogin = function(m){ LOGGED = false; _showLogin0(m); };
+
+let pTitles = [];
+function openPanel(title, render){
+  $("pttl").textContent = tr(title);
+  $("main").style.display = "none";
+  $("panel").classList.add("open");
+  pStack.push(render);
+  pTitles.push(title);
+  setWinH(PANEL_H);
+  render();
+  requestAnimationFrame(fitPanelH);
+}
+function closePanel(){
+  pStack.pop();
+  pTitles.pop();
+  $("panel").classList.remove("open");
+  if (LOGGED) $("main").style.display = MINI ? "none" : "flex";
+  setWinH(HOME_H);
+}
+function repushPanel(title, render){
+  if (!$("panel").classList.contains("open")) return;   /* panel closed while async load pending */
+  pStack[pStack.length - 1] = render;
+  pTitles[pTitles.length - 1] = title;
+  $("pttl").textContent = tr(title);
+  render();
+}
+$("pclose").onclick = closePanel;
+$("pback").onclick = () => { if (pStack.length > 1){ pStack.pop(); pTitles.pop(); $("pttl").textContent = tr(pTitles[pTitles.length-1]); pStack[pStack.length-1](); } };
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && $("panel").classList.contains("open")) closePanel();
+});
+
+/* ================= 完整版工具 (自 th_dashboard.html 移植) ================= */
+/* ---------- 共用: 繁简归一 / 分類常量 / 小工具 ---------- */
+const S2T={"业":"業","丛":"叢","东":"東","严":"嚴","临":"臨","丽":"麗","义":"義","乌":"烏","乐":"樂","乔":"喬","书":"書","云":"雲","亚":"亞","亲":"親","亵":"褻","传":"傳","伤":"傷","伦":"倫","体":"體","侧":"側","兰":"蘭","兹":"茲","兽":"獸","内":"內","军":"軍","农":"農","冲":"衝","决":"決","净":"淨","凯":"凱","击":"擊","别":"別","剑":"劍","剧":"劇","动":"動","励":"勵","劳":"勞","华":"華","卢":"盧","卫":"衛","却":"卻","厨":"廚","参":"參","双":"雙","发":"發","变":"變","叙":"敘","叶":"葉","叹":"嘆","吕":"呂","喷":"噴","噜":"嚕","团":"團","园":"園","图":"圖","圆":"圓","圣":"聖","坏":"壞","块":"塊","坚":"堅","坠":"墜","垫":"墊","堕":"墮","壶":"壺","处":"處","复":"復","头":"頭","奥":"奧","妆":"妝","学":"學","宁":"寧","宝":"寶","实":"實","审":"審","宽":"寬","将":"將","尔":"爾","层":"層","岛":"島","峡":"峽","师":"師","帐":"帳","庄":"莊","庆":"慶","库":"庫","应":"應","废":"廢","开":"開","异":"異","弥":"彌","强":"強","归":"歸","当":"當","态":"態","总":"總","恒":"恆","恼":"惱","惧":"懼","愤":"憤","愿":"願","战":"戰","户":"戶","执":"執","护":"護","摇":"搖","斗":"鬥","无":"無","时":"時","术":"術","杀":"殺","条":"條","柜":"櫃","标":"標","树":"樹","样":"樣","梦":"夢","樱":"櫻","欢":"歡","欧":"歐","残":"殘","毕":"畢","气":"氣","没":"沒","泪":"淚","浅":"淺","浑":"渾","涛":"濤","渊":"淵","渎":"瀆","潜":"潛","灭":"滅","灯":"燈","灵":"靈","灿":"燦","炉":"爐","炼":"煉","烂":"爛","烛":"燭","烦":"煩","热":"熱","爱":"愛","牵":"牽","状":"狀","独":"獨","玛":"瑪","环":"環","现":"現","电":"電","画":"畫","盏":"盞","监":"監","盖":"蓋","盘":"盤","瞒":"瞞","矿":"礦","种":"種","秘":"祕","简":"簡","篮":"籃","篱":"籬","红":"紅","约":"約","级":"級","纯":"純","纳":"納","纸":"紙","纹":"紋","线":"線","组":"組","绊":"絆","经":"經","结":"結","绝":"絕","绣":"繡","继":"繼","绯":"緋","维":"維","绿":"綠","缐":"線","缓":"緩","缚":"縛","缝":"縫","网":"網","罗":"羅","罚":"罰","羁":"羈","聪":"聰","脚":"腳","苏":"蘇","苹":"蘋","药":"藥","莱":"萊","获":"獲","营":"營","萨":"薩","蓝":"藍","虚":"虛","蚀":"蝕","蚕":"蠶","蛊":"蠱","蜡":"蠟","装":"裝","观":"觀","规":"規","视":"視","触":"觸","许":"許","识":"識","诚":"誠","诺":"諾","调":"調","谋":"謀","贝":"貝","贤":"賢","贪":"貪","贵":"貴","赎":"贖","软":"軟","辉":"輝","边":"邊","达":"達","迹":"跡","适":"適","遗":"遺","邬":"鄔","郁":"鬱","酱":"醬","钉":"釘","钻":"鑽","铁":"鐵","铃":"鈴","铛":"鐺","银":"銀","铸":"鑄","链":"鏈","锁":"鎖","锅":"鍋","锐":"銳","锤":"錘","镯":"鐲","长":"長","门":"門","闪":"閃","问":"問","闲":"閒","队":"隊","阴":"陰","阶":"階","静":"靜","项":"項","顿":"頓","风":"風","饰":"飾","马":"馬","验":"驗","鲁":"魯","鲜":"鮮","鲤":"鯉","鳞":"鱗","鸣":"鳴","麦":"麥","黄":"黃","齐":"齊","龙":"龍"};
+function s2t(s){ let o=""; for(const c of s) o += S2T[c] || c; return o; }
+function mMatch(n,f,fT){ const x=(n||"").toLowerCase(); if(x.includes(f)) return true; return !!(fT && s2t(n).toLowerCase().includes(fT)); }
+const CGROUP_ORDER = ["武器","防具","飾品","消耗品","外觀","領地","其他"];
+const GRADE_ORDER = ["Special","Mythic","Epic","Unique","Legend","Rare","Common"];
+const CAT_T = {"武器":"武器","防具":"防具","飾品":"飾品","消耗品":"消耗品","外觀":"外觀","領地":"領地","其他":"其他","未分類":"未分類"};
+const SUB_T = {"巨劍":"巨劍","弓":"弓","拳甲":"拳甲","法書":"法書","法杖":"法杖","法珠":"法珠","短劍":"短劍","臂甲":"臂甲","釘錘":"釘錘","長劍":"長劍","上衣":"上衣","下衣":"下衣","手套":"手套","披風":"披風","肩甲":"肩甲","鞋子":"鞋子","頭盔":"頭盔","戒指":"戒指","手鐲":"手鐲","耳環":"耳環","項鍊":"項鍊","咒文書":"咒文書","神石":"神石","箱子":"箱子","翅膀":"翅膀","萬神殿":"萬神殿","藥水":"藥水","食物/飲料":"食物/飲料","魔石/靈石":"魔石/靈石","採集":"採集","物質變換":"物質變換","特殊材料":"特殊材料","製作材料":"製作材料","裝飾品":"裝飾品","地形":"地形","室內設計":"室內設計","家具":"家具","造景":"造景","其他":"其他","防具":"防具","未分類":"未分類"};
+const GRADE_L = {Common:"普通",Rare:"稀有",Legend:"傳奇",Epic:"英雄",Unique:"獨特",Mythic:"神話",Special:"特別"};
+const CAT_K = {"武器":"cat_weapon","防具":"cat_armor","飾品":"cat_acc","消耗品":"cat_cons","外觀":"cat_fashion","領地":"cat_land","其他":"cat_other","未分類":"cat_uncat"};
+function c1name(s){ return CAT_K[s] ? tr(CAT_K[s]) : s; }
+function c2name(s){ return SUB_T[s] || s; }
+function glab(g){ return TR["gr_"+g] ? tr("gr_"+g) : (GRADE_L[g] || g || tr("c_noquality")); }
+function gcls(g){ return GRADE_L[g] ? "gr-"+g : ""; }
+function icoHtml(k, cls){ return `<span class="ico ${cls||""}" style="background-image:url('/icon/${encodeURIComponent(k)}')"></span>`; }
+function openUrl(u){ if(!u) return;
+  try{
+    if (window.__TAURI__ && window.__TAURI__.opener) window.__TAURI__.opener.openUrl(u).catch(()=>{ try{ window.open(u, "_blank"); }catch(e2){} });
+    else window.open(u, "_blank");
+  }catch(e){}
+}
+
+/* ---------- 💱 基納比價 (完整版) ---------- */
+let JINA = null, JINA_P = null;
+const JF = { plat:"", race:"", srv:"", min:"", max:"" };
+const JINA_S2 = {"台":"臺","韩":"韓","亚":"亞","欧":"歐","东":"東","专":"專","区":"區","尔":"爾","纳":"納","凯":"凱","内":"內","玛":"瑪","库":"庫","龙":"龍","时":"時","车":"車","术":"術","药":"藥","营":"營","战":"戰","无":"無"};
+function jinaTw(s){ return (s||"").replace(/./g, c => S2T[c] || JINA_S2[c] || c); }
+function jinaSrvBase(s){ return jinaTw((s||"").trim().split(/\s+/)[0]); }
+function jinaSrvNum(s){ const m = String(s||"").match(/(魔|天)\s*0*(\d+)/); return m ? m[1] + (+m[2]) : ""; }
+function jinaFam(s){ s = String(s||"").trim(); const m = /^(魔|天)/.exec(s) || /(魔|天)\s*\d+$/.exec(s); return m ? m[1] : ""; }
+let JINA_SRV_MAP = null;
+function jinaSrvMaps(){  // 編號->各平台名稱 / 名稱->編號, 供跨平台統一區服
+  if(JINA_SRV_MAP) return JINA_SRV_MAP;
+  const n2base = {}, base2n = {};
+  for(const x of (JINA?JINA.items:[])){
+    const full = String(x.server||"").trim(); if(!full) continue;
+    const num = jinaSrvNum(full), base = jinaSrvBase(full); if(!base) continue;
+    if(num){ (n2base[num]||={})[base]=1; (base2n[base]||={})[num]=1; }
+  }
+  JINA_SRV_MAP = {n2base, base2n}; return JINA_SRV_MAP;
+}
+function jinaSrvKeyOf(x, maps){  // 統一區服鍵: 有編號用編號, 否則用主名
+  const full = String(x.server||"").trim();
+  const num = jinaSrvNum(full);
+  if(num) return num;
+  const ks = Object.keys(maps.base2n[jinaSrvBase(full)]||{});
+  return ks.length===1 ? ks[0] : jinaSrvBase(full);
+}
+const JINA_NUM_RACES = /^(魔族|天族)（(臺服|韓服)）$/;
+const JINA_HK_RACE = /^(魔族|天族)（韓服）$/;
+const JINA_HG = /[\uAC00-\uD7AF]/;
+let JINA_CANON = null;
+function jinaCanon(){  // 名稱->編號: 優先交易行區服 (META.regions), 再以各平臺自帶編號的名稱補 (含韓文串接取中文尾段)
+  if(JINA_CANON) return JINA_CANON;
+  const m = {};
+  const put = (b,n)=>{ if(b && n && !m[b]) m[b]=n; };
+  for(const r of ((META&&META.regions)||[])){
+    const mm = /^(.*?)\s*([魔天])\s*0*(\d+)$/.exec(String(r.n||"").trim());
+    if(mm) put(jinaTw(mm[1].trim()), mm[2]+(+mm[3]));
+  }
+  for(const x of (JINA?JINA.items:[])){
+    const full = String(x.server||"").trim().replace(/\s+/g," ");
+    const num = jinaSrvNum(full); if(!num) continue;
+    const namePart = full.replace(/\s*(魔|天)\s*0*\d+\s*$/,"");
+    put(jinaTw((namePart.split(/\s+/)[0])||""), num);
+    const cm = /([\u4e00-\u9fff]+)\s*$/.exec(namePart); if(cm) put(jinaTw(cm[1]), num);
+  }
+  JINA_CANON = m; return m;
+}
+function jinaSrvKey2(x){  // 自身名稱+編號: 編號取自身帶的, 否則查 canon
+  const full = String(x.server||"").trim().replace(/\s+/g," ");
+  const base = jinaSrvBase(full);
+  const num = jinaSrvNum(full) || jinaCanon()[base] || "";
+  return num ? base + " " + num : base;
+}
+function ensureJina(){
+  if (JINA) return Promise.resolve(JINA);
+  if (JINA_P) return JINA_P;
+  JINA_P = j("/api/jina").then(d => {
+    if (d && Array.isArray(d.items)){
+      JINA = d;
+      JINA.items.forEach(x => { x.race = jinaTw(x.race); x.server = jinaTw(x.server); });  // 一次性歸一簡繁
+    }
+    return JINA;
+  }).catch(e => { JINA_P = null; throw e; });
+  return JINA_P;
+}
+$("jinatool").onclick = () => {
+  openPanel("tool_jina", () => { $("pbody").innerHTML = `<div class="pnote">${esc(tr("j_note1"))}</div>`; });
+  ensureJina().then(() => repushPanel("tool_jina", jinaView))
+    .catch(e => repushPanel("tool_jina", () => { $("pbody").innerHTML = `<div class="pnote">${esc(tr("j_fail"))}${esc(e.message)}</div>`; }));
+};
+function jinaView(){
+  const box = $("pbody");
+  if (!JINA){ box.innerHTML = `<div class="pnote">${esc(tr("j_nodata"))}</div>`; return; }
+  const plats = [...new Set(JINA.items.map(x=>x.platform))];
+  const races = [...new Set(JINA.items.map(x=>x.race).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"zh"));
+  box.innerHTML =
+    `<div class="pnote">${esc(tr("j_upd"))}<span id="jinaupd">${esc(JINA.updated||"?")}</span>・${esc(tr("j_ratiohint"))}</div>`
+    + `<div id="jinastats" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;"></div>`
+    + `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">`
+    +   `<select id="jinaplat" class="psel" style="flex:1 1 45%;"><option value="">${esc(tr("j_allplat"))}</option>` + plats.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join("") + `</select>`
+    +   `<select id="jinarace" class="psel" style="flex:1 1 45%;"><option value="">${esc(tr("j_allrace"))}</option>` + races.map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join("") + `</select>`
+    + `</div>`
+    + `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;align-items:center;">`
+    +   `<select id="jinasrv" class="psel" style="flex:1 1 100%;"></select>`
+    +   `<input id="jinamin" class="pinput" placeholder="${esc(tr("j_minph"))}" inputmode="decimal" style="flex:1 1 20%;">`
+    +   `<input id="jinamax" class="pinput" placeholder="${esc(tr("j_maxph"))}" inputmode="decimal" style="flex:1 1 20%;">`
+    +   `<span id="jinfon" style="color:var(--tx2);font-size:11px;"></span>`
+    + `</div>`
+    + `<div id="jinatable" style="border:1px solid var(--line);border-radius:8px;"></div>`;
+  $("jinaplat").value = JF.plat; $("jinarace").value = JF.race;
+  $("jinamin").value = JF.min; $("jinamax").value = JF.max;
+  jinaFillSrv();
+  $("jinaplat").onchange = function(){ JF.plat=this.value; JF.srv=""; jinaFillSrv(); jinaRender(); };
+  $("jinarace").onchange = function(){ JF.race=this.value; JF.srv=""; jinaFillSrv(); jinaRender(); };
+  $("jinasrv").onchange = function(){ JF.srv=this.value; jinaRender(); };
+  $("jinamin").oninput = function(){ JF.min=this.value; jinaRender(); };
+  $("jinamax").oninput = function(){ JF.max=this.value; jinaRender(); };
+  $("jinatable").addEventListener("click", e => { const row = e.target.closest("[data-u]"); if (row) openUrl(row.dataset.u); });
+  jinaRender();
+}
+function jinaFillSrv(){
+  const el = $("jinasrv"); if(!el || !JINA) return;
+  const maps = jinaSrvMaps();
+  const keyFor = x => JINA_NUM_RACES.test(x.race) ? jinaSrvKey2(x) : jinaSrvKeyOf(x, maps);
+  const lab = k => {
+    if(/^(魔|天)\d+$/.test(k)){
+      const bs = Object.keys(maps.n2base[k]||{});
+      return (bs.find(b=>/[\u4e00-\u9fff]/.test(b))||bs[0]||k) + " " + k;
+    }
+    return k;
+  };
+  const cmp = (a,b)=>{
+    const ma = /(魔|天)(\d+)$/.exec(a), mb = /(魔|天)(\d+)$/.exec(b);
+    if(ma&&mb) return ma[1]===mb[1] ? (+ma[2])-(+mb[2]) : (ma[1]==="魔"?-1:1);
+    if(ma) return -1; if(mb) return 1;
+    return a.localeCompare(b,"zh");
+  };
+  if(JF.race){  // 已選種族: 平面下拉 (韓服只留帶韓文的區服)
+    const keys = new Set(), labs = {};
+    for(const x of JINA.items){
+      if(x.race!==JF.race) continue;
+      if(JINA_HK_RACE.test(JF.race) && !JINA_HG.test(String(x.server||""))) continue;
+      const k = keyFor(x);
+      const kf = jinaFam(k); if(kf && kf!==jinaFam(JF.race)) continue;
+      keys.add(k); if(!labs[k]) labs[k] = lab(k);
+    }
+    const arr = [...keys].sort(cmp);
+    if(JF.srv && !keys.has(JF.srv)) JF.srv = "";
+    el.innerHTML = `<option value="">${esc(tr("j_allzone"))}</option>` + arr.map(s=>`<option value="${esc(s)}" ${JF.srv===s?"selected":""}>${esc(labs[s])}</option>`).join("");
+  } else {  // 全部種族: 按種族分組 (optgroup), 值為 "種族\u0001分區鍵" 複合值
+    const races = [...new Set(JINA.items.map(x=>x.race).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"zh"));
+    let html = `<option value="">${esc(tr("j_allzone"))}</option>`, valid = !JF.srv;
+    for(const r of races){
+      const keys = new Set(), labs = {};
+      for(const x of JINA.items){
+        if(x.race!==r) continue;
+        if(JINA_HK_RACE.test(r) && !JINA_HG.test(String(x.server||""))) continue;
+        const k = keyFor(x);
+        keys.add(k); if(!labs[k]) labs[k] = lab(k);
+      }
+      if(!keys.size) continue;
+      const arr = [...keys].sort(cmp);
+      html += `<optgroup label="${esc(r)}">` + arr.map(s=>{
+        const v = r + "\u0001" + s;
+        if(v===JF.srv) valid = true;
+        return `<option value="${esc(v)}" ${v===JF.srv?"selected":""}>${esc(labs[s])}</option>`;
+      }).join("") + `</optgroup>`;
+    }
+    if(!valid) JF.srv = "";
+    el.innerHTML = html;
+  }
+}
+function jinaRender(){
+  if(!JINA) return;
+  const maps = jinaSrvMaps();
+  const mn = parseFloat(JF.min), mx = parseFloat(JF.max);
+  const keyOf = x => JINA_NUM_RACES.test(x.race) ? jinaSrvKey2(x) : jinaSrvKeyOf(x, maps);
+  const si = JF.srv ? JF.srv.indexOf("\u0001") : -1;
+  const srvRace = si>=0 ? JF.srv.slice(0,si) : (JF.race||"");
+  const srvKey = si>=0 ? JF.srv.slice(si+1) : JF.srv;
+  const srvNum = srvKey ? (/(魔|天)\d+$/.exec(srvKey)||[""])[0] : "";
+  const its = JINA.items.filter(x =>
+    (!JF.plat || x.platform===JF.plat) &&
+    (!JF.race || x.race===JF.race) &&
+    (!JF.race || !jinaFam(JF.race) || jinaFam(keyOf(x))===jinaFam(JF.race)) &&
+    (!srvKey || (si<0 || x.race===srvRace) && (
+      keyOf(x)===srvKey ||
+      (JINA_HK_RACE.test(srvRace) && srvNum && srvNum===(/(魔|天)\d+$/.exec(keyOf(x))||[""])[0]))) &&
+    (!isFinite(mn) || x.price>=mn) &&
+    (!isFinite(mx) || x.price<=mx));
+  its.sort((a,b)=>b.ratio-a.ratio);
+  /* 統計卡 (按當前篩選計算) */
+  const byPlat = {};
+  for(const x of its){ (byPlat[x.platform] = byPlat[x.platform]||[]).push(x.ratio); }
+  let st = "";
+  if(its.length){
+    const b = its[0];
+    st += `<div class="jst" style="--cc:#f6bd60;"><div class="cn">${esc(tr("j_best"))}</div><div class="cp" style="color:#f6bd60;">${b.ratio.toFixed(1)} ${esc(tr("j_unit"))}</div><div class="cd">${esc(b.platform)}・${fmt(b.amount)}萬・${b.price}元</div></div>`;
+  }
+  for(const p in byPlat){
+    const arr = byPlat[p];
+    const mxr = Math.max.apply(null, arr), avr = arr.reduce((s,v)=>s+v,0)/arr.length;
+    const pst = ((JINA&&JINA.platforms)||{})[p]||{};
+    const staleTag = pst.stale ? ` <span style="color:#f6bd60;" title="${esc(tr("j_stale_tip"))}">${esc(tr("j_stale"))}</span>` : "";
+    st += `<div class="jst"><div class="cn">${esc(p)}${staleTag}</div><div class="cp">${arr.length} ${esc(tr("j_rows"))}</div><div class="cd">${esc(tr("j_bestlbl"))} ${mxr.toFixed(1)}・${esc(tr("j_avglbl"))} ${avr.toFixed(1)}</div></div>`;
+  }
+  $("jinastats").innerHTML = st || `<div class="pnote" style="padding:4px 2px;">${esc(tr("j_nomatch"))}</div>`;
+  $("jinfon").textContent = tr("j_total").replace("{n}", its.length);
+  const show = its.slice(0, 400);
+  const fmtAmt = v => v>=10000 ? (+(v/10000).toFixed(2))+"億" : (+v.toFixed(0))+"萬";
+  const ratioCol = i => i<3?"#f6bd60":(i<10?"#7bd88f":"#dce4f2");
+  const srvTxt = x => JINA_NUM_RACES.test(x.race) ? jinaSrvKey2(x) : (x.server||"-");
+  $("jinatable").innerHTML = show.map((x,i)=>`<div class="jrow" data-u="${esc(x.url||"")}" style="cursor:pointer;flex-direction:column;align-items:stretch;" title="${esc(tr("j_clickopen"))}">
+      <div style="display:flex;align-items:baseline;gap:6px;min-width:0;">
+        <span style="color:var(--tx2);font-size:11px;flex:none;">${i+1}</span>
+        <span style="flex:none;font-size:12.5px;">${esc(x.platform)}</span>
+        <span style="color:var(--tx2);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;">${esc(x.race||"-")}・${esc(srvTxt(x))}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:3px;font-size:12.5px;">
+        <span style="color:var(--tx2);">${esc(tr("j_qty"))} ${fmtAmt(x.amount)}・${esc(tr("j_price"))} ${Number(x.price).toFixed(2)}${esc(tr("j_yuan"))}</span>
+        <b style="color:${ratioCol(i)};font-size:14.5px;flex:none;">${x.ratio.toFixed(1)} <span style="font-weight:400;font-size:11px;color:var(--tx2);">${esc(tr("j_unit"))}</span></b>
+      </div>
+    </div>`).join("")
+    + (its.length>400?`<div style="padding:8px 10px;color:var(--tx2);font-size:12px;">${esc(tr("j_cap400"))}</div>`:"")
+    + (its.length?`<div class="jrow" style="border-bottom:none;color:var(--tx2);font-size:11px;">${esc(tr("j_openhint"))}</div>`:`<div class="pnote" style="padding:8px;">${esc(tr("j_nomatch2"))}</div>`);
+}
+
+/* ================= 打造計算機 (完整版) ================= */
+let CRAFTD_READY = false;
+let CRAFT_R, CRAFT_N, CRAFT_CAT, CRAFT_QR, NAME_FIX, CN_FIX, CRAFT_G;
+let INHERIT_R, INHERIT_N;
+window.__DT = "__DATA_TOKEN__";
+async function ensureCraftData(){
+  if (CRAFTD_READY) return;
+  const t0 = (window.__DT && window.__DT.slice(0,2)!=="__") ? window.__DT : "";
+  const h = t0 ? {"X-Data-Token": t0} : {};
+  let c, id;
+  try{
+    const [rc, ri] = await Promise.all([fetch("/api/data/craft",{headers:h}), fetch("/api/data/inherit",{headers:h})]);
+    if (!rc.ok || !ri.ok) throw new Error("HTTP " + rc.status + "/" + ri.status);
+    c = await rc.json(); id = await ri.json();
+  }catch(e){
+    const td = await j("/api/data/token");           // token 過期或首次: 跟伺服器取新的
+    if (!td.ok || !td.t) throw new Error("配方資料載入失敗");
+    window.__DT = td.t;
+    const h2 = {"X-Data-Token": td.t};
+    const [rc2, ri2] = await Promise.all([fetch("/api/data/craft",{headers:h2}), fetch("/api/data/inherit",{headers:h2})]);
+    if (!rc2.ok || !ri2.ok) throw new Error("HTTP " + rc2.status + "/" + ri2.status);
+    c = await rc2.json(); id = await ri2.json();
+  }
+  CRAFT_R=c.craft_r; CRAFT_N=c.craft_n; CRAFT_CAT=c.craft_cat; CRAFT_QR=c.craft_qr;
+  NAME_FIX=c.name_fix; CN_FIX=c.cn_fix; CRAFT_G=c.craft_g;
+  INHERIT_R=id.inherit_r; INHERIT_N=id.inherit_n;
+  CRAFT_HIDE = null;
+  CRAFTD_READY = true;
+}
+let CRAFT_ROWS = [];
+try{ CRAFT_ROWS = JSON.parse(localStorage.getItem("craft_rows")||"[]"); if(!Array.isArray(CRAFT_ROWS)) CRAFT_ROWS=[]; }catch(e){}
+function craftSaveRows(){ try{ localStorage.setItem("craft_rows", JSON.stringify(CRAFT_ROWS)); }catch(e){} }
+function craftClearAll(){ CRAFT_ROWS=[]; craftRenderRows(); craftCalc(); craftSaveRows(); }
+/* 計價市場: 兩個下拉 (世界 + 區服), 至少選一項 */
+let CRAFT_WLD = 0, CRAFT_REG = 0;
+function craftMF(id){ id=Number(id); if(id===70||id>=12000) return "M"; if(id===60||id>=11000) return "T"; return ""; }
+function craftSids(){ const a=[]; if(CRAFT_WLD)a.push(CRAFT_WLD); if(CRAFT_REG)a.push(CRAFT_REG); return a; }
+function craftMktSave(){ try{ localStorage.setItem("craft_mkt", JSON.stringify({w:CRAFT_WLD, r:CRAFT_REG})); }catch(e){} }
+function craftMktRender(){
+  const w = $("craftwld"), g = $("craftreg"); if(!w||!g||!META) return;
+  const mkts = (META.markets)||[];
+  const wName = f=>{ const m = mkts.find(x=>x.id===f); return m?m.name:(f===70?"魔族(世界)":f===60?"天族(世界)":""); };
+  w.innerHTML = `<option value="">${esc(tr("c_wldnone"))}</option>` + [70,60]
+    .map(id=>`<option value="${id}">${wName(id)}</option>`).join("");
+  w.value = CRAFT_WLD ? String(CRAFT_WLD) : "";
+  const regs = (META.regions||[]).filter(r=>r.sid && mkts.some(m=>m.id===r.sid) && (!CRAFT_WLD||craftMF(CRAFT_WLD)===r.f));
+  g.innerHTML = `<option value="">${esc(tr("c_regnone"))}</option>` + regs.map(r=>
+    `<option value="${r.sid}">${r.f==="M"?"魔· ":"天· "}${r.n||r.sid}</option>`).join("");
+  g.value = CRAFT_REG ? String(CRAFT_REG) : "";
+}
+function craftWldChg(){
+  const v = +(($("craftwld")||{}).value||0);
+  if (!v && !CRAFT_REG){ craftMktRender(); return; }
+  CRAFT_WLD = v;
+  if (CRAFT_REG && v && craftMF(CRAFT_REG)!==craftMF(v)) CRAFT_REG = 0;
+  craftMktSave(); craftMktRender(); craftCalc();
+}
+function craftRegChg(){
+  const v = +(($("craftreg")||{}).value||0);
+  if (!v && !CRAFT_WLD){ craftMktRender(); return; }
+  CRAFT_REG = v;
+  if (CRAFT_WLD && v && craftMF(CRAFT_WLD)!==craftMF(v)) CRAFT_WLD = 0;
+  craftMktSave(); craftMktRender(); craftCalc();
+}
+/* ===== RMB換算: 比例來自基納比價, 可選大區服(種族)+小區服(如魔14) ===== */
+let CRAFT_RACE = "", CRAFT_SRV = "", CRAFT_PLAT = "";
+try{ const _v = JSON.parse(localStorage.getItem("craft_rmb")||"{}"); CRAFT_RACE = _v.race||""; CRAFT_SRV = _v.srv||""; CRAFT_PLAT = _v.plat||""; }catch(e){}
+function craftRmbSave(){ try{ localStorage.setItem("craft_rmb", JSON.stringify({race:CRAFT_RACE, srv:CRAFT_SRV, plat:CRAFT_PLAT})); }catch(e){} }
+function craftRmbRows(){
+  if(!JINA || !CRAFT_RACE || !CRAFT_SRV) return [];
+  const maps = jinaSrvMaps(); const num = JINA_NUM_RACES.test(CRAFT_RACE);
+  return JINA.items.filter(x=>{
+    if(x.race!==CRAFT_RACE) return false;
+    if(CRAFT_PLAT && x.platform!==CRAFT_PLAT) return false;
+    if(num) return jinaSrvNum(String(x.server||""))===CRAFT_SRV;
+    return jinaSrvKeyOf(x, maps)===CRAFT_SRV;
+  });
+}
+function craftRmbBest(){
+  const rows = craftRmbRows(); if(!rows.length) return null;
+  let b = rows[0]; for(const x of rows) if(x.ratio > b.ratio) b = x;
+  return b;
+}
+function craftRmbHint(){
+  const el = $("crafrrmb"); if(!el) return;
+  if(!CRAFT_RACE || !CRAFT_SRV){ el.textContent = ""; return; }
+  const b = craftRmbBest();
+  el.textContent = b ? `${esc(tr("c_ratio"))} ${b.ratio.toFixed(1)} ${esc(tr("j_unit"))} (${b.platform})` : tr("c_noratio");
+}
+async function craftRmbInit(){
+  try{ await ensureJina(); }catch(e){}
+  const el = $("craftrace"); if(!el) return;
+  const races = JINA ? [...new Set(JINA.items.map(x=>x.race).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"zh")) : [];
+  el.innerHTML = `<option value="">${esc(tr("c_racehdr"))}</option>` + races.map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join("");
+  if(!races.includes(CRAFT_RACE)) CRAFT_RACE = "";
+  el.value = CRAFT_RACE;
+  const pe = $("craftplat");
+  if(pe){
+    const plats = JINA ? [...new Set(JINA.items.map(x=>x.platform).filter(Boolean))].sort() : [];
+    pe.innerHTML = `<option value="">${esc(tr("c_platauto"))}</option>` + plats.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join("");
+    if(!plats.includes(CRAFT_PLAT)) CRAFT_PLAT = "";
+    pe.value = CRAFT_PLAT;
+  }
+  craftRmbSrvFill(); craftRmbHint();
+  if(CRAFT_RACE && CRAFT_SRV) craftCalc();
+}
+function craftRmbPlatChg(){ CRAFT_PLAT = ($("craftplat")||{}).value||""; craftRmbSave(); craftRmbHint(); craftCalc(); }
+function craftRmbSrvFill(){
+  const el = $("crafsrv"); if(!el) return;
+  let opts = [];
+  if(JINA && CRAFT_RACE){
+    const maps = jinaSrvMaps(); const num = JINA_NUM_RACES.test(CRAFT_RACE);
+    const set = new Set();
+    JINA.items.forEach(x=>{
+      if(x.race!==CRAFT_RACE) return;
+      if(num){ const n = jinaSrvNum(String(x.server||"")); if(n) set.add(n); }
+      else set.add(jinaSrvKeyOf(x, maps));
+    });
+    const _tail = s=>{ const m=/(\d+)$/.exec(s); return m?+m[1]:0; };
+    opts = [...set].sort((a,b)=>a.replace(/\d+$/,"").localeCompare(b.replace(/\d+$/,""),"zh") || _tail(a)-_tail(b));
+  }
+  el.innerHTML = `<option value="">${esc(tr("c_srvnone"))}</option>` + opts.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join("");
+  if(!opts.includes(CRAFT_SRV)) CRAFT_SRV = "";
+  el.value = CRAFT_SRV;
+}
+function craftRmbRaceChg(){ CRAFT_RACE = ($("craftrace")||{}).value||""; CRAFT_SRV = ""; craftRmbSave(); craftRmbSrvFill(); craftRmbHint(); craftCalc(); }
+function craftRmbSrvChg(){ CRAFT_SRV = ($("crafsrv")||{}).value||""; craftRmbSave(); craftRmbHint(); craftCalc(); }
+function craftRmbLine(total){
+  if(!CRAFT_RACE || !CRAFT_SRV) return "";
+  const b = craftRmbBest();
+  if(!b) return `<div style="font-size:11px;color:#fbbf24;font-weight:400;margin-top:2px;">⚠ ${CRAFT_RACE} ${CRAFT_SRV} ${esc(tr("c_noratio2"))}</div>`;
+  const rmb = total/(b.ratio*10000);
+  const rs = rmb>=100 ? Math.round(rmb).toLocaleString("en-US") : rmb.toFixed(2);
+  return `<div style="font-size:11px;color:#7bd88f;font-weight:400;margin-top:2px;">≈ RMB ${rs} (${CRAFT_RACE} ${CRAFT_SRV}・${esc(tr("c_ratio"))} ${b.ratio.toFixed(1)} ${esc(tr("j_unit"))}・${b.platform})</div>`;
+}
+function craftItemName(k){ const it = META && META.items.find(i=>String(i[0])===String(k)); if(it&&it[1]) return it[1]; if(typeof CN_FIX!=="undefined" && CN_FIX[String(k)]) return CN_FIX[String(k)]; if(typeof NAME_FIX!=="undefined" && NAME_FIX[String(k)]) return NAME_FIX[String(k)]; if(typeof INHERIT_N!=="undefined" && INHERIT_N[String(k)]) return INHERIT_N[String(k)][0]; if(typeof CRAFT_N!=="undefined" && CRAFT_N[String(k)]) return CRAFT_N[String(k)]; return String(k); }
+function craftGrade(k){ k=String(k); if(typeof CRAFT_G!=="undefined" && CRAFT_G[k]) return CRAFT_G[k]; if(typeof INHERIT_N!=="undefined" && INHERIT_N[k] && INHERIT_N[k][3]) return INHERIT_N[k][3]; if(META){ const it=META.items.find(i=>String(i[0])===k); if(it&&it[4]) return it[4]; } return ""; }
+/* 含「閃耀的」= 打造暴擊產物, 不算獨立配方 */
+function isShine(k){ const n = craftItemName(k); return n.indexOf("閃耀的")>=0 || n.indexOf("闪耀的")>=0; }
+const _CORESUF = {};
+function coreSuffix(k){ k=String(k); if(k in _CORESUF) return _CORESUF[k]; let s=""; if(typeof CRAFT_R!=="undefined" && CRAFT_R[k]) s = (CRAFT_R[k].i||[]).some(pr=>craftItemName(pr[0]).indexOf("核心")>=0) ? "(核心)" : ""; _CORESUF[k]=s; return s; }
+/* 展開配方 (演算法對應 gamers4.life crafting-graph; c=1 為絢彩专属, cp=trigger*100); 繼承模式只展開配方表单层 */
+function craftExpand(item, qty, seen, acc, mode, top){
+  seen = seen || new Set(); acc = acc || {raw:{}, combos:[], gold:0};
+  const k = String(item);
+  if (qty <= 0) return acc;
+  let r = null, g = 0, isI = 0;
+  if (mode === "i" && typeof INHERIT_R !== "undefined" && INHERIT_R[k]) { r = INHERIT_R[k]; isI = 1; g = r.g || 0; }
+  else {
+    const r0 = (typeof CRAFT_R !== "undefined") ? CRAFT_R[k] : null;
+    r = (r0 && !isShine(k)) ? r0 : null;
+    if (r) { const ir = (typeof INHERIT_R !== "undefined") ? INHERIT_R[k] : null; g = (ir && ir.g) || 0; }
+  }
+  if (!r || seen.has(k) || seen.size > 40 || (isI ? !(r.b || r.i.length) : !r.i.length)){ acc.raw[k] = (acc.raw[k]||0) + qty; return acc; }
+  seen.add(k);
+  let p;
+  if (!isI && r.c && r.cp > 0){ const e = r.cp/1e4; p = e>0 ? qty/e : qty; acc.combos.push({id:k, proc:r.cp/100, crafts:Math.ceil(p)}); }
+  else p = qty/(r.q||1);
+  if (top) acc.gold += g * p;
+  if (isI && r.b) { const bk = String(r.b); acc.raw[bk] = (acc.raw[bk]||0) + (r.bq||1)*p; }
+  for (const pr of r.i) { const mk = String(pr[0]); acc.raw[mk] = (acc.raw[mk]||0) + pr[1]*p; }
+  return acc;
+}
+/* 分類清單狀態 */
+const craftCatOpen = new Set();
+let CRAFT_GRADE_F = "";   // 品質單選: ""=全部
+let CRAFT_QRF = "";       // 種族篩選: ""=全部, d=魔族, l=天族
+let CRAFT_HIDE = null;    // 60檔重名隱藏
+function craftHideSet(){
+  if (!META || typeof CRAFT_R==="undefined") return CRAFT_HIDE || new Set();
+  if (CRAFT_HIDE) return CRAFT_HIDE;
+  CRAFT_HIDE = new Set();
+  const mi = new Map(); META.items.forEach(it=>mi.set(String(it[0]), it));
+  const nm = k => { const it = mi.get(k); return (it&&it[1]) ? it[1] : ((typeof CRAFT_N!=="undefined"&&CRAFT_N[k]) || (typeof NAME_FIX!=="undefined"&&NAME_FIX[k]) || k); };
+  const tier = k => { const it = mi.get(k); const a = (it && Array.isArray(it[5])) ? it[5] : [];
+    if (a.includes(60)) return 60; if (a.includes(70)) return 70;
+    if (a.some(x=>x>=12000&&x<13000)) return 70;
+    if (a.some(x=>x>=11000&&x<12000)) return 60; return 0; };
+  const n70 = new Set();
+  for (const k of Object.keys(CRAFT_R)) if (tier(k)===70) n70.add(nm(k));
+  for (const k of Object.keys(CRAFT_R)) if (tier(k)===60 && n70.has(nm(k))) CRAFT_HIDE.add(k);
+  return CRAFT_HIDE;
+}
+function renderCraftGradeChips(){
+  const box = $("craftgrade"); if (!box) return;
+  if (!META || typeof CRAFT_R==="undefined"){ box.innerHTML=""; return; }
+  const hide = craftHideSet();
+  const gs = new Set();
+  for (const k of Object.keys(CRAFT_R)){
+    if (hide.has(k) || isShine(k)) continue;
+    const g = craftGrade(k); if (g) gs.add(g);
+  }
+  const arr = [...gs].sort((a,b)=>{
+    const ia = GRADE_ORDER.indexOf(a), ib = GRADE_ORDER.indexOf(b);
+    return (ia<0?90:ia)-(ib<0?90:ib);
+  });
+  box.innerHTML = ["ALL",...arr].map(g=>{
+    const on = g==="ALL" ? !CRAFT_GRADE_F : CRAFT_GRADE_F===g;
+    const lab = g==="ALL" ? tr("c_all") : glab(g);
+    return `<span class="gchip${g==="ALL"?"":(" "+gcls(g))}${on?" on":""}" onclick="selCraftGrade('${g}')">${lab}</span>`;
+  }).join("");
+}
+function selCraftGrade(g){
+  CRAFT_GRADE_F = (g==="ALL" || g===CRAFT_GRADE_F) ? "" : g;
+  renderCraftGradeChips(); renderCraftCats();
+}
+function craftQr(k){ return (typeof CRAFT_QR!=="undefined" && CRAFT_QR[k]) || ""; }
+function renderCraftRaceChips(){
+  const box = $("craftracechips"); if (!box) return;
+  const defs = [["", tr("c_all"), ""], ["d", tr("race_d"), "#f87171"], ["l", tr("race_l"), "#60a5fa"]];
+  box.innerHTML = defs.map(([v,lab,col])=>{
+    const on = CRAFT_QRF===v;
+    const st = col ? (on ? `background:${col}22;border-color:${col};color:${col};font-weight:700;` : `color:${col};`) : "";
+    return `<span class="gchip${on?" on":""}"${st?` style="${st}"`:""} onclick="selCraftQr('${v}')">${lab}</span>`;
+  }).join("");
+}
+function selCraftQr(v){ CRAFT_QRF = (v===CRAFT_QRF) ? "" : v; renderCraftRaceChips(); renderCraftCats(); }
+/* ── 繼承裝備瀏覽器 ── */
+let CRAFT_BROWSER = "craft";
+function setCraftBrowser(m){
+  CRAFT_BROWSER = (m==="equip") ? "equip" : "craft";
+  const a=$("br-craft"), b=$("br-equip"), lab=$("craftbrlabel"), fi=$("craftcatf");
+  if (a) a.className = "gchip"+(CRAFT_BROWSER==="craft"?" on":"");
+  if (b) b.className = "gchip"+(CRAFT_BROWSER==="equip"?" on":"");
+  if (lab) lab.textContent = CRAFT_BROWSER==="equip" ? tr("c_brequip_lab") : tr("c_brcraft_lab");
+  if (fi) fi.placeholder = CRAFT_BROWSER==="equip" ? tr("c_catf_equip") : tr("c_catf_craft");
+  renderCraftCats();
+}
+function renderCraftEquip(){
+  const box = $("craftcats"); if (!box) return;
+  if (!META || typeof INHERIT_R === "undefined"){ box.innerHTML=""; return; }
+  const fi = $("craftcatf");
+  const f = fi ? (fi.value||"").trim().toLowerCase() : "";
+  const fT = f ? s2t(f).toLowerCase() : "";
+  const mi = new Map(); META.items.forEach(it=>mi.set(String(it[0]), it));
+  const groups = new Map();
+  for (const k of Object.keys(INHERIT_R)){
+    let it = mi.get(k);
+    if (!it && typeof INHERIT_N!=="undefined" && INHERIT_N[k]) { const a=INHERIT_N[k]; it=[k,a[0],a[1],a[2],a[3]||"",[]]; }
+    if (!it) it=[k,(typeof NAME_FIX!=="undefined"&&NAME_FIX[k])||k,"","","",[]];
+    const c1 = it[2]||"未分類";
+    if (f && !(k.includes(f) || mMatch(it[1]||"",f,fT))) continue;
+    if (CRAFT_GRADE_F && craftGrade(k)!==CRAFT_GRADE_F) continue;
+    if (CRAFT_QRF){ const qr=craftQr(k); if (qr && qr!==CRAFT_QRF) continue; }
+    const c2 = it[3]||"未分類";
+    if (!groups.has(c1)) groups.set(c1, new Map());
+    const sub = groups.get(c1);
+    if (!sub.has(c2)) sub.set(c2, []);
+    sub.get(c2).push(it);
+  }
+  const c1s = [...groups.keys()].sort((a,b)=>{
+    const ia=CGROUP_ORDER.indexOf(a), ib=CGROUP_ORDER.indexOf(b);
+    return (ia<0?99:ia)-(ib<0?99:ib);
+  });
+  const itemHtml = arr => arr.map(it=>{
+      const k = String(it[0]);
+      const craftable = (typeof CRAFT_R!=="undefined") && !!CRAFT_R[k] && !isShine(k);
+      const inheritable = (typeof INHERIT_R!=="undefined") && !!INHERIT_R[k];
+      const noList = !(Array.isArray(it[5]) && it[5].length);
+      return `<div onclick="craftAdd('${k}'${inheritable?",'i'":""})" style="padding:5px 10px 5px 22px;cursor:pointer;font-size:12px;display:flex;gap:6px;align-items:center;min-width:0;" onmouseover="this.style.background='#1a2334'" onmouseout="this.style.background=''" title="ID:${k}${inheritable?" · "+esc(tr("c_hasinh")):""}${noList?" · "+esc(tr("c_nolist")):""}"><span style="flex:none;">${inheritable?"⚔️":(craftable?"🔨":"🛡️")}</span><span class="${gcls(craftGrade(k))}" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(it[1]||k)}">${esc(it[1]||k)}</span>${noList?`<span style="flex:none;color:var(--tx2);font-size:10px;">${esc(tr("no_order"))}</span>`:""}</div>`;
+    }).join("");
+  let html = "";
+  for (const c1 of c1s){
+    const sub = groups.get(c1);
+    const total = [...sub.values()].reduce((s,a)=>s+a.length,0);
+    const o1 = f ? true : craftCatOpen.has("EQ1|"+c1);
+    html += `<div onclick="toggleCraftCat('EQ1|${c1}')" style="padding:7px 10px;cursor:pointer;font-size:13px;font-weight:600;background:#141c2b;display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);"><span style="font-size:9px;color:var(--tx2);width:10px;">${o1?"▼":"▶"}</span>🛡️ ${c1name(c1)}<span style="margin-left:auto;color:var(--tx2);font-weight:400;font-size:11px;">${total}</span></div>`;
+    if (!o1) continue;
+    const c2s = [...sub.keys()].sort((a,b)=>a.localeCompare(b,"zh-Hant"));
+    for (const c2 of c2s){
+      const arr = sub.get(c2).slice().sort((a,b)=>{
+        const ia=GRADE_ORDER.indexOf(craftGrade(String(a[0]))), ib=GRADE_ORDER.indexOf(craftGrade(String(b[0])));
+        if (ia!==ib) return (ia<0?90:ia)-(ib<0?90:ib);
+        return (a[1]||"").localeCompare(b[1]||"","zh-Hant");
+      });
+      const o2 = f ? true : craftCatOpen.has("EQ2|"+c1+"|"+c2);
+      html += `<div onclick="toggleCraftCat('EQ2|${c1}|${c2}')" style="padding:5px 10px 5px 22px;cursor:pointer;font-size:12px;font-weight:600;background:#121826;display:flex;gap:6px;align-items:center;"><span style="font-size:9px;color:var(--tx2);width:10px;">${o2?"▼":"▶"}</span>${c2name(c2)}<span style="margin-left:auto;color:var(--tx2);font-weight:400;font-size:11px;">${arr.length}</span></div>`;
+      if (!o2) continue;
+      html += `<div class="craftgrid">` + itemHtml(arr) + `</div>`;
+    }
+  }
+  box.innerHTML = html || `<div style="padding:8px;color:var(--tx2);font-size:12px;">${f?esc(tr("c_nomatch_eq").replace("{q}", fi.value.trim())):esc(tr("c_noequip"))}</div>`;
+}
+function renderCraftCats(){
+  const box = $("craftcats"); if (!box) return;
+  renderCraftGradeChips(); renderCraftRaceChips();
+  if (CRAFT_BROWSER==="equip"){ renderCraftEquip(); return; }
+  if (!META || typeof CRAFT_R==="undefined"){ box.innerHTML=""; return; }
+  const mi = new Map(); META.items.forEach(it=>mi.set(String(it[0]), it));
+  const groups = new Map();
+  const hide = craftHideSet();
+  const fi = $("craftcatf");
+  const f = fi ? (fi.value||"").trim().toLowerCase() : "";
+  const fT = f ? s2t(f).toLowerCase() : "";
+  for (const k of Object.keys(CRAFT_R)){
+    if (hide.has(k) || isShine(k)) continue;
+    if (CRAFT_GRADE_F && craftGrade(k)!==CRAFT_GRADE_F) continue;
+    if (CRAFT_QRF){ const qr=craftQr(k); if (qr && qr!==CRAFT_QRF) continue; }
+    let it = mi.get(k);
+    if (!it && typeof INHERIT_N!=="undefined" && INHERIT_N[k]) { const a=INHERIT_N[k]; it=[k,a[0],a[1],a[2],a[3]||"",[]]; }
+    if (!it) it=[k, craftItemName(k), (typeof CRAFT_CAT!=="undefined"&&CRAFT_CAT[k])||"", "", []];
+    if (f && !(k.includes(f) || mMatch(craftItemName(k),f,fT))) continue;
+    const c1 = it[2] || ((typeof CRAFT_CAT!=="undefined"&&CRAFT_CAT[k])) || "未分類";
+    const c2 = it[3] || "未分類";
+    if (!groups.has(c1)) groups.set(c1, new Map());
+    const sub = groups.get(c1);
+    if (!sub.has(c2)) sub.set(c2, []);
+    sub.get(c2).push(it);
+  }
+  const c1s = [...groups.keys()].sort((a,b)=>{
+    const ia=CGROUP_ORDER.indexOf(a), ib=CGROUP_ORDER.indexOf(b);
+    return (ia<0?99:ia)-(ib<0?99:ib);
+  });
+  const itemHtml = arr => arr.map(it=>{
+    const k = String(it[0]);
+    const noList = !(Array.isArray(it[5]) && it[5].length);
+    return `<div onclick="craftAdd('${k}')" style="padding:5px 10px 5px 22px;cursor:pointer;font-size:12px;display:flex;gap:6px;align-items:center;min-width:0;" onmouseover="this.style.background='#1a2334'" onmouseout="this.style.background=''" title="ID:${k} · ${esc(tr("c_clickadd"))}${noList?" · "+esc(tr("c_nolist")):""}"><span style="flex:none;">🔨</span><span class="${gcls(craftGrade(k))}" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(craftItemName(k)+coreSuffix(k))}">${esc(craftItemName(k))}${coreSuffix(k)}</span>${noList?`<span style="flex:none;color:var(--tx2);font-size:10px;">${esc(tr("no_order"))}</span>`:""}</div>`;
+  }).join("");
+  let html = "";
+  for (const c1 of c1s){
+    const sub = groups.get(c1);
+    const total = [...sub.values()].reduce((s,a)=>s+a.length,0);
+    const o1 = f ? true : craftCatOpen.has("CR1|"+c1);
+    html += `<div onclick="toggleCraftCat('CR1|${c1}')" style="padding:7px 10px;cursor:pointer;font-size:13px;font-weight:600;background:#141c2b;display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);"><span style="font-size:9px;color:var(--tx2);width:10px;">${o1?"▼":"▶"}</span>🔨 ${c1name(c1)}<span style="margin-left:auto;color:var(--tx2);font-weight:400;font-size:11px;">${total}</span></div>`;
+    if (!o1) continue;
+    const c2s = [...sub.keys()].sort((a,b)=>a.localeCompare(b,"zh-Hant"));
+    for (const c2 of c2s){
+      const arr = sub.get(c2).slice().sort((a,b)=>{
+        const ia=GRADE_ORDER.indexOf(craftGrade(String(a[0]))), ib=GRADE_ORDER.indexOf(craftGrade(String(b[0])));
+        if (ia!==ib) return (ia<0?90:ia)-(ib<0?90:ib);
+        return craftItemName(String(a[0])).localeCompare(craftItemName(String(b[0])),"zh-Hant");
+      });
+      const o2 = f ? true : craftCatOpen.has("CR2|"+c1+"|"+c2);
+      html += `<div onclick="toggleCraftCat('CR2|${c1}|${c2}')" style="padding:5px 10px 5px 22px;cursor:pointer;font-size:12px;font-weight:600;background:#121826;display:flex;gap:6px;align-items:center;"><span style="font-size:9px;color:var(--tx2);width:10px;">${o2?"▼":"▶"}</span>${c2name(c2)}<span style="margin-left:auto;color:var(--tx2);font-weight:400;font-size:11px;">${arr.length}</span></div>`;
+      if (!o2) continue;
+      html += `<div class="craftgrid">` + itemHtml(arr) + `</div>`;
+    }
+  }
+  box.innerHTML = html || `<div style="padding:8px;color:var(--tx2);font-size:12px;">${f?esc(tr("c_nomatch_rc").replace("{q}", fi.value.trim())):esc(tr("c_nocraft"))}</div>`;
+}
+function toggleCraftCat(c1){ craftCatOpen.has(c1) ? craftCatOpen.delete(c1) : craftCatOpen.add(c1); renderCraftCats(); }
+function craftRenderRows(){
+  const box = $("craftrows"); if(!box) return;
+  if (!CRAFT_ROWS.length){ box.innerHTML = `<div style="color:var(--tx2);font-size:12px;padding:6px 2px;">${esc(tr("c_addmat"))}</div>`; const tt=$("crafttotal"); if(tt) tt.textContent=""; return; }
+  const fm = n=>Math.round(n).toLocaleString("en-US");
+  // 短格式: 大數以 萬/億 顯示, 避免窄視窗下價格欄擠爆版面
+  const fc = n=>{ n = Math.round(Number(n)||0);
+    if (Math.abs(n) >= 1e8) return (+(n/1e8).toFixed(2)) + "億";
+    if (Math.abs(n) >= 1e4) return (+(n/1e4).toFixed(1)) + "萬";
+    return n.toLocaleString("en-US"); };
+  box.innerHTML = CRAFT_ROWS.map((r,i)=>{
+    const e = r._exp;
+    const craftable = (typeof CRAFT_R!=="undefined") && !!CRAFT_R[String(r.key)] && !isShine(r.key);
+    const irow = r.m==="i";
+    const rtot = e&&e.mats ? (e.sub||0)+(e.gold||0) : 0;
+    const head = `<div style="display:flex;align-items:center;gap:6px;padding:5px 2px;">
+      ${icoHtml(r.key)}<span class="${gcls(craftGrade(r.key))}" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(craftItemName(r.key))}">${irow?"⚔️ ":(craftable?"🔨 ":"")}${esc(craftItemName(r.key))}</span>
+      <span style="flex:0 0 96px;text-align:right;font-weight:600;font-size:13px;">${e&&e.mats ? (rtot?fm(rtot):`<span style="color:#f87171;font-size:12px;font-weight:400;">${esc(tr("no_order"))}</span>`) : `<span style="color:var(--tx2);font-size:12px;font-weight:400;">${esc(tr("c_calc"))}</span>`}</span>
+      <input type="number" min="1" value="${r.qty}" onchange="craftQty(${i},this.value)" style="width:52px;padding:4px 4px;text-align:center;background:var(--bg3);border:1px solid var(--line);border-radius:6px;color:var(--tx);font-size:12px;">
+      <span onclick="craftDel(${i})" style="cursor:pointer;color:var(--tx2);padding:0 4px;" title="${esc(tr("s_rm"))}">✕</span>
+    </div>`;
+    let body = "";
+    if (e && e.mats){
+      body = `<div style="padding:0 2px 6px 6px;font-size:11px;color:var(--tx2);">` +
+        `<div class="craftmat">` + e.mats.map(m=>{
+        const req = Math.ceil(m.rq), own = m.own, need = Math.max(0, req-own);
+        const sub = m.px ? need*m.px.p : 0;
+        return `<div style="display:flex;align-items:center;gap:4px;min-width:0;flex-wrap:wrap;row-gap:0;padding:1px 0;" title="${esc(craftItemName(m.id))}${m.px?` · ${m.px.mname}`:""}">` +
+          icoHtml(m.id,"ico14") +
+          `<span class="craftname ${gcls(craftGrade(m.id))}" title="${esc(craftItemName(m.id))}">${esc(craftItemName(m.id))}</span>` +
+          `<input type="number" min="0" value="${own}" onchange="craftMatQty(${i},'${m.id}',this.value)" style="width:46px;padding:1px 3px;font-size:11px;text-align:center;border-radius:5px;background:var(--bg3);border:1px solid var(--line);color:var(--tx);" title="${esc(tr("c_ownqty"))}">` +
+          `<span style="flex:0 0 44px;color:var(--tx2);" title="${esc(tr("c_reqtot"))}">${esc(tr("c_needpre"))}${req.toLocaleString("en-US")}</span>` +
+          `<span style="flex:0 0 40px;color:#4ade80;" title="${esc(tr("c_buyneed"))}">${own>0?esc(tr("c_stillpre"))+need.toLocaleString("en-US"):""}</span>` +
+          `<span style="flex:1 0 auto;white-space:nowrap;text-align:right;margin-left:auto;"${m.px&&need>0?` title="${esc(craftItemName(m.id))} ${fm(m.px.p)}/${esc(tr("c_pcs"))} → ${fm(sub)}"`:""}>${m.px?(need>0?`<span class="craftunit">${fc(m.px.p)}/${esc(tr("c_pcs"))} </span>= <b style="color:#dfe6f1;">${fc(sub)}</b>`:`<span style="color:#4ade80;">${esc(tr("c_enough"))}</span>`):`<span style="color:#f87171;">${esc(tr("no_order"))}</span>`}</span>` +
+          `</div>`;
+      }).join("") + `</div>`
+      + e.combos.map(c=>`<div style="padding:1px 0;color:#c084fc;">✨ <span class="${gcls(craftGrade(c.id))}">${esc(craftItemName(c.id))}</span>: ${esc(tr("c_proc"))}${c.proc}%, ${esc(tr("c_needcraft"))}${c.crafts.toLocaleString("en-US")}${esc(tr("c_times"))}</div>`).join("")
+      + (e.gold>0?`<div style="padding:1px 0;color:#fbbf24;">💰 ${esc(tr("c_fee"))}: ${fm(e.gold)} 金納</div>`:"")
+      + `</div>`;
+    } else if (e){
+      body = `<div style="padding:0 2px 6px 16px;font-size:11px;color:var(--tx2);">${esc(tr("c_calc"))}</div>`;
+    }
+    return `<div style="border-bottom:1px solid var(--line);">${head}${body}</div>`;
+  }).join("");
+}
+function craftQty(i,v){ CRAFT_ROWS[i].qty = Math.max(1, parseInt(v)||1); craftCalc(); craftSaveRows(); }
+function craftMatQty(i,id,v){ const r=CRAFT_ROWS[i]; if(!r) return; const n=Math.max(0, Math.round(Number(v)||0)); if(!r.mq) r.mq={}; r.mq[id]=n; craftCalc(); craftSaveRows(); }
+function craftDel(i){ CRAFT_ROWS.splice(i,1); craftRenderRows(); craftCalc(); craftSaveRows(); }
+function craftSugg(){
+  const f = ($("craftsearch").value||"").trim().toLowerCase();
+  const fT = f ? s2t(f).toLowerCase() : "";
+  const box = $("craftsugg");
+  const cats = $("craftcatwrap"); if (cats) cats.style.display = f ? "none" : "";
+  if (!f || !META){ box.style.display="none"; return; }
+  const out = [];
+  const hideS = craftHideSet();
+  META.items.forEach(it=>{ const k=String(it[0]); if (hideS.has(k)) return; if (k.includes(f) || mMatch(it[1],f,fT)) out.push({k, n:it[1]||k, c:(typeof CRAFT_R!=="undefined"&&CRAFT_R[k]&&!isShine(k))?2:((typeof INHERIT_R!=="undefined"&&INHERIT_R[k])?3:1)}); });
+  if (typeof CRAFT_R!=="undefined"){
+    const loc = new Set(META.items.map(it=>String(it[0])));
+    Object.keys(CRAFT_R).forEach(k=>{ if(!loc.has(k) && !isShine(k) && (k.includes(f) || mMatch(craftItemName(k),f,fT))) out.push({k, n:craftItemName(k), c:0}); });
+  }
+  const list = out.slice(0,12);
+  if (!list.length){ box.style.display="none"; return; }
+  box.innerHTML = list.map(it=>`<div onmousedown="craftAdd('${it.k}'${it.c===3?",'i'":""})" style="padding:7px 10px;cursor:pointer;border-bottom:1px solid var(--line);">${it.c===3?"⚔️ ":(it.c!==1?"🔨 ":"")}<span class="${gcls(craftGrade(it.k))}">${esc(it.n)}</span> <span style="color:var(--tx2);font-size:11px;">ID:${it.k}</span>${it.c===0?` <span style="color:#c084fc;font-size:11px;">${esc(tr("c_craftable"))}</span>`:""}${it.c===3?` <span style="color:#fbbf24;font-size:11px;">${esc(tr("c_inheritable"))}</span>`:""}</div>`).join("");
+  box.style.display="block";
+}
+function craftAdd(k, m){
+  k = String(k); m = m || "";
+  const ex = CRAFT_ROWS.find(r=>String(r.key)===k && (r.m||"")===m);
+  if (ex) ex.qty += 1; else CRAFT_ROWS.push(m ? {key:k, qty:1, m} : {key:k, qty:1});
+  $("craftsearch").value=""; $("craftsugg").style.display="none";
+  const cats = $("craftcatwrap"); if (cats) cats.style.display = "";
+  craftRenderRows(); craftCalc(); craftSaveRows();
+}
+let _craftTimer = 0;
+function craftCalc(){
+  clearTimeout(_craftTimer);
+  _craftTimer = setTimeout(async ()=>{
+    if (!CRAFT_ROWS.length){ craftRenderRows(); return; }
+    const sid = craftSids().join(",");
+    const graw = {}, gown = {};
+    let ggold = 0;
+    CRAFT_ROWS.forEach(row=>{
+      const e = craftExpand(row.key, row.qty, null, null, row.m==="i"?"i":"c", true);
+      ggold += e.gold||0;
+      e.mats = null; row._exp = e;
+      for (const k in e.raw){ graw[k]=(graw[k]||0)+e.raw[k]; gown[k]=(gown[k]||0)+((row.mq && row.mq[k]!=null)?row.mq[k]:0); }
+    });
+    const keysAll = Object.keys(graw);
+    const px = {};
+    for (let i=0; i<keysAll.length; i+=80){   /* 伺服器單次只取前 80 keys: 分批撈再合併 */
+      try{
+        const r = await j(`/api/craft?keys=${encodeURIComponent(keysAll.slice(i,i+80).join(","))}${sid?"&sid="+sid:""}`);
+        Object.assign(px, r.prices||{});
+      }catch(e){}
+    }
+    const mnames = {}; ((META&&META.markets)||[]).forEach(m=>mnames[m.id]=m.name);
+    const gp = {}; for (const k in graw) gp[k] = px[k] ? {p:px[k].p, sid:px[k].sid, mname:mnames[px[k].sid]||("市場"+px[k].sid)} : null;
+    CRAFT_ROWS.forEach(row=>{
+      const e = row._exp;
+      e.mats = Object.entries(e.raw).map(([id2,q])=>{ const x=gp[id2]; const rq=Math.ceil(q); const own=(row.mq && row.mq[id2]!=null)?row.mq[id2]:0; const need=Math.max(0,rq-own); return {id:id2, rq, own, px:x, sub: x? need*x.p : 0}; });
+      e.sub = e.mats.reduce((a,m)=>a+m.sub,0);
+      row._done = 1;
+    });
+    if ($("craftrows")){ craftRenderRows(); }
+    let total=ggold, miss=[];
+    for (const k in graw){ if (gp[k]) total += Math.max(0, Math.ceil(graw[k]) - (gown[k]||0))*gp[k].p; else miss.push(craftItemName(k)); }
+    const fm = n=>Math.round(n).toLocaleString("en-US");
+    const tt=$("crafttotal");
+    if(tt) tt.innerHTML = `${esc(tr("c_total"))}: <span style="color:#4ade80;">${fm(total)}</span> 金納`
+      + (ggold>0?`<div style="font-size:11px;color:#fbbf24;font-weight:400;margin-top:2px;">💰 ${esc(tr("c_inclfee"))} ${fm(ggold)} 金納</div>`:"")
+      + (miss.length?`<div style="font-size:11px;color:var(--tx2);font-weight:400;margin-top:2px;">${esc(tr("c_miss"))}: ${miss.map(esc).join(", ")}</div>`:"")
+      + craftRmbLine(total);
+  }, 150);
+}
+/* ---------- 面板入口 ---------- */
+$("crafttool").onclick = () => {
+  openPanel("tool_craft", () => { $("pbody").innerHTML = `<div class="pnote">${esc(tr("c_dataloading"))}</div>`; });
+  Promise.allSettled([loadMeta(), ensureCraftData()]).then(() => repushPanel("tool_craft", craftView));
+};
+function craftView(){
+  const box = $("pbody");
+  box.innerHTML =
+    `<div style="font-size:11px;color:var(--tx2);margin-bottom:6px;">${esc(tr("c_note"))}</div>`
+    + `<div style="margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">`
+    +   `<span style="font-size:12px;flex:none;">${esc(tr("c_mktlbl"))}</span>`
+    +   `<select id="craftwld" class="psel" style="flex:1 1 45%;" onchange="craftWldChg()"></select>`
+    +   `<select id="craftreg" class="psel" style="flex:1 1 45%;" onchange="craftRegChg()"></select>`
+    + `</div>`
+    + `<div style="margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">`
+    +   `<span style="font-size:12px;flex:none;">${esc(tr("c_rmblbl"))}</span>`
+    +   `<select id="craftrace" class="psel" style="flex:1 1 45%;" onchange="craftRmbRaceChg()"></select>`
+    +   `<select id="crafsrv" class="psel" style="flex:1 1 45%;" onchange="craftRmbSrvChg()"></select>`
+    +   `<select id="craftplat" class="psel" style="flex:1 1 45%;" onchange="craftRmbPlatChg()"></select>`
+    +   `<span id="crafrrmb" style="font-size:11px;color:var(--tx2);"></span>`
+    + `</div>`
+    + `<div id="crafttotal" style="font-size:15px;font-weight:700;margin:0 0 6px;padding:4px 0;"></div>`
+    + `<div id="craftrows"></div>`
+    + `<div style="position:relative;margin:8px 0 4px;">`
+    +   `<input id="craftsearch" class="pinput" placeholder="${esc(tr("c_searchph"))}" style="width:100%;" autocomplete="off">`
+    +   `<div id="craftsugg" style="display:none;position:absolute;left:0;right:0;top:100%;max-height:240px;overflow:auto;background:var(--bg3);border:1px solid var(--line);border-radius:8px;z-index:5;"></div>`
+    + `</div>`
+    + `<div id="craftcatwrap" style="margin-top:6px;">`
+    +   `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:2px 2px 6px;">`
+    +     `<span id="craftbrlabel" style="font-size:11px;color:var(--tx2);">${esc(tr("c_brcraft_lab"))}</span>`
+    +     `<span style="margin-left:auto;display:flex;gap:4px;flex:none;">`
+    +       `<span id="br-craft" class="gchip on" onclick="setCraftBrowser('craft')">🔨 ${esc(tr("c_craftable"))}</span>`
+    +       `<span id="br-equip" class="gchip" onclick="setCraftBrowser('equip')">🛡️ ${esc(tr("c_inh"))}</span>`
+    +     `</span>`
+    +   `</div>`
+    +   `<div id="craftgrade" class="gchips" style="padding:0 2px 6px;"></div>`
+    +   `<div id="craftracechips" class="gchips" style="padding:0 2px 6px;"></div>`
+    +   `<input id="craftcatf" class="pinput" placeholder="${esc(tr("c_catf_craft"))}" style="width:100%;margin-bottom:6px;" autocomplete="off" oninput="renderCraftCats()">`
+    +   `<div id="craftcats" style="max-height:42vh;overflow:auto;border:1px solid var(--line);border-radius:8px;"></div>`
+    + `</div>`
+    + `<div style="display:flex;gap:6px;margin-top:8px;">`
+    +   `<button class="lbtn" style="flex:1;width:auto;background:var(--bg3);color:var(--tx);border:1px solid var(--line);" onclick="craftClearAll()">${esc(tr("c_clear"))}</button>`
+    +   `<button class="lbtn" style="flex:1;width:auto;background:var(--ac);color:#1a1408;" onclick="closePanel()">${esc(tr("c_close"))}</button>`
+    + `</div>`;
+  try{ const v = JSON.parse(localStorage.getItem("craft_mkt")||"null"); if (v && typeof v==="object"){ CRAFT_WLD = Number(v.w)||0; CRAFT_REG = Number(v.r)||0; } }catch(e){}
+  if (!CRAFT_WLD && !CRAFT_REG) CRAFT_WLD = 70;
+  craftMktRender();
+  craftRmbInit();
+  $("craftsearch").oninput = craftSugg;
+  CRAFT_BROWSER = "craft";
+  renderCraftCats(); craftRenderRows(); craftCalc();
+  craftDataBoot();
+}
+/* 按需載入配方資料 (lazy): 成功->渲染清單+重算; 失敗->顯示重試 */
+async function craftDataBoot(){
+  const _b = $("craftcats");
+  if (_b && !CRAFTD_READY) _b.innerHTML = `<div style="padding:12px;color:var(--tx2);font-size:12px;">${esc(tr("c_reloading"))}</div>`;
+  try{ await ensureCraftData(); }
+  catch(e){
+    const _b2 = $("craftcats");
+    if (_b2) _b2.innerHTML = `<div style="padding:12px;font-size:12px;">${esc(tr("c_recfail"))} (${esc(e.message)}) <span onclick="craftDataBoot()" style="color:#60a5fa;cursor:pointer;text-decoration:underline;">${esc(tr("j_retry"))}</span></div>`;
+    return;
+  }
+  craftMktRender(); renderCraftCats(); craftCalc();
+}
+/* ---------- ⚔️ 突7模擬器 (移植自 th_dashboard.html): 突破 5→6→7, 失敗不降級+每次失敗階段成功率+1%, 蒙特卡羅造價模擬 ---------- */
+const BRK_K1 = 15000000, BRK_S1 = 10;   /* 5→6: 每把 1500萬基納 + 10 顆上級突破石 */
+const BRK_K2 = 20000000, BRK_S2 = 20;   /* 6→7: 每把 2000萬基納 + 20 顆 */
+function brkFmt(n){ return Math.round(n).toLocaleString("en-US"); }
+function brkBaseOf(n){ return String(n||"").replace(/[\s　]*[魔天]\d+$/, ""); }   /* 對齊 jina_hist 區服鍵: 去掉 "魔01"/"天18" 尾綴 */
+const BRK_REG_ORD = ["臺服","韓服","亞服","歐服","北美東","北美西","南美服"];  /* 大區(平台)排序, 同基納K線 */
+function brkSrvOpts(f){
+  const regs = ((META && META.regions) || []).filter(r=>r.n && r.f===f);
+  if (!regs.length) return `<option value="">${esc(tr("b_srvph"))}</option>`;
+  return `<option value="">${esc(tr("b_srvph"))}</option>` + regs.map(r=>`<option value="${brkBaseOf(r.n)}">${esc(r.n)}</option>`).join("");
+}
+/* 大區匯率: 種族×平台 -> 區服平面映射 (jina_hist srvbig, 各平臺分開不算均價) */
+function brkRateOf(snap, platKey, base){
+  const big = (snap && snap.srvbig) || {};
+  const pm = big[platKey];
+  if (pm && base){
+    const nb = jinaTw(base);   /* 繁简归一后按主名匹配 */
+    for (const k in pm){
+      const nk = jinaTw(k);
+      if (nk === nb || nk.indexOf(nb) === 0 || nb.indexOf(nk) === 0){ const x = parseFloat(pm[k]); if (isFinite(x)) return x; }
+    }
+  }
+  const bp = (snap && snap.big) || {};
+  const x2 = parseFloat(bp[platKey]); if (isFinite(x2)) return x2;
+  return null;
+}
+async function brkBindSrv(){
+  const plat = $("brk_plat"), sel = $("brk_srv"), rEl = $("brk_rate");
+  if (!sel || !rEl) return;
+  sel.innerHTML = `<option value="">${esc(tr("b_srvph"))}</option>`;
+  let snap = null;
+  const h = (typeof MK !== "undefined" && MK && MK.hist) || [];
+  if (h.length) snap = h[h.length-1];
+  else { try{ const d = await j("/api/jina_hist"); if (d && Array.isArray(d.hist) && d.hist.length) snap = d.hist[d.hist.length-1]; }catch(e){} }
+  /* 大區下拉: 種族×平台 (魔族（臺服）/魔族（韓服）/…, 資料來自 srvbig, 各平臺分開) */
+  if (plat){
+    const big = (snap && snap.srvbig) || {};
+    let html = `<option value="">${esc(tr("b_platph"))}</option>`;
+    for (const fac of ["魔族","天族"]){
+      const regs = BRK_REG_ORD.filter(reg => big[fac+"（"+reg+"）"]);
+      if (!regs.length) continue;
+      html += `<optgroup label="${fac}">` + regs.map(reg=>`<option value="${fac}（${reg}）">${reg}</option>`).join("") + `</optgroup>`;
+    }
+    plat.innerHTML = html;
+    plat.onchange = ()=>{
+      const pv = plat.value, fac = pv ? pv.slice(0,2) : "";
+      sel.innerHTML = fac ? brkSrvOpts(fac==="天族"?"T":"M") : `<option value="">${esc(tr("b_srvph"))}</option>`;
+      const rt = pv ? brkRateOf(snap, pv, "") : null;   /* 只選大區: 用該平台種族大盤匯率 */
+      rEl.value = (rt != null ? rt : ((MK.ji && MK.ji.v) ? Number(MK.ji.v) : 115.1)).toFixed(1);
+      brkLoadStone(fac==="天族" ? 60 : 70);
+    };
+  }
+  sel.onchange = ()=>{
+    const pv = plat ? plat.value : "", v = sel.value;
+    let rt = null;
+    if (pv && v) rt = brkRateOf(snap, pv, v);
+    if (rt == null && pv) rt = brkRateOf(snap, pv, "");
+    if (rt == null) rt = (MK.ji && MK.ji.v) ? Number(MK.ji.v) : 115.1;
+    rEl.value = Number(rt).toFixed(1);
+    /* 石頭單價跟區服走: 挂單采集為臺服 36 區, 選具體區服用該區 sid; 其他平台沿用臺服價 */
+    const regs = (META && META.regions) || [];
+    const rg = v ? regs.find(r=> brkBaseOf(r.n) === v) : null;
+    const fac = pv ? pv.slice(0,2) : "魔族";
+    const sid = rg ? rg.sid : (fac==="天族" ? 60 : 70);
+    const note = (pv && pv.indexOf("（臺服）")<0) ? tr("b_note_plat") : null;
+    brkLoadStone(sid, note);
+  };
+}
+/* 石頭來源下拉: 世界價(魔70/天60) + 臺服具體區服 (挂單采集目前僅臺服) */
+function brkStoneSrcFill(){
+  const ss = $("brk_stonesrc"); if (!ss) return;
+  const regs = ((META && META.regions) || []);
+  let h = `<option value="70">${esc(tr("b_src_m"))}</option><option value="60">${esc(tr("b_src_t"))}</option>`;
+  if (regs.length) h += `<optgroup label="${esc(tr("b_src_srv"))}">` + regs.map(r=>`<option value="${r.sid}">${esc(r.n)}</option>`).join("") + `</optgroup>`;
+  ss.innerHTML = h;
+}
+function brkStoneSrcSync(sid){
+  const ss = $("brk_stonesrc");
+  if (!ss) return;
+  const sv = String(sid);
+  for (const o of ss.options){ if (o.value === sv){ ss.value = sv; return; } }
+}
+function brkStoneSrcChg(){
+  const ss = $("brk_stonesrc"); if (!ss) return;
+  const sid = parseInt(ss.value, 10) || 70;
+  brkLoadStone(sid, tr("b_src_ok"));
+}
+function brkLoadStone(sid, note){
+  const el = $("brk_stone"), hl = $("brk_stonehint");
+  if (!el) return;
+  brkStoneSrcSync(sid);
+  if (hl) hl.textContent = tr("b_ld_stone");
+  try{
+    j("/api/sales?key=516520002&server="+sid).then(rows=>{
+      const el2 = $("brk_stone"); if (!el2) return;
+      const r0 = Array.isArray(rows) ? rows[0] : null;
+      const up = r0 ? parseFloat(String(r0.unit_price||"").replace(/,/g,"")) : 0;
+      if (up > 0){ el2.value = Math.round(up).toLocaleString("en-US"); if(hl) hl.textContent = note || tr("b_stone_ok"); }
+      else if (hl) hl.textContent = tr("b_stone_none");
+    }).catch(()=>{ const hl2=$("brk_stonehint"); if(hl2) hl2.textContent=tr("b_stone_fail"); });
+  }catch(e){}
+}
+function brkView(){
+  const box = $("pbody");
+  const defRate = ((MK.ji && MK.ji.v) ? Number(MK.ji.v) : 115.1).toFixed(1);
+  box.innerHTML =
+    `<div class="bk-intro">${tr("b_intro")}</div>`
+    + `<div class="bk-row"><span class="bk-lab">${esc(tr("b_r1"))}</span><span class="bk-vals"><input id="brk_r1" class="pinput" type="number" min="1" max="100" step="1" value="5"><span class="bk-unit">%</span></span></div>`
+    + `<div class="bk-row"><span class="bk-lab">${esc(tr("b_r2"))}</span><span class="bk-vals"><input id="brk_r2" class="pinput" type="number" min="1" max="100" step="1" value="5"><span class="bk-unit">%</span></span></div>`
+    + `<div class="bk-row"><span class="bk-lab">${esc(tr("b_stonesrc"))}</span><span class="bk-vals"><select id="brk_stonesrc" class="psel" onchange="brkStoneSrcChg()"></select></span></div>`
+    + `<div class="bk-note">${esc(tr("b_note_src"))}</div>`
+    + `<div class="bk-row"><span class="bk-lab">${esc(tr("b_stone"))}</span><span class="bk-vals"><input id="brk_stone" class="pinput" type="text" inputmode="numeric" placeholder="…"><span class="bk-unit">${esc(tr("b_stoneunit"))}</span></span></div>`
+    + `<div class="bk-note" id="brk_stonehint"></div>`
+    + `<div class="bk-row"><span class="bk-lab">${esc(tr("b_plat"))}</span><span class="bk-vals"><select id="brk_plat" class="psel"></select></span></div>`
+    + `<div class="bk-row"><span class="bk-lab">${esc(tr("b_srv"))}</span><span class="bk-vals"><select id="brk_srv" class="psel"></select></span></div>`
+    + `<div class="bk-row"><span class="bk-lab">${esc(tr("b_rate"))}</span><span class="bk-vals"><input id="brk_rate" class="pinput" type="text" inputmode="decimal" value="${defRate}"><span class="bk-unit">${esc(tr("b_rateunit"))}</span></span></div>`
+    + `<div class="bk-row"><span class="bk-lab">${esc(tr("b_n"))}</span><span class="bk-vals"><input id="brk_n" class="pinput" type="number" min="1000" max="200000" step="1000" value="20000"><span class="bk-unit">${esc(tr("b_nunit"))}</span></span></div>`
+    + `<div class="bk-btns"><button class="lbtn" style="background:var(--ac);border-color:var(--ac);color:#14100a;font-weight:700;" onclick="brkRun()">${esc(tr("b_run"))}</button></div>`
+    + `<div id="brkresult" style="margin-top:8px;"></div>`;
+  brkStoneSrcFill();
+  brkBindSrv();
+  brkLoadStone(70);
+}
+function brkRun(){
+  const out = $("brkresult");
+  if (!out) return;
+  out.innerHTML = `<div class="pnote">${esc(tr("b_simming"))}</div>`;
+  setTimeout(() => {
+    try{
+      const num = (id, d)=>{ const v = parseFloat(String(($(id)||{}).value||"").replace(/,/g,"")); return isFinite(v)&&v>0 ? v : d; };
+      const p1 = Math.min(100, Math.max(1, Math.round(num("brk_r1", 5))))/100, p2 = Math.min(100, Math.max(1, Math.round(num("brk_r2", 5))))/100;
+      const stoneP = num("brk_stone", 0), rateW = num("brk_rate", 115.1);
+      const N = Math.min(200000, Math.max(1000, Math.round(num("brk_n", 20000))));
+      const rmb = kin=> rateW>0 ? kin/(rateW*10000) : 0;
+      const rs = x=> "¥"+(x>=100 ? Math.round(x).toLocaleString("en-US") : x.toFixed(x>=10?1:2));
+      const runs = [];
+      for (let i=0;i<N;i++){
+        let t=0, k=0, s=0, pr=p1;
+        while (true){ t++; k+=BRK_K1; s+=BRK_S1; if (Math.random()<pr) break; pr=Math.min(1, pr+0.01); }
+        pr=p2;
+        while (true){ t++; k+=BRK_K2; s+=BRK_S2; if (Math.random()<pr) break; pr=Math.min(1, pr+0.01); }
+        runs.push({t, k, s, r: rmb(k + s*stoneP)});
+      }
+      const arr = key=>runs.map(x=>x[key]).sort((a,b)=>a-b);
+      const stat = key=>{ const a=arr(key); const avg=a.reduce((x,y)=>x+y,0)/N; return {avg, med:a[Math.floor(N/2)], min:a[0], max:a[N-1]}; };
+      const S = {t:stat("t"), k:stat("k"), s:stat("s"), r:stat("r")};
+      const expT = p=>{ let sum=1, q=1, j=0; while (j<20000){ const pk=Math.min(1, p + j/100); q *= (1-pk); if (q<1e-13) break; sum += q; j++; } return sum; };
+      const et1 = expT(p1), et2 = expT(p2), et = et1 + et2;
+      const ek = BRK_K1*et1 + BRK_K2*et2, es = BRK_S1*et1 + BRK_S2*et2;
+      const hiBg = "background:color-mix(in srgb, var(--ac) 8%, transparent);";
+      const row = (lab, v, hi)=>`<tr${hi?` style="${hiBg}"`:""}><td style="padding:5px 6px;color:${hi?"var(--ac)":"var(--tx2)"};white-space:nowrap;">${esc(lab)}</td>
+        <td style="padding:5px 6px;text-align:right;font-family:Consolas,monospace;">${Math.round(v.t).toLocaleString("en-US")}</td>
+        <td style="padding:5px 6px;text-align:right;font-family:Consolas,monospace;">${brkFmt(v.k)}</td>
+        <td style="padding:5px 6px;text-align:right;font-family:Consolas,monospace;">${brkFmt(v.s)}</td>
+        <td style="padding:5px 6px;text-align:right;font-family:Consolas,monospace;color:var(--ac);font-weight:600;white-space:nowrap;">${rs(v.r)}</td></tr>`;
+      out.innerHTML = `
+        <div style="border:1px solid color-mix(in srgb, var(--ac) 45%, transparent);background:color-mix(in srgb, var(--ac) 7%, transparent);border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:11.5px;line-height:1.7;">
+          📐 ${esc(tr("b_theory"))} <span style="color:var(--tx2)">(${esc(tr("b_th_sub"))})</span>: ${esc(tr("b_th_56"))} <b style="color:var(--ac)">${et1.toFixed(1)}</b> ${esc(tr("b_unit_try"))} + ${esc(tr("b_th_67"))} <b style="color:var(--ac)">${et2.toFixed(1)}</b> ${esc(tr("b_unit_try"))} = ${esc(tr("b_th_total"))} <b style="color:var(--ac)">${Math.round(et)}</b> ${esc(tr("b_unit_try"))}<br><span style="color:var(--tx2)">${esc(tr("b_th_sum").replace("{k}", brkFmt(ek)).replace("{s}", brkFmt(es)))}${stoneP>0?` · ≈ <b style="color:var(--ac)">${rs(rmb(ek + es*stoneP))}</b>`:""}</span>
+        </div>
+        <div style="overflow-x:auto;border:1px solid var(--line);border-radius:8px;">
+        <table style="width:100%;border-collapse:collapse;font-size:11px;">
+          <tr style="color:var(--tx2);font-size:10.5px;"><th style="padding:5px 6px;text-align:left;">${esc(tr("b_simn").replace("{n}", N.toLocaleString("en-US")))}</th><th style="padding:5px 6px;text-align:right;">${esc(tr("b_col_t"))}</th><th style="padding:5px 6px;text-align:right;">${esc(tr("b_col_k"))}</th><th style="padding:5px 6px;text-align:right;">${esc(tr("b_col_s"))}</th><th style="padding:5px 6px;text-align:right;">${esc(tr("b_col_r"))}</th></tr>
+          ${row(tr("b_avg"), {t:S.t.avg,k:S.k.avg,s:S.s.avg,r:S.r.avg}, 1)}
+          ${row(tr("b_med"), {t:S.t.med,k:S.k.med,s:S.s.med,r:S.r.med})}
+          ${row(tr("b_lucky"), {t:S.t.min,k:S.k.min,s:S.s.min,r:S.r.min})}
+          ${row(tr("b_unlucky"), {t:S.t.max,k:S.k.max,s:S.s.max,r:S.r.max})}
+        </table></div>
+        <div style="font-size:10.5px;color:var(--tx2);margin-top:6px;">${stoneP>0?esc(tr("b_foot_stone").replace("{p}", brkFmt(stoneP))):esc(tr("b_foot_nostone"))}${esc(tr("b_foot_rate").replace("{r}", rateW))}</div>`;
+    }catch(e){ out.innerHTML = `<div class="pnote">${esc(tr("b_simfail"))}: ${esc(e.message)}</div>`; }
+  }, 30);
+}
+$("brktool").onclick = () => {
+  openPanel("tool_brk", () => { $("pbody").innerHTML = `<div class="pnote">${esc(tr("loading"))}</div>`; });
+  Promise.resolve(loadMeta()).catch(()=>{}).then(() => repushPanel("tool_brk", brkView));
+};
+applySettings();
+syncKeys();
+boot();
+</script>
+</body>
+</html>

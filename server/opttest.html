@@ -1,0 +1,21 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+html{height:100%;background:transparent}
+body{margin:0;height:100%;display:flex;flex-direction:column;gap:6px;padding:8px;font:16px/1.4 sans-serif;color:#fff;background:transparent}
+.p{flex:1;display:flex;align-items:center;padding:0 14px;border-radius:10px;font-weight:bold}
+#p1{opacity:.45;background:#d64545}
+#p2w{filter:opacity(.45);flex:1 1 0;display:flex}
+#p2{flex:1;background:#33aa55}
+#p3{background:rgba(51,102,204,.45)}
+#p4{background:color-mix(in srgb,#e8942b 45%,transparent)}
+#p5{background:transparent;border:1px dashed #888}
+#p6{opacity:.45;background:#8855cc}
+</style></head>
+<body>
+<div class="p" id="p1">A: div opacity .45</div>
+<div id="p2w"><div class="p" id="p2">B: wrapper filter:opacity(.45)</div></div>
+<div class="p" id="p3">C: background rgba(...,.45)</div>
+<div class="p" id="p4">D: background color-mix 45%</div>
+<div class="p" id="p5">E: no background (control = full see-through)</div>
+<div class="p" id="p6">F: another opacity .45 (re-test A)</div>
+</body></html>

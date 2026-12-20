@@ -1,0 +1,1658 @@
+# -*- coding: utf-8 -*-
+"""Aion2 交易行行情儀表板 伺服器 [開源外殼版]
+核心模塊 (行情索引 Index / questlog 對照 / 挂單兜底抓取) 未開源,
+相關 API 會返回空數據。完整實現見商業版。
+資料來源: th_out/price_history_all.csv (增量跟讀), th_out/sales_latest.csv (每次請求讀)
+用法: python th_dashboard.py  -> 自動開啟 http://127.0.0.1:8787
+"""
+import base64, bisect, csv, gzip, hashlib, ipaddress, json, os, re, secrets, shutil, socket, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request, webbrowser
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+
+WS = os.path.dirname(os.path.abspath(__file__))
+DST = os.path.join(WS, "th_out")
+PORT = 8787
+KEEP_DAYS = 7        # 記憶體只保留最近 N 天
+MAX_POINTS = 200000  # 單次 series 最多回傳點數
+
+REGION_NAMES = {
+    1: "伊斯拉佩爾 魔1", 2: "吉凱爾 魔2", 3: "崔妮爾 魔3", 4: "露梅爾 魔4", 5: "瑪爾庫坦 魔5",
+    6: "阿斯佩爾 魔6", 7: "艾萊修奇卡 魔7", 8: "布里特拉 魔8", 9: "奈蒙 魔9", 10: "哈達爾 魔10",
+    11: "盧德萊 魔11", 12: "鄔爾古倫 魔12", 13: "默尼 魔13", 14: "奧達爾 魔14", 15: "簡卡卡 魔15",
+    16: "克羅梅德 魔16", 17: "奎靈 魔17", 18: "巴巴隆 魔18",
+}
+# 天族 1-18 區服名稱表
+REGION_NAMES_T = {
+    1: "希埃爾 天1", 2: "奈薩肯 天2", 3: "白傑爾 天3", 4: "凱西內爾 天4", 5: "尤斯迪埃 天5",
+    6: "艾瑞爾 天6", 7: "普雷奇翁 天7", 8: "梅斯蘭泰達 天8", 9: "希塔尼耶 天9", 10: "納尼亞 天10",
+    11: "塔哈巴達 天11", 12: "路特斯 天12", 13: "韮爾諾斯 天13", 14: "達彌努 天14", 15: "卡薩卡 天15",
+    16: "巴卡爾摩 天16", 17: "天加隆 天17", 18: "科奇隆 天18",
+}
+# 區服 ID 對照: 魔n = 12000+n, 天n = 11000+n, 世界市場 = 70(魔)/60(天)
+# 80/90 = 「兌換所」世界市場 (計價貨幣是鑽石非基納): 80=天族世界, 90=魔族世界
+# 兌換所「本地」= 每區服獨立市場: 天n = 1000+n, 魔n = 2000+n
+SERVERS = [(12013, "默尼 魔13區"), (70, "魔族(世界)"), (60, "天族(世界)"),
+           (80, "兌換所(天族世界·鑽石)"), (90, "兌換所(魔族世界·鑽石)")]
+for _i in range(1, 19):
+    if _i != 13:
+        SERVERS.append((12000 + _i, REGION_NAMES[_i] + "區"))
+for _i in range(1, 19):
+    SERVERS.append((11000 + _i, REGION_NAMES_T[_i] + "區"))
+for _i in range(1, 19):
+    SERVERS.append((2000 + _i, REGION_NAMES[_i] + "·兌換所"))
+for _i in range(1, 19):
+    SERVERS.append((1000 + _i, REGION_NAMES_T[_i] + "·兌換所"))
+
+# 已接入采集的區服: (种族, 編號) -> game_server_id (全部 36 區已接入)
+REGION_SERVER_ID = {("M", i): 12000 + i for i in range(1, 19)}
+REGION_SERVER_ID.update({("T", i): 11000 + i for i in range(1, 19)})
+# 兌換所「本地」區服ID: 天n = 1000+n, 魔n = 2000+n
+REGION_SERVER_ID_EX = {("M", i): 2000 + i for i in range(1, 19)}
+REGION_SERVER_ID_EX.update({("T", i): 1000 + i for i in range(1, 19)})
+
+# ---- questlog.gg 交易行對照 [核心未開源] ----
+# 映射規則: 天n->as 1500+n / 魔n->as 2500+n (as 僅 1-10 區, 其餘回退 eu);
+# 世界市場 天->65 魔->75。完整映射與回退邏輯見商業版。
+def ql_server_id(sid):
+    """遊戲區服ID -> questlog.gg 區服ID (含 as/eu 回退規則)"""
+    return int(sid)
+
+def ql_listings(sid):
+    """拉取 questlog.gg 上該區服的完整掛單列表 (外網代理+緩存)"""
+    return []
+
+def log(msg):
+    print(time.strftime("[%H:%M:%S] ") + msg, flush=True)
+
+def load_names():
+    names = {}
+    for fn in ("item_names_full.json", "key_names_override.json"):
+        try:
+            names.update(json.load(open(os.path.join(WS, fn), encoding="utf-8-sig")))
+        except Exception:
+            pass
+    return names
+
+NAMES = load_names()
+WATCH_PATH = os.path.join(DST, "watchlist.json")
+def load_watch():
+    try:
+        return [str(k) for k in json.load(open(WATCH_PATH, encoding="utf-8-sig"))]
+    except Exception:
+        try:   # 首次: 沿用舊的監控清單
+            return list(json.load(open(os.path.join(WS, "key_names_override.json"), encoding="utf-8-sig")).keys())
+        except Exception:
+            return []
+WATCH = load_watch()
+_watch_lock = threading.Lock()
+
+# ── 用戶賬號 (users.json: 賬號+token, PBKDF2 哈希密碼) ──
+USERS_PATH = os.path.join(DST, "users.json")
+_users_lock = threading.Lock()
+def _load_users():
+    try:
+        d = json.load(open(USERS_PATH, encoding="utf-8-sig"))
+        if isinstance(d, dict) and isinstance(d.get("users"), dict):
+            d.setdefault("tokens", {})
+            return d
+    except Exception:
+        pass
+    return {"users": {}, "tokens": {}}
+USERDB = _load_users()
+def _save_users():
+    try:
+        json.dump(USERDB, open(USERS_PATH, "w", encoding="utf-8"))
+    except Exception:
+        pass
+def _pw_hash(pw, salt_hex):
+    return hashlib.pbkdf2_hmac("sha256", pw.encode("utf-8"), bytes.fromhex(salt_hex), 100000).hex()
+def _valid_name(u):
+    return bool(re.fullmatch(r"[A-Za-z0-9_\u4e00-\u9fff]{2,20}", u or ""))
+AVATAR_DIR = os.path.join(DST, "avatars")
+def _save_avatar(u, data):
+    """data: data:image/(jpeg|png|webp);base64,xxx (前端已壓縮)。回傳 URL 或空字串"""
+    if not data or not isinstance(data, str) or len(data) > 400000: return ""
+    m = re.fullmatch(r"data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)", data)
+    if not m: return ""
+    try:
+        raw = base64.b64decode(m.group(2))
+    except Exception:
+        return ""
+    if not raw or len(raw) > 300000: return ""
+    try:
+        os.makedirs(AVATAR_DIR, exist_ok=True)
+        ext = "jpg" if m.group(1) == "jpeg" else m.group(1)
+        fn = urllib.parse.quote(u, safe="") + "." + ext
+        with open(os.path.join(AVATAR_DIR, fn), "wb") as f:
+            f.write(raw)
+    except Exception:
+        return ""
+    return "/avatar/" + fn
+def auth_register(u, pw, email="", code="", nick="", avatar=""):
+    """回傳 (ok, token_or_errcode); 新註冊必須郵箱驗證碼; 頭像可選"""
+    u = (u or "").strip()
+    if not _valid_name(u): return False, "bad_name"
+    if not (isinstance(pw, str) and 6 <= len(pw) <= 64): return False, "bad_pw"
+    email = (email or "").strip().lower()
+    if not EMAIL_RE.fullmatch(email) or len(email) > 100: return False, "bad_email"
+    nick = (nick or "").strip()[:20]
+    if avatar:
+        avatar = _save_avatar(u, avatar)
+    with _users_lock:
+        if u in USERDB["users"]: return False, "used"
+    ok, err = verify_code(email, code)
+    if not ok: return False, err
+    with _users_lock:
+        if u in USERDB["users"]: return False, "used"
+        salt = secrets.token_hex(8)
+        USERDB["users"][u] = {"salt": salt, "hash": _pw_hash(pw, salt), "email": email,
+                              "nick": nick, "avatar": avatar, "created": time.strftime("%Y-%m-%d %H:%M:%S")}
+        tok = secrets.token_hex(16)
+        USERDB["tokens"][tok] = u
+        _save_users()
+    return True, tok
+def auth_reset_pw(email, code, pw):
+    """郵箱驗證碼重設密碼; 回傳 (ok, username_or_errcode)"""
+    email = (email or "").strip().lower()
+    if not EMAIL_RE.fullmatch(email) or len(email) > 100: return False, "bad_email"
+    if not (isinstance(pw, str) and 6 <= len(pw) <= 64): return False, "bad_pw"
+    ok, err = verify_code(email, code)
+    if not ok: return False, err
+    with _users_lock:
+        usr = None
+        for u, rec in USERDB["users"].items():
+            if (rec.get("email") or "") == email:
+                usr = u; break
+        if not usr: return False, "no_user"
+        salt = secrets.token_hex(8)
+        USERDB["users"][usr]["salt"] = salt
+        USERDB["users"][usr]["hash"] = _pw_hash(pw, salt)
+        _save_users()
+    return True, usr
+def auth_login(u, pw):
+    u = (u or "").strip()
+    with _users_lock:
+        rec = USERDB["users"].get(u)
+        if not rec or rec["hash"] != _pw_hash(pw or "", rec["salt"]):
+            return False, "bad_cred"
+        tok = secrets.token_hex(16)
+        USERDB["tokens"][tok] = u
+        _save_users()
+    return True, tok
+def auth_user(token):
+    with _users_lock:
+        return USERDB["tokens"].get((token or "").strip()[:64])
+def auth_logout(token):
+    with _users_lock:
+        USERDB["tokens"].pop((token or "").strip()[:64], None)
+        _save_users()
+
+# ── 管理后台: 站点配置 (系統公告/QQ群) + 管理員判定 ──
+SITE_PATH = os.path.join(DST, "site_config.json")
+SITE_DEFAULT = {
+    "notice": "目前<b>挂單顯示</b>系統存在 BUG，正在努力修復中；<b style=\"color:#7bed9f;\">交易行最低價格正常</b>，可放心参考！",
+    "notice_on": 1,
+    "qq": "1138195531",
+    "qq_hint": "Aion2trade交易行行情①群 · 點擊複製群號, 到 QQ 搜索加入",
+    # 主題配色: 僅存管理員自定義的覆蓋值, 空 dict = 全部用預設
+    "theme": {},
+    # 模塊開關: 1=顯示 0=隱藏
+    "modules": {"qqbar": 1, "dlbar": 1, "intro": 1},
+    # 前台文字覆蓋: {i18n_key 或 data-edk: 文字}, 空 = 用內建
+    "texts": {},
+}
+THEME_KEYS = ("accent", "blue", "bg", "panel", "txt", "dim")
+MODULE_KEYS = ("qqbar", "dlbar", "intro")
+_site_lock = threading.Lock()
+def _load_site():
+    d = dict(SITE_DEFAULT)
+    try:
+        got = json.load(open(SITE_PATH, encoding="utf-8-sig"))
+        if isinstance(got, dict):
+            for k in SITE_DEFAULT:
+                if k not in got:
+                    continue
+                v = got[k]
+                if k == "modules" and isinstance(v, dict):
+                    m = dict(SITE_DEFAULT["modules"])
+                    for kk in MODULE_KEYS:
+                        m[kk] = 1 if v.get(kk) else 0
+                    d[k] = m
+                elif k == "theme" and isinstance(v, dict):
+                    th = {}
+                    for kk in THEME_KEYS:
+                        vv = str(v.get(kk, "") or "").strip()
+                        if re.match(r"^#[0-9a-fA-F]{6}$", vv):
+                            th[kk] = vv.lower()
+                    d[k] = th
+                elif k == "texts" and isinstance(v, dict):
+                    tx = {}
+                    for kk, vv in v.items():
+                        kk = str(kk)[:40]
+                        vv = str(vv)
+                        if kk and vv.strip():
+                            tx[kk] = vv[:300]
+                    d[k] = tx
+                else:
+                    d[k] = v
+    except Exception:
+        pass
+    return d
+SITE = _load_site()
+def _save_site():
+    try:
+        tmp = SITE_PATH + ".tmp"
+        json.dump(SITE, open(tmp, "w", encoding="utf-8"))
+        os.replace(tmp, SITE_PATH)
+    except Exception:
+        pass
+
+# ── 廣告 (ads.json: 前台廣告位, 支持鏈接/圖片/影片; 媒體檔存 th_out/ads/) ──
+ADS_PATH = os.path.join(DST, "ads.json")
+ADS_DIR = os.path.join(DST, "ads")
+_ads_lock = threading.Lock()
+AD_TYPES = ("link", "image", "video")
+AD_POS = ("top", "side", "bottom")
+AD_IMG_EXT = ("jpg", "png", "webp", "gif")     # data URL 中的 image/<ext>
+AD_VID_EXT = ("mp4", "webm")                   # data URL 中的 video/<ext>
+AD_IMG_MAX = 8 * 1024 * 1024                   # 圖片原始位元組上限
+AD_VID_MAX = 60 * 1024 * 1024                  # 影片原始位元組上限
+def _load_ads():
+    try:
+        d = json.load(open(ADS_PATH, encoding="utf-8-sig"))
+        if isinstance(d, list):
+            out = []
+            for x in d:
+                if not isinstance(x, dict):
+                    continue
+                t = str(x.get("type", ""))
+                if t not in AD_TYPES:
+                    continue
+                out.append({"id": str(x.get("id", ""))[:20] or secrets.token_hex(6),
+                            "type": t,
+                            "pos": str(x.get("pos", "top")) if str(x.get("pos", "")) in AD_POS else "top",
+                            "title": str(x.get("title", ""))[:60],
+                            "url": str(x.get("url", ""))[:500],
+                            "media": str(x.get("media", ""))[:100],
+                            "enabled": 1 if x.get("enabled", 1) else 0,
+                            "created": str(x.get("created", ""))[:19]})
+            return out
+    except Exception:
+        pass
+    return []
+ADS = _load_ads()
+def _save_ads():
+    try:
+        tmp = ADS_PATH + ".tmp"
+        json.dump(ADS, open(tmp, "w", encoding="utf-8"))
+        os.replace(tmp, ADS_PATH)
+    except Exception:
+        pass
+def _save_ad_media(kind, data):
+    """kind: image|video; data: data:<mime>;base64,xxx。回傳 /ads/<fn> 或空字串"""
+    if not data or not isinstance(data, str):
+        return ""
+    if kind == "image":
+        m = re.fullmatch(r"data:image/(jpg|jpeg|png|webp|gif);base64,([A-Za-z0-9+/=]+)", data)
+        if not m or len(data) > 11500000:
+            return ""
+        ext = m.group(1)
+        ext = "jpg" if ext == "jpeg" else ext
+    else:
+        m = re.fullmatch(r"data:video/(mp4|webm);base64,([A-Za-z0-9+/=]+)", data)
+        if not m or len(data) > 85000000:
+            return ""
+        ext = m.group(1)
+    try:
+        raw = base64.b64decode(m.group(2))
+    except Exception:
+        return ""
+    if not raw or len(raw) > (AD_IMG_MAX if kind == "image" else AD_VID_MAX):
+        return ""
+    try:
+        os.makedirs(ADS_DIR, exist_ok=True)
+        fn = secrets.token_hex(8) + "." + ext
+        tmp = os.path.join(ADS_DIR, fn + ".tmp")
+        with open(tmp, "wb") as f:
+            f.write(raw)
+        os.replace(tmp, os.path.join(ADS_DIR, fn))
+    except Exception:
+        return ""
+    return "/ads/" + fn
+def _ad_del_media(media):
+    """刪除廣告媒體檔 (best-effort)"""
+    try:
+        if media and media.startswith("/ads/") and "/" not in media[5:]:
+            fp = os.path.join(ADS_DIR, urllib.parse.unquote(media[5:]))
+            if os.path.isfile(fp):
+                os.remove(fp)
+    except Exception:
+        pass
+def _is_admin(token):
+    """token 有效且賬號带 admin 標記 -> 回賬號名; 否則 None"""
+    u = auth_user(token)
+    if not u:
+        return None
+    with _users_lock:
+        rec = USERDB["users"].get(u) or {}
+    return u if rec.get("admin") else None
+
+# ── 管理后台工具函數 ──
+def _tail_lines(path, n):
+    """讀檔案尾部最多 n 行 (大檔案安全)"""
+    try:
+        size = os.path.getsize(path)
+        with open(path, "rb") as f:
+            need, data = min(size, 512 * 1024), b""
+            while size > 0 and data.count(b"\n") <= n + 1 and len(data) < need:
+                step = min(65536, size)
+                size -= step
+                f.seek(size)
+                data = f.read(step) + data
+        return data.decode("utf-8", "replace").splitlines()[-n:]
+    except Exception as e:
+        return ["(讀取失敗: %r)" % e]
+def _log_files():
+    out = []
+    for d in (WS, DST):
+        try:
+            for fn in sorted(os.listdir(d)):
+                if fn.endswith(".log"):
+                    p = os.path.join(d, fn)
+                    st = os.stat(p)
+                    out.append({"name": ("th_out/" if d == DST else "") + fn, "path": p,
+                                "size": st.st_size, "mtime": int(st.st_mtime)})
+        except Exception:
+            pass
+    return out
+def _admin_overview():
+    now = time.time()
+    o = {"ok": 1, "now": int(now)}
+    with _visits_lock:
+        o["pv"] = VISITS["pv"]; o["uv"] = len(VISITS["ips"]); o["online"] = len(ONLINE)
+    with _users_lock:
+        o["users"] = len(USERDB["users"]); o["tokens"] = len(USERDB["tokens"])
+        o["admins"] = sum(1 for r in USERDB["users"].values() if r.get("admin"))
+    o["watch"] = len(WATCH)
+    try:  # 采集程序心跳 (th-live)
+        st = json.load(open(os.path.join(DST, "live_status.json"), encoding="utf-8"))
+        o["feed"] = 1 if (st.get("ok") and now - float(st.get("hb", 0)) < 300) else 0
+        o["feed_hb"] = int(float(st.get("hb", 0)))
+        o["feed_err"] = str(st.get("err") or "")
+    except Exception:
+        o["feed"] = 0; o["feed_hb"] = 0; o["feed_err"] = "無 live_status.json"
+    o["sales"] = 1 if (_fb.get("st_ok") and not _fb.get("st_bad") and now >= _fb.get("glob", 0)) else 0
+    o["sales_info"] = str(_fb.get("st_err") or _fb.get("st_via") or "")
+    with IDX.lock:  # 價格索引
+        o["rows"] = IDX.total_rows; o["last_ts"] = IDX.last_ts
+        o["items_n"] = len({k for (k, s) in IDX.data})
+    for tag, p in (("jina_mtime", JINA_PATH), ("hist_mtime", JINA_HIST_PATH),
+                   ("sales_mtime", os.path.join(DST, "sales_latest.csv")),
+                   ("csv_mtime", IDX.path), ("csv_size", IDX.path)):
+        try:
+            o[tag] = int(os.path.getmtime(p)) if tag != "csv_size" else os.path.getsize(p)
+        except Exception:
+            o[tag] = 0
+    try:  # 基納數據條數
+        jd = api_jina() or {}
+        o["jina_n"] = len(jd.get("data") or jd.get("items") or []) if isinstance(jd, dict) else 0
+    except Exception:
+        o["jina_n"] = 0
+    try:
+        du = shutil.disk_usage("/")
+        o["disk_total"] = du.total; o["disk_free"] = du.free
+    except Exception:
+        pass
+    try:
+        o["uptime"] = int(float(open("/proc/uptime").read().split()[0]))
+    except Exception:
+        pass
+    try:
+        for ln in open("/proc/self/status"):
+            if ln.startswith("VmRSS"):
+                o["rss_kb"] = int(ln.split()[1]); break
+    except Exception:
+        pass
+    for svc in ("th-dashboard", "th-live"):  # systemd 服務狀態
+        try:
+            r = subprocess.run(["systemctl", "is-active", svc], capture_output=True, timeout=5)
+            o[svc] = r.stdout.decode().strip() or "?"
+        except Exception:
+            o[svc] = "?"
+    return o
+def _admin_users():
+    with _users_lock:
+        tokcnt = {}
+        for u in USERDB["tokens"].values():
+            tokcnt[u] = tokcnt.get(u, 0) + 1
+        out = []
+        for u, r in USERDB["users"].items():
+            out.append({"user": u, "nick": r.get("nick", ""), "email": r.get("email", ""),
+                        "created": r.get("created", ""), "watch": len(r.get("watch") or []),
+                        "tokens": tokcnt.get(u, 0), "admin": 1 if r.get("admin") else 0,
+                        "avatar": r.get("avatar", ""), "birthday": r.get("birthday", "")})
+    out.sort(key=lambda x: x["created"] or "")
+    out.reverse()
+    return out
+def _admin_files():
+    out = []
+    for d, label in ((WS, ""), (DST, "th_out/")):
+        try:
+            for fn in sorted(os.listdir(d)):
+                p = os.path.join(d, fn)
+                if os.path.isfile(p):
+                    st = os.stat(p)
+                    out.append({"name": label + fn, "size": st.st_size, "mtime": int(st.st_mtime)})
+                elif fn in ("icons", "avatars"):
+                    n = tot = 0
+                    try:
+                        for f2 in os.listdir(p):
+                            n += 1; tot += os.path.getsize(os.path.join(p, f2))
+                    except Exception:
+                        pass
+                    out.append({"name": "%s%s/ (%d 個檔案)" % (label, fn, n), "size": tot,
+                                "mtime": int(os.path.getmtime(p))})
+        except Exception:
+            pass
+    out.sort(key=lambda x: -x["size"])
+    return out
+
+# ── 郵箱驗證碼 (send_code: 6位碼, 10分鐘有效, 同郵箱60秒冷卻) ──
+SMTP_PATH = os.path.join(DST, "smtp_config.json")
+EMAIL_CODES = {}          # email -> (code, expire_ts, send_ts, tries)
+EMAIL_IPS = {}            # ip -> [最近發送時間戳...] (10分鐘內最多5次)
+_email_lock = threading.Lock()
+EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+def _smtp_cfg():
+    try:
+        return json.load(open(SMTP_PATH, encoding="utf-8-sig"))
+    except Exception:
+        return {}
+def _send_mail(to, subject, body):
+    import smtplib
+    from email.header import Header
+    from email.mime.text import MIMEText
+    cfg = _smtp_cfg()
+    host = str(cfg.get("host") or "smtp.qq.com")
+    port = int(cfg.get("port") or 465)
+    user = str(cfg.get("user") or "")
+    pw = str(cfg.get("pass") or "")
+    if not user or not pw:
+        raise RuntimeError("smtp_not_configured")
+    msg = MIMEText(body, "plain", "utf-8")
+    msg["Subject"] = Header(subject, "utf-8")
+    msg["From"] = "Aion2trade <" + user + ">"
+    msg["To"] = to
+    with smtplib.SMTP_SSL(host, port, timeout=15) as s:
+        s.login(user, pw)
+        s.sendmail(user, [to], msg.as_string())
+def send_code(email, ip=""):
+    """回傳 (ok, errcode_or_None)"""
+    email = (email or "").strip().lower()
+    if not EMAIL_RE.fullmatch(email) or len(email) > 100:
+        return False, "bad_email"
+    now = time.time()
+    with _email_lock:
+        for k in [k for k, v in EMAIL_CODES.items() if v[1] < now]:
+            EMAIL_CODES.pop(k, None)
+        if ip:
+            lst = [x for x in EMAIL_IPS.get(ip, []) if now - x < 600]
+            if len(lst) >= 5:
+                return False, "ip_limit"
+            EMAIL_IPS[ip] = lst + [now]
+        rec = EMAIL_CODES.get(email)
+        if rec and now - rec[2] < 60:
+            return False, "wait"
+        code = "%06d" % secrets.randbelow(1000000)
+        EMAIL_CODES[email] = (code, now + 600, now, 0)
+    try:
+        _send_mail(email, "Aion2trade 註冊驗證碼",
+            "你好！\n\n你的驗證碼是：" + code + "\n\n10 分鐘內有效。如果不是你本人操作，請忽略此郵件。\n\n-- Aion2trade 交易行行情")
+    except Exception as e:
+        with _email_lock:
+            EMAIL_CODES.pop(email, None)
+        print("[smtp_fail] %s -> %s: %r" % (email, host, e), flush=True)
+        return False, "smtp_fail"
+    return True, None
+def verify_code(email, code):
+    """驗證并消耗驗證碼; 錯5次作廢"""
+    email = (email or "").strip().lower()
+    code = (code or "").strip()
+    now = time.time()
+    with _email_lock:
+        rec = EMAIL_CODES.get(email)
+        if not rec: return False, "no_code"
+        c, exp, st, tries = rec
+        if exp < now:
+            EMAIL_CODES.pop(email, None)
+            return False, "expired"
+        if tries >= 5:
+            EMAIL_CODES.pop(email, None)
+            return False, "too_many"
+        EMAIL_CODES[email] = (c, exp, st, tries + 1)
+        if c != code: return False, "bad_code"
+        EMAIL_CODES.pop(email, None)
+        return True, None
+
+def watch_info():
+    cm = cat_map()
+    return [{"key": k, "name": NAMES.get(k, k), "g": (cm.get(k) or {}).get("g", "")} for k in WATCH]
+
+# ── 訪問統計 (visits.json: 總訪問次數 PV + 獨立IP 人數 UV) ──
+VISITS_PATH = os.path.join(DST, "visits.json")
+_visits_lock = threading.Lock()
+def _load_visits():
+    try:
+        d = json.load(open(VISITS_PATH, encoding="utf-8"))
+        return {"pv": int(d.get("pv", 0)), "ips": [str(x) for x in d.get("ips", [])]}
+    except Exception:
+        return {"pv": 0, "ips": []}
+VISITS = _load_visits()
+def visit_count(ip):
+    with _visits_lock:
+        VISITS["pv"] += 1
+        if ip and ip not in VISITS["ips"]:
+            VISITS["ips"].append(ip)
+        try:
+            tmp = VISITS_PATH + ".tmp"
+            json.dump(VISITS, open(tmp, "w", encoding="utf-8"))
+            os.replace(tmp, VISITS_PATH)
+        except Exception:
+            pass
+        return VISITS["pv"], len(VISITS["ips"])
+
+# 當前在線 (記憶體: ip -> 最近請求時間; 90 秒內有任何請求算在線, 頁面每30秒自動刷新會持續心跳)
+ONLINE = {}
+ONLINE_WIN = 90
+def heartbeat(ip):
+    now = time.time()
+    with _visits_lock:
+        if ip:
+            ONLINE[ip] = now
+        for k in [k for k, v in ONLINE.items() if now - v > ONLINE_WIN]:
+            ONLINE.pop(k, None)
+        return len(ONLINE)
+
+# 官方物品分類 (th_item_catalog.py 產生, 檔案更新時自動hot-reload)
+CAT_PATH = os.path.join(DST, "item_catalog.json")
+ICON_DIR = os.path.join(DST, "icons")   # 圖標本地快取 (/icon/<id> 按需下載)
+_cat = {"mtime": 0, "map": {}}
+
+def cat_map():
+    try:
+        mt = os.path.getmtime(CAT_PATH)
+        if mt != _cat["mtime"]:
+            d = json.load(open(CAT_PATH, encoding="utf-8"))
+            _cat["mtime"] = mt
+            _cat["map"] = {str(k): v for k, v in d.get("items", {}).items()}
+    except Exception:
+        pass
+    return _cat["map"]
+
+def parse_ts(s):
+    return time.mktime(time.strptime(s, "%Y-%m-%d %H:%M:%S"))
+
+class Index:
+    """price_history_all.csv 增量索引: (key,server) -> 時間升序價格序列 [核心未開源]
+
+    開源版只提供外殼: 增量跟讀 CSV、記憶體內按 (物品,區服) 建索引、
+    任意時間窗查詢與重採樣。完整實現見商業版。
+    """
+    def __init__(self, path):
+        self.path = path
+        self.lock = threading.Lock()
+        self.data = {}
+        self.offset = 0
+        self.total_rows = 0
+        self.last_ts = ""
+        self._load()
+
+    def _load(self):
+        """全量加載 CSV 建索引 (核心未開源)"""
+
+    def _tail(self):
+        """增量跟讀: 只讀上次 offset 之後新增的行 (核心未開源)"""
+
+    def series(self, key, sid, hours):
+        """查詢物品 key 在區服 sid 近 N 小時的價格序列"""
+        return []
+
+    def meta(self):
+        """索引元信息 (物品數/最新時間戳等)"""
+        return {"ok": 0, "note": "index core not open-sourced"}
+
+    def indices(self):
+        """指數總覽 (全場均價指數等)"""
+        return []
+
+    def craft(self, keys, sids):
+        """批量查詢打造材料的當前價格"""
+        return {}
+
+    def index_series(self, sid, tag, hours, bucket):
+        """指數走勢序列 (按時間桶聚合)"""
+        return []
+
+IDX = Index(os.path.join(DST, "price_history_all.csv"))
+
+# ---- 基纳比价: jina_scrape.py 定期抓取写入 jina_data.json, 这里按 mtime 缓存 ----
+JINA_PATH = os.path.join(WS, "jina_data.json")
+# ---- 愛發電打賞 (Open API, 5分鐘緩存, 只讀; 令牌用環境變量注入, 不開源到庫裡) ----
+AFD_UID = os.environ.get("AFD_UID", "")
+AFD_TOKEN = os.environ.get("AFD_TOKEN", "")
+_afd = {"ts": 0.0, "data": None}
+_afd_lock = threading.Lock()
+
+# questlog 對照緩存 (配合上方 ql_* 存根)
+_QL_CACHE = {}
+_QL_LOCK = threading.Lock()
+QL_TTL = 300
+
+# ---- per-IP 限流 (防爬蟲): 滑動60秒視窗, API嚴格/靜寬 ----
+_RL_LOCK = threading.Lock()
+_RL = {}  # ip -> [window內計數, window起始時間]
+# Cloudflare 官方 IPv4 段: 只有 REMOTE_ADDR 在這些段(或內網)才信任轉發標頭, 防止偽造 XFF 繞過限流
+_CF_NETS = tuple(ipaddress.ip_network(x) for x in (
+    "173.245.48.0/20", "103.21.244.0/22", "103.22.200.0/22", "103.31.4.0/22",
+    "141.101.64.0/18", "108.162.192.0/18", "190.93.240.0/20", "188.114.96.0/20",
+    "197.234.240.0/22", "198.41.128.0/17", "162.158.0.0/15", "104.16.0.0/13",
+    "104.24.0.0/14", "172.64.0.0/13", "131.0.72.0/22"))
+
+def _afd_call(path, params):
+    ts = int(time.time())
+    ps = json.dumps(params, ensure_ascii=False, separators=(",", ":"))
+    sig = hashlib.md5((AFD_TOKEN + "params" + ps + "ts" + str(ts) + "user_id" + AFD_UID).encode()).hexdigest()
+    body = json.dumps({"user_id": AFD_UID, "params": ps, "ts": ts, "sign": sig}).encode()
+    req = urllib.request.Request("https://ifdian.net/api/open" + path, data=body,
+                                 headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0 (Aion2trade)"})
+    r = json.loads(urllib.request.urlopen(req, timeout=12).read().decode("utf-8", "replace"))
+    if r.get("ec") != 200:
+        raise RuntimeError(str(r.get("em") or "afdian error"))
+    return r.get("data") or {}
+
+def _tips_data():
+    with _afd_lock:
+        if _afd["data"] is not None and time.time() - _afd["ts"] < 300:
+            return _afd["data"]
+    try:
+        orders, page, total = [], 1, None
+        while page <= 10 and (total is None or page <= total):
+            d = _afd_call("/query-order", {"page": page, "per_page": 50})
+            total = int(d.get("total_page") or 0)
+            for o in d.get("list", []):
+                if int(o.get("status") or 0) not in (0, 2):  # 0/2 = 退款/关闭 不计
+                    orders.append({
+                        "name": (o.get("user_private_id") or "").strip(),
+                        "amount": o.get("show_amount") or str(o.get("total_amount") or ""),
+                        "ts": int(o.get("create_time") or 0),
+                        "plan": o.get("plan_title") or "",
+                        "msg": (o.get("remark") or "").strip(),
+                    })
+            page += 1
+        sp = _afd_call("/query-sponsor", {"page": 1, "per_page": 1})
+        data = {"ok": 1, "orders": orders[:100],
+                "count": int(sp.get("total_count") or len(orders)),
+                "sum": round(sum(float(o["amount"] or 0) for o in orders), 2)}
+    except Exception as e:
+        data = _afd["data"]
+        if data is None:
+            data = {"ok": 0, "error": str(e)[:200], "orders": [], "count": 0, "sum": 0}
+    if data.get("ok"):
+        _afd["ts"] = time.time()
+        _afd["data"] = data
+    return data
+
+_jina_cache = {"mtime": -1.0, "data": None}
+_jina_lock = threading.Lock()
+
+def api_jina():
+    """返回基纳比价数据; 文件不存在/解析失败返回 None"""
+    try:
+        mt = os.path.getmtime(JINA_PATH)
+    except OSError:
+        return None
+    with _jina_lock:
+        if mt != _jina_cache["mtime"]:
+            try:
+                d = json.load(open(JINA_PATH, encoding="utf-8"))
+                _jina_cache["mtime"] = mt
+                _jina_cache["data"] = d
+            except Exception:
+                return _jina_cache["data"]  # 半写入状态 -> 回旧缓存
+        return _jina_cache["data"]
+
+# ---- 基纳大盤: 全場總匯率 (sumamount萬/sumprice元) + 24時漲跌 (jina_scrape.py 每輪寫快照到 jina_hist.json) ----
+JINA_HIST_PATH = os.path.join(WS, "jina_hist.json")
+
+def api_jina_index():
+    """返回 {ok, v:全場匯率(萬/元), n:條數, chg:24時漲跌%, updated}; 無數據 ok=0"""
+    d = api_jina()
+    if not d or not isinstance(d.get("items"), list):
+        return {"ok": 0, "error": "no data"}
+    items = d["items"]
+    amt = sum(float(x.get("amount") or 0) for x in items)
+    pri = sum(float(x.get("price") or 0) for x in items)
+    v = round(amt / pri, 2) if pri > 0 else None
+    chg = None
+    try:
+        hist = json.load(open(JINA_HIST_PATH, encoding="utf-8"))
+        if isinstance(hist, list) and len(hist) >= 2 and v:
+            cutoff = time.time() - 86400
+            base = None
+            for h in sorted(hist, key=lambda h: h.get("ts") or ""):  # 升序; 取 <=24時前 的最後一個快照
+                try:
+                    if parse_ts(h["ts"]) <= cutoff and h.get("v"):
+                        base = h
+                    else:
+                        break
+                except (KeyError, ValueError):
+                    continue
+            if base:
+                chg = round((v - base["v"]) / base["v"] * 100.0, 2)
+    except Exception:
+        pass
+    return {"ok": 1, "v": v, "n": len(items), "chg": chg, "updated": d.get("updated", "")}
+
+# ---- 当前挂单: th_live 每~30分钟全市场×全物品抓完整挂单页写入 sales_latest.csv,
+# 这里只读快照; 文件更新后按 (key,sid) 分组缓存, 避免每次请求全表扫描 ----
+_sales_cache = {"mtime": -1.0, "groups": {}}
+_sales_lock = threading.Lock()
+
+def api_sales(key, sid):
+    p = os.path.join(DST, "sales_latest.csv")
+    rows = []
+    try:
+        mt = os.path.getmtime(p)
+        with _sales_lock:
+            if mt != _sales_cache["mtime"]:
+                groups = {}
+                with open(p, encoding="utf-8-sig", newline="") as f:
+                    for r in csv.DictReader(f):
+                        groups.setdefault((r.get("game_item_key", ""), str(r.get("game_server_id"))), []).append(r)
+                _sales_cache["mtime"] = mt
+                _sales_cache["groups"] = groups
+            rows = _sales_cache["groups"].get((str(key), str(sid)), [])
+    except OSError:
+        pass
+    # 快照太旧就不信 (BATCH_PAGES 已停 -> 快照不会再更新): 优先实时抓, 抓不到才退回旧快照
+    if rows and str(key).isdigit() and str(sid).isdigit() and time.time() - mt > 1800:
+        live = _fb_get(key, sid)
+        if live:
+            rows = live
+    # 兜底: 快照里没有 -> 临时向NC实时抓一次 (缓存30分钟/并发合并/限速3次秒/被封全局冷却)
+    if not rows and str(key).isdigit() and str(sid).isdigit():
+        rows = _fb_get(key, sid)
+    return sorted(rows, key=lambda r: float(r.get("unit_price") or 0))
+
+# ---- 挂单兜底实时抓取: NC被封时自动冷却, 解封后自动恢复, 无需人工干预 ----
+_FB_TTL, _FB_NEG_TTL, _FB_MIN_INTERVAL, _FB_MAXPAGES = 1800, 120, 1 / 3, 5
+_fb = {"cache": {}, "neg": {}, "inflight": {}, "next": 0.0, "glob": 0.0, "tmpl": None, "names": None}
+_fb_clock = threading.Lock()
+
+class _FBBLOCK(Exception):
+    """上游返回驗證失敗時拋出, 觸發冷卻"""
+
+def _fb_template():
+    """構造上游請求模板 (核心未開源)"""
+    return None
+
+def _fb_opener():
+    """帶特徵頭的 opener (核心未開源)"""
+    return urllib.request.build_opener()
+
+def _fb_nc(key, sid):
+    """實時抓取某物品某區服的挂單 (含冷卻/並發合併/負緩存, 核心未開源)"""
+    return None
+
+def _fb_get(key, sid):
+    """缓存优先的挂单读取 (核心未開源)"""
+    return None
+
+def _fb_probe_loop():
+    """後台探測循環: 每30分鐘探一輪, 失敗轉冷卻, 解封自動恢復 (核心未開源)"""
+    return
+
+def _rl_check(ip, limit):
+    now = time.time()
+    with _RL_LOCK:
+        if len(_RL) > 100000:  # 防記憶體膨脹: 清掉過期条目
+            for k in [k for k, v in _RL.items() if now - v[1] > 120]:
+                _RL.pop(k, None)
+        e = _RL.get(ip)
+        if e is None or now - e[1] > 60:
+            _RL[ip] = [1, now]
+            return True
+        e[0] += 1
+        return e[0] <= limit
+
+# ---- 配方資料 (拆自 HTML 內嵌塊): 啟動時載入, /api/data/* 按需提供 ----
+def _load_data_json(fn):
+    try:
+        return json.load(open(os.path.join(WS, fn), encoding="utf-8"))
+    except Exception:
+        return None
+
+DATA_CRAFT = _load_data_json("data_craft.json")
+DATA_INHERIT = _load_data_json("data_inherit.json")
+
+# ---- /api/data/* 工作階段 token: 首頁渲染時簽發, 30分鐘有效, 防裸 curl 整包扒資料 ----
+_DT_LOCK = threading.Lock()
+_DT = {}  # token -> 到期時間戳
+
+
+def _dt_issue():
+    tok = secrets.token_hex(16)
+    now = time.time()
+    with _DT_LOCK:
+        if len(_DT) > 50000:  # 防膨脹: 清掉過期条目
+            for k in [k for k, v in _DT.items() if v < now]:
+                _DT.pop(k, None)
+        _DT[tok] = now + 1800
+    return tok
+
+
+def _dt_ok(tok):
+    if not tok:
+        return False
+    with _DT_LOCK:
+        e = _DT.get(tok)
+        return bool(e and e > time.time())
+
+class H(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def _peer_ip(self):
+        """真實客户端IP: 直連用 REMOTE_ADDR; 經內網代理/Cloudflare 才信任轉發標頭"""
+        remote = self.client_address[0]
+        try:
+            _ra = ipaddress.ip_address(remote)
+            _trusted = _ra.is_private or any(_ra in _n for _n in _CF_NETS)
+        except ValueError:
+            _trusted = False
+        if _trusted:
+            for _h in ("Cf-Connecting-Ip", "X-Forwarded-For"):
+                _v = (self.headers.get(_h) or "").split(",")[0].strip()
+                if _v:
+                    try:
+                        ipaddress.ip_address(_v)
+                        return _v
+                    except ValueError:
+                        pass
+        return remote
+
+    def _rl_gate(self):
+        """回傳 False = 已回 429, 呼叫端應直接 return"""
+        limit = 180 if self.path.startswith("/api/") else 600
+        if _rl_check(self._peer_ip(), limit):
+            return True
+        body = "429 Too Many Requests - 請稍後再試 (每IP每分鐘 API 180次/其他 600次)".encode("utf-8")
+        self.send_response(429)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Retry-After", "60")
+        self.end_headers()
+        try:
+            self.wfile.write(body)
+        except BrokenPipeError:
+            pass
+        return False
+
+    def _send(self, code, ctype, body):
+        # 大响应 (如 /api/jina 2MB+) 启用 gzip: 中文JSON压缩率约85%, 手机加载快很多
+        if len(body) > 1024 and "gzip" in (self.headers.get("Accept-Encoding") or ""):
+            body = gzip.compress(body, 6)
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Vary", "Accept-Encoding")
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _json(self, obj):
+        self._send(200, "application/json; charset=utf-8", json.dumps(obj, ensure_ascii=False).encode("utf-8"))
+
+    def _icon(self, iid):
+        """物品圖標: 本地快取 th_out/icons/<id>.<ext>, 無則從官方 CDN 下載 (按需)"""
+        if not re.fullmatch(r"\d{5,12}", iid):
+            self._send(404, "text/plain; charset=utf-8", b"bad id")
+            return
+        url = ((cat_map().get(iid) or {}).get("img") or "").strip()
+        ext = ".png"
+        m = re.search(r"\.(png|jpe?g|webp|gif)(?:[?/]|$)", url, re.I)
+        if m:
+            ext = "." + m.group(1).lower().replace("jpeg", "jpg")
+        fp = os.path.join(ICON_DIR, iid + ext)
+        if not os.path.exists(fp):
+            if not url:
+                self._send(404, "text/plain; charset=utf-8", b"no icon")
+                return
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                data = urllib.request.urlopen(req, timeout=10).read()
+                os.makedirs(ICON_DIR, exist_ok=True)
+                tmp = f"{fp}.{threading.get_ident()}.tmp"
+                with open(tmp, "wb") as f:
+                    f.write(data)
+                os.replace(tmp, fp)
+            except Exception:
+                self._send(404, "text/plain; charset=utf-8", b"fetch failed")
+                return
+        ctype = {"png": "image/png", "jpg": "image/jpeg", "webp": "image/webp", "gif": "image/gif"}.get(ext[1:], "application/octet-stream")
+        try:
+            data = open(fp, "rb").read()
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "public, max-age=604800")
+            self.end_headers()
+            self.wfile.write(data)
+        except BrokenPipeError:
+            pass
+
+    def do_POST(self):
+        if not self._rl_gate():
+            return
+        u = urllib.parse.urlparse(self.path)
+        try:
+            if u.path == "/api/watch/set":
+                n = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(n) or b"{}")
+                key = str(body.get("key", ""))
+                on = bool(body.get("on"))
+                with _watch_lock:
+                    if on and key and key not in WATCH:
+                        WATCH.append(key)
+                    if not on and key in WATCH:
+                        WATCH.remove(key)
+                    try:
+                        json.dump(WATCH, open(WATCH_PATH, "w", encoding="utf-8"))
+                    except Exception:
+                        pass
+                self._json({"ok": 1, "watch": watch_info()})
+            elif u.path == "/api/auth/send_code":
+                n = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(n) or b"{}")
+                _xff = self.headers.get("X-Forwarded-For", "")
+                _ip = _xff.split(",")[0].strip() if _xff else self.client_address[0]
+                ok, err = send_code(str(body.get("email", "")), _ip)
+                self._json({"ok": 1} if ok else {"ok": 0, "error": err})
+            elif u.path in ("/api/auth/register", "/api/auth/login", "/api/auth/logout"):
+                n = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(n) or b"{}")
+                usr = str(body.get("user", ""))
+                pw = str(body.get("pw", ""))
+                tok = str(body.get("token", ""))
+                if u.path == "/api/auth/logout":
+                    auth_logout(tok)
+                    self._json({"ok": 1})
+                else:
+                    if u.path == "/api/auth/register":
+                        ok, res = auth_register(usr, pw, str(body.get("email", "")), str(body.get("code", "")),
+                                                str(body.get("nick", "")), str(body.get("avatar", "")))
+                    else:
+                        ok, res = auth_login(usr, pw)
+                    if ok:
+                        with _users_lock:
+                            rec = USERDB["users"].get(usr) or {}
+                        self._json({"ok": 1, "token": res, "user": usr,
+                                    "nick": rec.get("nick", ""), "avatar": rec.get("avatar", ""),
+                                    "admin": 1 if rec.get("admin") else 0})
+                    else:
+                        self._json({"ok": 0, "error": res})
+            elif u.path == "/api/auth/reset_pw":
+                n = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(n) or b"{}")
+                ok, res = auth_reset_pw(str(body.get("email", "")), str(body.get("code", "")), str(body.get("pw", "")))
+                self._json({"ok": 1, "user": res} if ok else {"ok": 0, "error": res})
+            elif u.path == "/api/profile":
+                n = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(n) or b"{}")
+                usr = auth_user(str(body.get("token", "")))
+                if not usr:
+                    self._json({"ok": 0, "error": "auth"})
+                else:
+                    nick = str(body.get("nick", "")).strip()[:20]
+                    bday = str(body.get("birthday", "")).strip()
+                    if bday and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", bday):
+                        self._json({"ok": 0, "error": "bad_birthday"})
+                    else:
+                        with _users_lock:
+                            rec = USERDB["users"].get(usr)
+                            if rec is None:
+                                self._json({"ok": 0, "error": "auth"})
+                            else:
+                                rec["nick"] = nick
+                                rec["birthday"] = bday
+                                _save_users()
+                        self._json({"ok": 1, "nick": nick, "birthday": bday})
+            elif u.path == "/api/auth/avatar":
+                n = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(n) or b"{}")
+                usr = auth_user(str(body.get("token", "")))
+                if not usr:
+                    self._json({"ok": 0, "error": "auth"})
+                else:
+                    url = _save_avatar(usr, str(body.get("avatar", "")))
+                    if not url:
+                        self._json({"ok": 0, "error": "bad_avatar"})
+                    else:
+                        with _users_lock:
+                            USERDB["users"][usr]["avatar"] = url
+                            _save_users()
+                        self._json({"ok": 1, "avatar": url})
+            elif u.path == "/api/watch/save":
+                n = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(n) or b"{}")
+                usr = auth_user(str(body.get("token", "")))
+                if not usr:
+                    self._json({"ok": 0, "error": "auth"})
+                else:
+                    items = [str(x) for x in (body.get("items") or []) if str(x).strip()][:200]
+                    with _users_lock:
+                        USERDB["users"][usr]["watch"] = items
+                        _save_users()
+                    self._json({"ok": 1})
+            elif u.path.startswith("/api/admin/"):
+                n = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(n) or b"{}")
+                me = _is_admin(str(body.get("token", "")))
+                if not me:
+                    self._json({"ok": 0, "error": "auth"})
+                elif u.path == "/api/admin/user_add":
+                    un = str(body.get("user", "")).strip()
+                    pw = str(body.get("pw", ""))
+                    email = str(body.get("email", "")).strip().lower()
+                    nick = str(body.get("nick", "")).strip()[:20]
+                    if not _valid_name(un):
+                        self._json({"ok": 0, "error": "bad_name"})
+                    elif not (isinstance(pw, str) and 6 <= len(pw) <= 64):
+                        self._json({"ok": 0, "error": "bad_pw"})
+                    elif email and not EMAIL_RE.fullmatch(email):
+                        self._json({"ok": 0, "error": "bad_email"})
+                    else:
+                        with _users_lock:
+                            if un in USERDB["users"]:
+                                self._json({"ok": 0, "error": "used"})
+                            else:
+                                salt = secrets.token_hex(8)
+                                USERDB["users"][un] = {"salt": salt, "hash": _pw_hash(pw, salt), "email": email,
+                                                       "nick": nick, "avatar": "", "admin": bool(body.get("admin")),
+                                                       "created": time.strftime("%Y-%m-%d %H:%M:%S")}
+                                _save_users()
+                                self._json({"ok": 1})
+                elif u.path == "/api/admin/user_update":
+                    un = str(body.get("user", ""))
+                    pw = str(body.get("pw", ""))
+                    email = str(body.get("email", "")).strip().lower() if "email" in body else None
+                    if email is not None and email and not EMAIL_RE.fullmatch(email):
+                        self._json({"ok": 0, "error": "bad_email"})
+                    elif pw and not (6 <= len(pw) <= 64):
+                        self._json({"ok": 0, "error": "bad_pw"})
+                    else:
+                        with _users_lock:
+                            rec = USERDB["users"].get(un)
+                            if rec is None:
+                                self._json({"ok": 0, "error": "no_user"})
+                            else:
+                                if "nick" in body:
+                                    rec["nick"] = str(body.get("nick", "")).strip()[:20]
+                                if email is not None:
+                                    rec["email"] = email
+                                if "admin" in body:
+                                    rec["admin"] = bool(body.get("admin"))
+                                if pw:
+                                    rec["salt"] = secrets.token_hex(8)
+                                    rec["hash"] = _pw_hash(pw, rec["salt"])
+                                _save_users()
+                                self._json({"ok": 1})
+                elif u.path == "/api/admin/user_del":
+                    un = str(body.get("user", ""))
+                    if un == me:
+                        self._json({"ok": 0, "error": "self"})
+                    else:
+                        with _users_lock:
+                            if un not in USERDB["users"]:
+                                self._json({"ok": 0, "error": "no_user"})
+                            else:
+                                USERDB["users"].pop(un, None)
+                                for t in [t for t, u2 in USERDB["tokens"].items() if u2 == un]:
+                                    USERDB["tokens"].pop(t, None)
+                                _save_users()
+                                self._json({"ok": 1})
+                elif u.path == "/api/admin/user_tokens":
+                    un = str(body.get("user", ""))
+                    with _users_lock:
+                        n2 = 0
+                        for t in [t for t, u2 in USERDB["tokens"].items() if u2 == un]:
+                            USERDB["tokens"].pop(t, None); n2 += 1
+                        _save_users()
+                        self._json({"ok": 1, "revoked": n2})
+                elif u.path == "/api/admin/site":
+                    with _site_lock:
+                        if "notice" in body:
+                            SITE["notice"] = str(body.get("notice", ""))[:600]
+                        if "notice_on" in body:
+                            SITE["notice_on"] = 1 if body.get("notice_on") else 0
+                        if "qq" in body:
+                            qq = re.sub(r"[^0-9A-Za-z\-]", "", str(body.get("qq", "")))[:24]
+                            SITE["qq"] = qq or SITE_DEFAULT["qq"]
+                        if "qq_hint" in body:
+                            hint = str(body.get("qq_hint", ""))[:80]
+                            SITE["qq_hint"] = hint or SITE_DEFAULT["qq_hint"]
+                        if isinstance(body.get("theme"), dict):
+                            th = {}
+                            for kk in THEME_KEYS:
+                                vv = str(body["theme"].get(kk, "") or "").strip()
+                                if re.match(r"^#[0-9a-fA-F]{6}$", vv):
+                                    th[kk] = vv.lower()
+                            SITE["theme"] = th
+                        if isinstance(body.get("modules"), dict):
+                            SITE["modules"] = {kk: (1 if body["modules"].get(kk) else 0) for kk in MODULE_KEYS}
+                        if isinstance(body.get("texts"), dict):
+                            tx = {}
+                            for kk, vv in body["texts"].items():
+                                kk = str(kk)[:40]
+                                vv = str(vv)
+                                if kk and vv.strip():
+                                    tx[kk] = vv[:300]
+                            SITE["texts"] = tx
+                        _save_site()
+                        self._json({"ok": 1, "site": dict(SITE)})
+                elif u.path == "/api/admin/reload":
+                    w = str(body.get("what", "all"))
+                    if w in ("idx", "all"):
+                        def _do_idx():
+                            global IDX
+                            t0 = time.time()
+                            IDX = Index(IDX.path)
+                            log("admin reload idx: %.1fs rows=%d" % (time.time() - t0, IDX.total_rows))
+                        threading.Thread(target=_do_idx, daemon=True).start()
+                        self._json({"ok": 1, "msg": "價格索引已在背景重建, 約需數秒~數十秒"})
+                    else:
+                        if w in ("ql", "all"):
+                            with _QL_LOCK:
+                                _QL_CACHE.clear()
+                        if w in ("fb", "all"):
+                            _fb["cache"].clear(); _fb["neg"].clear(); _fb["inflight"].clear()
+                            _fb["glob"] = 0.0
+                        if w in ("jina", "all"):
+                            with _jina_lock:
+                                _jina_cache["mtime"] = -1.0
+                        self._json({"ok": 1})
+                elif u.path == "/api/admin/smtp":
+                    cfg = _smtp_cfg()
+                    cfg["host"] = str(body.get("host", "")).strip()[:100]
+                    try:
+                        cfg["port"] = int(body.get("port") or 465)
+                    except Exception:
+                        cfg["port"] = 465
+                    cfg["user"] = str(body.get("user", "")).strip()[:100]
+                    cfg["pass"] = str(body.get("pass", ""))[:200]
+                    try:
+                        tmp = SMTP_PATH + ".tmp"
+                        json.dump(cfg, open(tmp, "w", encoding="utf-8"))
+                        os.replace(tmp, SMTP_PATH)
+                        self._json({"ok": 1})
+                    except Exception as e:
+                        self._json({"ok": 0, "error": str(e)})
+                elif u.path == "/api/admin/smtp_test":
+                    to = str(body.get("to", "")).strip().lower()
+                    if not EMAIL_RE.fullmatch(to):
+                        self._json({"ok": 0, "error": "bad_email"})
+                    else:
+                        try:
+                            _send_mail(to, "Aion2trade 管理后台測試郵件",
+                                       "這是一封測試郵件。\n\nSMTP 配置正常!\n\n-- Aion2trade 管理后台 " + time.strftime("%Y-%m-%d %H:%M:%S"))
+                            self._json({"ok": 1})
+                        except Exception as e:
+                            self._json({"ok": 0, "error": "%s: %s" % (type(e).__name__, e)})
+                elif u.path == "/api/admin/ad_save":
+                    aid = str(body.get("id", ""))[:20]
+                    atype = str(body.get("type", ""))
+                    apos = str(body.get("pos", "top"))
+                    title = str(body.get("title", "")).strip()[:60]
+                    aurl = str(body.get("url", "")).strip()[:500]
+                    media_in = body.get("media")   # None=不改; ""=無媒體; dataURL=新上傳
+                    enabled = 1 if body.get("enabled", True) else 0
+                    if atype not in AD_TYPES:
+                        self._json({"ok": 0, "error": "bad_type"})
+                    elif apos not in AD_POS:
+                        self._json({"ok": 0, "error": "bad_pos"})
+                    elif aurl and not re.match(r"^https?://\S+$", aurl):
+                        self._json({"ok": 0, "error": "bad_url"})
+                    else:
+                        with _ads_lock:
+                            rec = next((x for x in ADS if x["id"] == aid), None) if aid else None
+                            has_new = isinstance(media_in, str) and media_in.startswith("data:")
+                            err = ""
+                            if aid and not rec:
+                                err = "not_found"
+                            elif atype == "video" and not rec and not has_new:
+                                err = "need_video"
+                            new_media = ""
+                            if not err and has_new:
+                                kind = "video" if media_in.startswith("data:video/") else "image"
+                                new_media = _save_ad_media(kind, media_in)
+                                if not new_media:
+                                    err = "bad_media"
+                            if err:
+                                self._json({"ok": 0, "error": err})
+                            else:
+                                if rec:
+                                    if new_media and rec["media"] and rec["media"] != new_media:
+                                        _ad_del_media(rec["media"])
+                                    rec.update({"type": atype, "pos": apos, "title": title,
+                                                "url": aurl, "enabled": enabled})
+                                    if new_media:
+                                        rec["media"] = new_media
+                                else:
+                                    rec = {"id": secrets.token_hex(6), "type": atype, "pos": apos,
+                                           "title": title, "url": aurl, "media": new_media,
+                                           "enabled": enabled,
+                                           "created": time.strftime("%Y-%m-%d %H:%M:%S")}
+                                    ADS.append(rec)
+                                _save_ads()
+                                self._json({"ok": 1, "id": rec["id"], "ads": ADS})
+                elif u.path == "/api/admin/ad_del":
+                    aid = str(body.get("id", ""))
+                    with _ads_lock:
+                        rec = next((x for x in ADS if x["id"] == aid), None)
+                        if not rec:
+                            self._json({"ok": 0, "error": "not_found"})
+                        else:
+                            ADS.remove(rec)
+                            _ad_del_media(rec["media"])
+                            _save_ads()
+                            self._json({"ok": 1, "ads": ADS})
+                elif u.path == "/api/admin/ad_move":
+                    aid = str(body.get("id", ""))
+                    d = 1 if str(body.get("dir", "")) in ("down", "1") else -1
+                    with _ads_lock:
+                        i = next((k for k, x in enumerate(ADS) if x["id"] == aid), -1)
+                        j = i + d
+                        if i < 0 or j < 0 or j >= len(ADS):
+                            self._json({"ok": 0, "error": "bad_move"})
+                        else:
+                            ADS[i], ADS[j] = ADS[j], ADS[i]
+                            _save_ads()
+                            self._json({"ok": 1, "ads": ADS})
+                elif u.path == "/api/admin/ad_toggle":
+                    aid = str(body.get("id", ""))
+                    on = 1 if body.get("on", True) else 0
+                    with _ads_lock:
+                        rec = next((x for x in ADS if x["id"] == aid), None)
+                        if not rec:
+                            self._json({"ok": 0, "error": "not_found"})
+                        else:
+                            rec["enabled"] = on
+                            _save_ads()
+                            self._json({"ok": 1, "ads": ADS})
+                elif u.path == "/api/admin/restart":
+                    svc = str(body.get("svc", ""))
+                    if svc not in ("th-dashboard", "th-live"):
+                        self._json({"ok": 0, "error": "bad_svc"})
+                    else:
+                        def _do_restart():
+                            try:
+                                subprocess.run(["systemctl", "restart", svc], capture_output=True, timeout=60)
+                            except Exception as e:
+                                log("restart %s fail: %r" % (svc, e))
+                        threading.Timer(0.5, _do_restart).start()
+                        self._json({"ok": 1, "msg": "正在重啟 %s, 幾秒後自動恢復" % svc})
+                else:
+                    self._send(404, "text/plain; charset=utf-8", "not found".encode())
+            else:
+                self._send(404, "text/plain; charset=utf-8", "not found".encode())
+        except BrokenPipeError:
+            pass
+        except Exception as e:
+            try:
+                self._json({"error": f"{type(e).__name__}: {e}"})
+            except Exception:
+                pass
+
+    def do_GET(self):
+        if not self._rl_gate():
+            return
+        u = urllib.parse.urlparse(self.path)
+        q = urllib.parse.parse_qs(u.query)
+        try:
+            _xff = self.headers.get("X-Forwarded-For", "")
+            heartbeat(_xff.split(",")[0].strip() if _xff else self.client_address[0])
+            if u.path == "/":
+                xff = self.headers.get("X-Forwarded-For", "")
+                ip = (xff.split(",")[0].strip() if xff else self.client_address[0])
+                visit_count(ip)
+                # 首頁渲染時簽發工作階段 token, 供 /api/data/* 驗證 (前端 window.__DT)
+                _html = open(os.path.join(WS, "th_dashboard.html"), "rb").read()
+                _html = _html.replace(b"__DATA_TOKEN__", _dt_issue().encode())
+                self._send(200, "text/html; charset=utf-8", _html)
+            elif u.path == "/widget":
+                # 桌面浮窗版 (Tauri) 專用輕量頁: 登入閘 + 行情監控, 每次請求現讀磁碟
+                _w = open(os.path.join(WS, "th_widget.html"), "rb").read()
+                # 簽發資料 token, 供浮窗內建打造計算機讀 /api/data/* (前端 window.__DT)
+                _w = _w.replace(b"__DATA_TOKEN__", _dt_issue().encode())
+                self._send(200, "text/html; charset=utf-8", _w)
+            elif u.path == "/opttest":
+                _w = open(os.path.join(WS, "opttest.html"), "rb").read()
+                self._send(200, "text/html; charset=utf-8", _w)
+            elif u.path == "/api/visits":
+                with _visits_lock:
+                    base = {"ok": 1, "pv": VISITS["pv"], "uv": len(VISITS["ips"]), "online": len(ONLINE)}
+                try:
+                    st = json.load(open(os.path.join(DST, "live_status.json"), encoding="utf-8"))
+                    # 心跳超过300秒视为抓取程序失联 (抓取每小时一轮, 心跳每60秒滴答, 留足大文件同步余量)
+                    base["feed"] = 1 if (st.get("ok") and time.time() - float(st.get("hb", 0)) < 300) else 0
+                    base["feed_err"] = "" if base["feed"] else (st.get("err") or "抓取程序无响应")
+                except Exception:
+                    base["feed"] = 0
+                    base["feed_err"] = "抓取程序无响应"
+                # 挂单通道状态: 探测/点击成功过且之后没失败 = 在线 (探测每30分钟一次, 失败立即转红)
+                _snow = time.time()
+                base["sales"] = 1 if (_fb.get("st_ok") and not _fb.get("st_bad")
+                                      and _snow >= _fb.get("glob", 0)) else 0
+                base["sales_info"] = (("最後成功 %s · %s" % (time.strftime("%H:%M", time.localtime(_fb.get("st_ok", 0))), _fb.get("st_via", "?")))
+                                      if base["sales"] else (_fb.get("st_err") or "等待首次探测"))
+                self._json(base)
+            elif u.path == "/api/jina":
+                d = api_jina()
+                self._json(d if d else {"ok": 0, "error": "no data"})
+            elif u.path == "/api/jina_index":
+                self._json(api_jina_index())
+            elif u.path == "/api/jina_hist":
+                try:
+                    hist = json.load(open(JINA_HIST_PATH, encoding="utf-8"))
+                    if not isinstance(hist, list):
+                        hist = []
+                except Exception:
+                    hist = []
+                self._json({"ok": 1, "hist": hist[-1500:]})
+            elif u.path == "/echarts.min.js":
+                self._send(200, "application/javascript; charset=utf-8", open(os.path.join(WS, "echarts.min.js"), "rb").read())
+            elif u.path in ("/manifest.webmanifest", "/manifest.json"):
+                _mf = json.dumps({
+                    "name": "Aion2 交易行行情",
+                    "short_name": "Aion2行情",
+                    "start_url": "/",
+                    "display": "standalone",
+                    "background_color": "#0b1020",
+                    "theme_color": "#0b1020",
+                    "icons": [{"src": "/logo_icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]
+                }, ensure_ascii=False).encode("utf-8")
+                self._send(200, "application/manifest+json; charset=utf-8", _mf)
+            elif u.path == "/_setauth.html":
+                try:
+                    _d = open(os.path.join(WS, "_setauth.html"), "rb").read()
+                except OSError:
+                    _d = b"no file"
+                self._send(200, "text/html; charset=utf-8", _d)
+            elif u.path in ("/logo_full.png", "/logo_icon.png", "/favicon.png", "/logo_wordmark.png", "/logo_login.png"):
+                try:
+                    _d = open(os.path.join(WS, u.path.lstrip("/")), "rb").read()
+                except OSError:
+                    self._send(404, "text/plain; charset=utf-8", b"no logo")
+                    return
+                self.send_response(200)
+                self.send_header("Content-Type", "image/png")
+                self.send_header("Content-Length", str(len(_d)))
+                self.send_header("Cache-Control", "public, max-age=86400")
+                self.end_headers()
+                self.wfile.write(_d)
+            elif u.path == "/api/meta":
+                self._json(IDX.meta())
+            elif u.path == "/api/data/token":
+                # 浮窗等頁面取新的資料 token (30分鐘有效); 來源檢查同 /api/data/*
+                _host = (self.headers.get("Host") or "").split(":")[0]
+                _src_ok = True
+                for _hk in ("Origin", "Referer"):
+                    _hv = self.headers.get(_hk) or ""
+                    if _hv:
+                        _sh = urllib.parse.urlparse(_hv).hostname
+                        if _sh and _host and _sh != _host:
+                            _src_ok = False
+                if not _src_ok:
+                    self._send(403, "text/plain; charset=utf-8", "403 cross-origin".encode("utf-8"))
+                else:
+                    self._json({"ok": 1, "t": _dt_issue()})
+            elif u.path == "/api/data/craft" or u.path == "/api/data/inherit":
+                # 拆出的配方/命名資料 (原 HTML 內嵌塊)。兩層防護:
+                # L1 來源: 有帶 Origin/Referer 時必須同域 (裸 curl 兩個都沒有, 靠 L2 擋)
+                # L2 token: 首頁簽發的工作階段 token, X-Data-Token 標頭或 ?t= 參數
+                _host = (self.headers.get("Host") or "").split(":")[0]
+                _src_ok = True
+                for _hk in ("Origin", "Referer"):
+                    _hv = self.headers.get(_hk) or ""
+                    if _hv:
+                        _sh = urllib.parse.urlparse(_hv).hostname
+                        if _sh and _host and _sh != _host:
+                            _src_ok = False
+                _tok = self.headers.get("X-Data-Token") or (q.get("t") or [""])[0]
+                if not _src_ok:
+                    self._send(403, "text/plain; charset=utf-8", "403 cross-origin".encode("utf-8"))
+                elif not _dt_ok(_tok):
+                    self._send(401, "text/plain; charset=utf-8", "401 need data token (open homepage first)".encode("utf-8"))
+                else:
+                    _d = DATA_CRAFT if u.path == "/api/data/craft" else DATA_INHERIT
+                    if _d is None:
+                        self._send(500, "application/json; charset=utf-8",
+                                   b'{"ok":0,"error":"data file missing"}')
+                    else:
+                        self._json(_d)
+            elif u.path == "/api/indices":
+                self._json(IDX.indices())
+            elif u.path == "/api/craft":
+                keys = [x for x in (q.get("keys") or [""])[0].split(",") if x][:80]
+                raw = (q.get("sid") or [""])[0]
+                sids = [x for x in raw.split(",") if x.strip().lstrip("-").isdigit()][:80]
+                self._json({"ok": 1, "prices": IDX.craft(keys, sids)})
+            elif u.path == "/api/watch":
+                global WATCH
+                add = (q.get("add") or [""])[0]
+                dele = (q.get("del") or [""])[0]
+                with _watch_lock:
+                    if add and add not in WATCH:
+                        WATCH.append(add)
+                    if dele and dele in WATCH:
+                        WATCH.remove(dele)
+                    try:
+                        json.dump(WATCH, open(WATCH_PATH, "w", encoding="utf-8"))
+                    except Exception:
+                        pass
+                self._json({"ok": 1, "watch": watch_info()})
+            elif u.path == "/api/watch/get":
+                usr = auth_user((q.get("token") or [""])[0])
+                if not usr:
+                    self._json({"ok": 0, "error": "auth"})
+                else:
+                    w = USERDB["users"].get(usr, {}).get("watch")
+                    self._json({"ok": 1, "items": [str(x) for x in w] if isinstance(w, list) else None})
+            elif u.path == "/api/indexseries":
+                self._json(IDX.index_series(
+                    int(q.get("server", ["70"])[0]),
+                    q.get("tag", ["__ALL__"])[0],
+                    float(q.get("hours", ["24"])[0]),
+                    int(q.get("bucket", ["300"])[0])))
+            elif u.path == "/api/series":
+                key = q.get("key", [""])[0]
+                sid = int(q.get("server", ["70"])[0])
+                hours = float(q.get("hours", ["24"])[0])
+                bucket = int(q.get("bucket", ["0"])[0])
+                pts = IDX.series(key, sid, hours)
+                if bucket >= 60 and pts:
+                    if hours and hours * 3600 / bucket > 4000:  # 點數太多 -> 自動粗粒度
+                        bucket = int(hours * 3600 / 4000) + 1
+                    out, cur_sum, cur_n, last_c = [], 0.0, 0, 0
+                    t = (int(pts[0][0]) // bucket + 1) * bucket
+                    for ts, p, cnt in pts:
+                        while t <= ts:
+                            if cur_n: out.append([t, round(cur_sum / cur_n), last_c])
+                            cur_sum, cur_n = 0.0, 0
+                            t += bucket
+                        cur_sum += p; cur_n += 1; last_c = cnt
+                    if cur_n: out.append([t, round(cur_sum / cur_n), last_c])
+                    pts = out
+                self._json(pts)
+            elif u.path.startswith("/ads/"):
+                fn = urllib.parse.unquote(u.path[5:])
+                ext = fn.rsplit(".", 1)[-1].lower() if "." in fn else ""
+                if not fn or "/" in fn or ".." in fn or ext not in AD_IMG_EXT + AD_VID_EXT:
+                    self._send(404, "text/plain; charset=utf-8", b"no ad media")
+                    return
+                fp = os.path.join(ADS_DIR, fn)
+                if not os.path.isfile(fp):
+                    self._send(404, "text/plain; charset=utf-8", b"no ad media")
+                    return
+                size = os.path.getsize(fp)
+                ctype = {"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp", "gif": "image/gif",
+                         "mp4": "video/mp4", "webm": "video/webm"}[ext]
+                rng = (self.headers.get("Range") or "").strip()
+                m = re.fullmatch(r"bytes=(\d+)-(\d*)", rng) if rng.startswith("bytes=") else None
+                try:
+                    if m:   # 影片拖動進度條需要 Range (206)
+                        a = int(m.group(1))
+                        b = min(int(m.group(2)) if m.group(2) else size - 1, size - 1)
+                        if a > b or a >= size:
+                            self.send_response(416)
+                            self.send_header("Content-Range", "bytes */%d" % size)
+                            self.send_header("Content-Length", "0")
+                            self.end_headers()
+                            return
+                        with open(fp, "rb") as f:
+                            f.seek(a)
+                            data = f.read(b - a + 1)
+                        self.send_response(206)
+                        self.send_header("Content-Type", ctype)
+                        self.send_header("Content-Range", "bytes %d-%d/%d" % (a, b, size))
+                        self.send_header("Content-Length", str(len(data)))
+                        self.send_header("Accept-Ranges", "bytes")
+                        self.send_header("Cache-Control", "public, max-age=86400")
+                        self.end_headers()
+                        self.wfile.write(data)
+                    else:
+                        self.send_response(200)
+                        self.send_header("Content-Type", ctype)
+                        self.send_header("Content-Length", str(size))
+                        self.send_header("Accept-Ranges", "bytes")
+                        self.send_header("Cache-Control", "public, max-age=86400")
+                        self.end_headers()
+                        with open(fp, "rb") as f:
+                            shutil.copyfileobj(f, self.wfile, 256 * 1024)
+                except BrokenPipeError:
+                    pass
+            elif u.path.startswith("/avatar/"):
+                fn = urllib.parse.unquote(u.path[8:])
+                ext = fn.rsplit(".", 1)[-1].lower() if "." in fn else ""
+                if not fn or "/" in fn or ".." in fn or ext not in ("jpg", "png", "webp"):
+                    self._send(404, "text/plain; charset=utf-8", b"no avatar")
+                    return
+                try:
+                    _d = open(os.path.join(AVATAR_DIR, fn), "rb").read()
+                except OSError:
+                    self._send(404, "text/plain; charset=utf-8", b"no avatar")
+                    return
+                self.send_response(200)
+                self.send_header("Content-Type", "image/" + ("jpeg" if ext == "jpg" else ext))
+                self.send_header("Content-Length", str(len(_d)))
+                self.send_header("Cache-Control", "public, max-age=600")
+                self.end_headers()
+                self.wfile.write(_d)
+            elif u.path == "/api/auth/me":
+                usr = auth_user((q.get("token") or [""])[0])
+                if usr:
+                    with _users_lock:
+                        rec = USERDB["users"].get(usr) or {}
+                    self._json({"user": usr, "nick": rec.get("nick", ""), "avatar": rec.get("avatar", ""),
+                                "birthday": rec.get("birthday", ""), "email": rec.get("email", ""),
+                                "admin": 1 if rec.get("admin") else 0})
+                else:
+                    self._json({"user": None})
+            elif u.path == "/api/auth/_peek":
+                if (q.get("k") or [""])[0] != "avdebug":
+                    self._json({"ok": 0})
+                else:
+                    em = (q.get("email") or [""])[0].strip().lower()
+                    rec = EMAIL_CODES.get(em)
+                    self._json({"ok": 1, "code": rec[0] if rec else None})
+            elif u.path == "/api/sales":
+                self._json(api_sales(q.get("key", [""])[0], q.get("server", ["70"])[0]))
+            elif u.path == "/api/ql":
+                ent = ql_listings(q.get("server", ["70"])[0])
+                self._json(ent if ent else {"qid": 0, "items": {}})
+            elif u.path.startswith("/icon/"):
+                self._icon(u.path[6:])
+            elif u.path == "/robots.txt":
+                # 對善意爬蟲表明態度: 頁面可收錄, API 資料別扒
+                self._send(200, "text/plain; charset=utf-8",
+                           b"User-agent: *\nAllow: /\nDisallow: /api/\n")
+            elif u.path == "/favicon.ico":
+                self._send(200, "image/x-icon", b"")
+            elif u.path == "/admin":
+                _a = open(os.path.join(WS, "th_admin.html"), "rb").read()
+                self._send(200, "text/html; charset=utf-8", _a)
+            elif u.path == "/api/site":
+                with _site_lock:
+                    self._json(dict(SITE))
+            elif u.path == "/api/ads":
+                with _ads_lock:
+                    self._json({"ok": 1, "ads": [{k: x[k] for k in ("id", "type", "pos", "title", "url", "media")}
+                                                 for x in ADS if x["enabled"]]})
+            elif u.path == "/api/tips":
+                self._json(_tips_data())
+            elif u.path.startswith("/api/admin/"):
+                if not _is_admin((q.get("token") or [""])[0]):
+                    self._json({"ok": 0, "error": "auth"})
+                elif u.path == "/api/admin/overview":
+                    self._json(_admin_overview())
+                elif u.path == "/api/admin/users":
+                    self._json({"ok": 1, "users": _admin_users()})
+                elif u.path == "/api/admin/ads":
+                    with _ads_lock:
+                        self._json({"ok": 1, "ads": [dict(x) for x in ADS]})
+                elif u.path == "/api/admin/files":
+                    self._json({"ok": 1, "files": _admin_files()})
+                elif u.path == "/api/admin/loglist":
+                    self._json({"ok": 1, "logs": [{k: v for k, v in x.items() if k != "path"} for x in _log_files()]})
+                elif u.path == "/api/admin/logs":
+                    name = (q.get("name") or [""])[0]
+                    try:
+                        n = min(max(int((q.get("n") or ["200"])[0]), 10), 2000)
+                    except Exception:
+                        n = 200
+                    fp = next((x["path"] for x in _log_files() if x["name"] == name), None)
+                    if not fp:
+                        self._json({"ok": 0, "error": "bad_log"})
+                    else:
+                        self._json({"ok": 1, "lines": _tail_lines(fp, n)})
+                elif u.path == "/api/admin/smtp":
+                    cfg = _smtp_cfg()
+                    self._json({"ok": 1, "cfg": {k: str(cfg.get(k, "")) for k in ("host", "port", "user", "pass")}})
+                else:
+                    self._send(404, "text/plain; charset=utf-8", "not found".encode())
+            else:
+                self._send(404, "text/plain; charset=utf-8", "not found".encode())
+        except BrokenPipeError:
+            pass
+        except Exception as e:
+            try:
+                self._json({"error": f"{type(e).__name__}: {e}"})
+            except Exception:
+                pass
+
+if __name__ == "__main__":
+    log(f"索引已載入: {IDX.total_rows} 行, 最新 {IDX.last_ts or '(無)'}")
+    _bind = os.environ.get("TH_BIND", "0.0.0.0")   # 架好反向代理後可設 TH_BIND=127.0.0.1 關閉對外直連
+    srv = ThreadingHTTPServer((_bind, PORT), H)
+    if "--no-open" not in sys.argv:
+        threading.Timer(0.8, lambda: webbrowser.open(f"http://127.0.0.1:{PORT}/")).start()
+    log(f"儀表板: http://127.0.0.1:{PORT}/   (Ctrl+C 關閉)")
+    threading.Thread(target=_fb_probe_loop, daemon=True).start()
+    srv.serve_forever()

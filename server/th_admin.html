@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aion2trade · 管理后台</title>
+<link rel="icon" href="/favicon.png?v=4">
+<style>
+:root{--bg:#0b0f17;--panel:#131a26;--panel2:#0f1520;--line:#223047;--line2:#2a3a55;--txt:#dfe6f1;--dim:#8b98ad;--acc:#f7b731;--grn:#4ade80;--red:#f87171;--blu:#42a5f5;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font:14px/1.6 "Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+a{color:var(--blu);text-decoration:none}
+button{font:inherit;cursor:pointer;border:1px solid var(--line2);background:#1a2436;color:var(--txt);border-radius:8px;padding:7px 14px;transition:.15s}
+button:hover{border-color:var(--acc);color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#1a1408;font-weight:700}
+button.pri:hover{filter:brightness(1.1);color:#1a1408}
+button.dan{border-color:#5c2e35;color:var(--red)}
+button.dan:hover{border-color:var(--red);background:rgba(248,113,113,.08);color:var(--red)}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{font:inherit;background:#0d1320;border:1px solid var(--line2);color:var(--txt);border-radius:8px;padding:8px 10px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+/* 登录 */
+#loginov{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:50}
+.lbox{width:min(380px,92vw);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:30px 28px;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+.lbox h1{font-size:20px;color:var(--acc);margin-bottom:4px}
+.lbox .sub{color:var(--dim);font-size:12px;margin-bottom:20px}
+.lbox input{width:100%;margin-bottom:12px}
+.lbox button{width:100%;padding:10px}
+#lerr{color:var(--red);font-size:12.5px;min-height:20px;margin-bottom:6px}
+/* 顶栏 */
+#top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid var(--line);margin-bottom:18px}
+#top .logo{font-size:18px;font-weight:800;color:var(--acc);letter-spacing:.5px}
+#top .sp{flex:1}
+#top .who{color:var(--dim);font-size:12.5px}
+#tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+#tabs button{border-radius:20px;padding:6px 16px;font-size:13px}
+#tabs button.on{background:var(--acc);border-color:var(--acc);color:#1a1408;font-weight:700}
+.pane{display:none}
+.pane.on{display:block}
+/* 卡片 */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card .k{color:var(--dim);font-size:12px;margin-bottom:4px}
+.card .v{font-size:24px;font-weight:800;font-family:Consolas,monospace}
+.card .v small{font-size:12px;color:var(--dim);font-weight:400}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.panel h3{font-size:14.5px;color:var(--acc);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed rgba(42,58,85,.5);flex-wrap:wrap}
+.row:last-child{border-bottom:none}
+.row .lb{color:var(--dim);min-width:130px;font-size:13px}
+.row .vl{flex:1}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.dot.g{background:var(--grn);box-shadow:0 0 6px rgba(74,222,128,.7)}
+.dot.r{background:var(--red);box-shadow:0 0 6px rgba(248,113,113,.7)}
+.dot.y{background:var(--acc)}
+/* 表格 */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{color:var(--dim);text-align:left;font-weight:400;padding:8px 8px;border-bottom:1px solid var(--line2);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid rgba(34,48,71,.5);vertical-align:middle}
+tr:hover td{background:rgba(247,183,49,.03)}
+.badge{display:inline-block;font-size:11px;padding:1px 8px;border-radius:10px;border:1px solid}
+.badge.adm{color:var(--acc);border-color:rgba(247,183,49,.5);background:rgba(247,183,49,.08)}
+.badge.off{color:var(--dim);border-color:var(--line2)}
+.tb-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.tb-actions input{flex:1;min-width:160px}
+/* 弹窗 */
+.mov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;display:none;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.mov.on{display:flex}
+.mbox{width:min(430px,92vw);max-height:86vh;overflow:auto;background:#101827;border:1px solid var(--line2);border-radius:14px;padding:22px 24px}
+.mbox h3{color:var(--acc);font-size:16px;margin-bottom:14px}
+.mbox label{display:block;color:var(--dim);font-size:12px;margin:10px 0 4px}
+.mbox input[type=text],.mbox input[type=password],.mbox input[type=email]{width:100%}
+.mbox .btns{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.mbox label.ck{display:flex;align-items:center;gap:8px;color:var(--txt);font-size:13.5px;margin-top:14px;cursor:pointer}
+.mbox label.ck input{width:16px;height:16px;accent-color:var(--acc)}
+/* 日志 */
+#logbox{background:#0a0e15;border:1px solid var(--line);border-radius:10px;padding:12px;font:12px/1.55 Consolas,"Courier New",monospace;white-space:pre-wrap;word-break:break-all;max-height:520px;overflow:auto;color:#b8c4d6}
+/* 预览 */
+.pvnotice{display:flex;gap:10px;align-items:flex-start;background:rgba(247,183,49,.10);border:1px solid rgba(247,183,49,.45);border-radius:10px;padding:10px 12px;margin-top:12px}
+.pvqq{display:flex;gap:10px;align-items:flex-start;background:rgba(66,165,245,.10);border:1px solid rgba(66,165,245,.45);border-radius:10px;padding:10px 12px;margin-top:10px}
+/* toast */
+#toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.tmsg{background:#1c2740;border:1px solid var(--line2);color:var(--txt);padding:9px 18px;border-radius:10px;font-size:13px;box-shadow:0 8px 30px rgba(0,0,0,.5);animation:tin .2s}
+.tmsg.ok{border-color:rgba(74,222,128,.6)}
+.tmsg.err{border-color:rgba(248,113,113,.6)}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.bar{height:8px;background:#0d1320;border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),#f08c00)}
+.mut{color:var(--dim);font-size:12px}
+@media (max-width:640px){.row .lb{min-width:90px}.cards{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<!-- ══ 登录 ══ -->
+<div id="loginov">
+  <div class="lbox">
+    <h1>Aion2trade 管理后台</h1>
+    <div class="sub">请使用管理员账号登录 · <a href="/" target="_blank">回到首页 ↗</a></div>
+    <input id="lu" type="text" placeholder="管理员账号" autocomplete="username">
+    <input id="lp" type="password" placeholder="密码" autocomplete="current-password">
+    <div id="lerr"></div>
+    <button class="pri" id="lbtn" onclick="doLogin()">登 录</button>
+  </div>
+</div>
+
+<!-- ══ 主体 ══ -->
+<div class="wrap" id="app" style="display:none">
+  <div id="top">
+    <span class="logo">Aion2trade · 管理后台</span>
+    <span class="sp"></span>
+    <span class="who" id="whoami"></span>
+    <a href="/" target="_blank">回到首页 ↗</a>
+    <button onclick="doLogout()">退出登录</button>
+  </div>
+  <div id="tabs">
+    <button data-p="p1" class="on" onclick="sw(this)">总览</button>
+    <button data-p="p2" onclick="sw(this)">用户管理</button>
+    <button data-p="p3" onclick="sw(this)">公告设置</button>
+    <button data-p="p4" onclick="sw(this)">数据与缓存</button>
+    <button data-p="p5" onclick="sw(this)">日志查看</button>
+    <button data-p="p6" onclick="sw(this)">系统设置</button>
+    <button data-p="p7" onclick="sw(this)">外观设置</button>
+    <button data-p="p8" onclick="sw(this)">广告管理</button>
+  </div>
+
+  <!-- ── 总览 ── -->
+  <div class="pane on" id="p1">
+    <div class="tb-actions"><span class="mut">每 30 秒自动刷新</span><button onclick="loadOverview()">手动刷新</button></div>
+    <div class="cards" id="ovcards"></div>
+    <div class="panel">
+      <h3>服务与通道状态</h3>
+      <div id="ovsvc"></div>
+    </div>
+    <div class="panel">
+      <h3>数据新鲜度</h3>
+      <div id="ovdata"></div>
+    </div>
+    <div class="panel">
+      <h3>服务器</h3>
+      <div id="ovsys"></div>
+    </div>
+  </div>
+
+  <!-- ── 用户管理 ── -->
+  <div class="pane" id="p2">
+    <div class="tb-actions">
+      <input id="usearch" type="text" placeholder="搜索账号 / 昵称 / 邮箱…" oninput="renderUsers()">
+      <span class="mut" id="ucount"></span>
+      <button class="pri" onclick="openAdd()">＋ 新增用户</button>
+      <button onclick="loadUsers()">刷新</button>
+    </div>
+    <div class="panel" style="overflow-x:auto">
+      <table>
+        <thead><tr><th>账号</th><th>昵称</th><th>邮箱</th><th>注册时间</th><th>关注</th><th>会话</th><th>身份</th><th>操作</th></tr></thead>
+        <tbody id="utbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── 公告设置 ── -->
+  <div class="pane" id="p3">
+    <div class="panel">
+      <h3>首页弹窗 · 系统公告</h3>
+      <label class="mut" style="display:block;margin-bottom:6px">公告内容(支持 &lt;b&gt; 等简单 HTML, 最多 600 字)</label>
+      <textarea id="f_notice" rows="4" style="width:100%"></textarea>
+      <label class="ck" style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer">
+        <input type="checkbox" id="f_notice_on" style="width:16px;height:16px;accent-color:var(--acc)"> 启用公告(关闭后前台首页不显示公告栏)
+      </label>
+      <div class="pvnotice"><span style="font-size:18px">🐛</span><div style="font-size:12.5px;line-height:1.55"><b style="color:#f7b731">系统公告</b><br><span id="pv_notice" style="color:#dfe6f1"></span></div></div>
+    </div>
+    <div class="panel">
+      <h3>QQ 交流群</h3>
+      <label class="mut" style="display:block;margin-bottom:6px">群号</label>
+      <input id="f_qq" type="text" style="width:220px">
+      <label class="mut" style="display:block;margin:10px 0 6px">提示文字(最多 80 字)</label>
+      <input id="f_qq_hint" type="text" style="width:100%">
+      <div class="pvqq"><span style="font-size:18px">🐧</span><div style="font-size:12.5px;line-height:1.55"><b style="color:#42a5f5">QQ交流群</b> <b id="pv_qq" style="color:#dfe6f1"></b><br><span class="mut" id="pv_qq_hint"></span></div></div>
+    </div>
+    <button class="pri" onclick="saveSite()">保存设置</button>
+    <span class="mut" style="margin-left:10px">保存后前台刷新页面即生效</span>
+  </div>
+
+  <!-- ── 数据与缓存 ── -->
+  <div class="pane" id="p4">
+    <div class="panel">
+      <h3>缓存与索引操作</h3>
+      <div class="tb-actions">
+        <button onclick="doReload('idx')">重建价格索引</button>
+        <button onclick="doReload('ql')">清 questlog 比价缓存</button>
+        <button onclick="doReload('fb')">清挂单(兑换所)缓存</button>
+        <button onclick="doReload('jina')">清基纳汇率缓存</button>
+        <button onclick="doReload('all')">全部重清</button>
+      </div>
+      <div class="mut">「重建价格索引」会重新读取 price_history_all.csv(约 90MB), 在后台线程执行, 完成后行情图即基于新索引; 清缓存后下一次请求会自动回源。</div>
+    </div>
+    <div class="panel">
+      <h3>服务器文件</h3>
+      <div class="tb-actions"><span class="mut" id="fsum"></span><button onclick="loadFiles()">刷新</button></div>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>文件 / 目录</th><th>大小</th><th>修改时间</th></tr></thead>
+        <tbody id="ftbody"></tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 日志查看 ── -->
+  <div class="pane" id="p5">
+    <div class="panel">
+      <h3>日志文件</h3>
+      <div class="tb-actions">
+        <select id="logsel" onchange="loadLog()" style="min-width:220px"></select>
+        <select id="logn" onchange="loadLog()">
+          <option value="200">最后 200 行</option>
+          <option value="500">最后 500 行</option>
+          <option value="1000">最后 1000 行</option>
+        </select>
+        <label class="mut" style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="logauto" onchange="logAuto()" style="accent-color:var(--acc)"> 10 秒自动刷新</label>
+        <button onclick="loadLog()">刷新</button>
+      </div>
+      <div id="logbox">(选择日志文件后点刷新)</div>
+    </div>
+  </div>
+
+  <!-- ── 系统设置 ── -->
+  <div class="pane" id="p6">
+    <div class="panel">
+      <h3>SMTP 邮件配置(注册/找回验证码)</h3>
+      <div class="row"><span class="lb">服务器</span><span class="vl"><input id="s_host" type="text" style="width:220px" placeholder="smtp.qq.com"></span></div>
+      <div class="row"><span class="lb">端口</span><span class="vl"><input id="s_port" type="text" style="width:100px" placeholder="465"></span></div>
+      <div class="row"><span class="lb">发件账号</span><span class="vl"><input id="s_user" type="text" style="width:260px"></span></div>
+      <div class="row"><span class="lb">授权码/密码</span><span class="vl"><input id="s_pass" type="text" style="width:260px"></span></div>
+      <div class="tb-actions" style="margin-top:14px">
+        <button class="pri" onclick="saveSmtp()">保存配置</button>
+        <input id="s_test_to" type="text" placeholder="测试收件邮箱" style="width:220px">
+        <button onclick="testSmtp()">发送测试邮件</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>服务管理</h3>
+      <div class="tb-actions">
+        <button onclick="doRestart('th-dashboard')">重启主服务 th-dashboard</button>
+        <button onclick="doRestart('th-live')">重启采集服务 th-live</button>
+      </div>
+      <div class="mut">重启主服务时本页面会短暂断开, 几秒后刷新即可恢复; 重启采集服务不影响本页面。</div>
+    </div>
+    <div class="panel">
+      <h3>修改当前账号密码</h3>
+      <div class="row"><span class="lb">新密码</span><span class="vl"><input id="s_pw1" type="password" placeholder="6-64 位" style="width:220px"></span></div>
+      <div class="row"><span class="lb">确认密码</span><span class="vl"><input id="s_pw2" type="password" style="width:220px"></span></div>
+      <div class="tb-actions" style="margin-top:12px"><button class="pri" onclick="saveMyPw()">修改密码</button></div>
+    </div>
+  </div>
+
+  <!-- ── 外观设置 ── -->
+  <div class="pane" id="p7">
+    <div class="panel">
+      <h3>主题配色</h3>
+      <div class="mut" style="margin-bottom:12px">选择前台首页的主题色, 点色块或用预设。仅影响前台, 后台界面不变。<b>注意:</b> 卡片背景、行情图表等部分硬编码颜色不跟随主题, 改背景色时请以首页实际效果为准。</div>
+      <div id="presetrow" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px"></div>
+      <div id="colorgrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px"></div>
+      <div class="tb-actions" style="margin-top:16px">
+        <button onclick="resetTheme()">恢复默认主题</button>
+        <span class="mut">「恢复默认」把下方色块重置为默认值, 需再点保存生效</span>
+      </div>
+      <div id="thpreview" style="margin-top:14px"></div>
+    </div>
+    <div class="panel">
+      <h3>模块显示</h3>
+      <div class="mut" style="margin-bottom:8px">控制前台首页模块是否显示。</div>
+      <label class="ck" style="display:flex;align-items:center;gap:8px;padding:8px 0;cursor:pointer"><input type="checkbox" id="m_qqbar" style="width:16px;height:16px;accent-color:var(--acc)"> 显示 QQ 交流群栏(侧边按钮)</label>
+      <label class="ck" style="display:flex;align-items:center;gap:8px;padding:8px 0;cursor:pointer"><input type="checkbox" id="m_dlbar" style="width:16px;height:16px;accent-color:var(--acc)"> 显示下载浮窗栏(网页版 / 桌面版按钮)</label>
+      <label class="ck" style="display:flex;align-items:center;gap:8px;padding:8px 0;cursor:pointer"><input type="checkbox" id="m_intro" style="width:16px;height:16px;accent-color:var(--acc)"> 显示进站介绍弹窗</label>
+    </div>
+    <div class="panel">
+      <h3>前台文字编辑</h3>
+      <div class="mut" style="margin-bottom:10px">修改介绍弹窗的标题与说明文案。<b>留空 = 使用默认文案</b>(输入框灰字即默认值)。支持 &lt;b&gt; 等简单 HTML, 最多 300 字。</div>
+      <div id="textgrid"></div>
+    </div>
+    <button class="pri" onclick="saveAppearance()">保存外观设置</button>
+    <span class="mut" style="margin-left:10px">保存后前台刷新页面即生效</span>
+  </div>
+
+  <!-- ── 广告管理 ── -->
+  <div class="pane" id="p8">
+    <div class="panel">
+      <h3>广告列表</h3>
+      <div class="mut" style="margin-bottom:10px">支持三种广告: <b>链接广告</b>(图片或纯文字, 点击跳转)、<b>图片广告</b>、<b>视频广告</b>(mp4/webm)。展示位置三处: 首页顶部轮播、侧边栏、底部悬浮条。同位置多条广告按列表顺序轮播, 用 ↑↓ 调整顺序。</div>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>#</th><th>预览</th><th>类型</th><th>位置</th><th>标题</th><th>链接</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody id="adtbody"></tbody>
+      </table>
+      </div>
+    </div>
+    <div class="panel" id="adformpanel">
+      <h3 id="adformt">新增广告</h3>
+      <div class="mut" style="margin-bottom:12px;padding:10px 12px;background:var(--panel2);border:1px dashed var(--line2);border-radius:8px">📐 <b>推荐尺寸</b>: 顶部/底部轮播 <b>960×150</b>(可传 1920×300 二倍图更清晰; 重要内容放中间, 手机端会裁边) · 侧边栏 <b>270×150</b>。图片按"铺满裁剪"显示, 比例不对会被裁掉; 视频比例建议与所选位置一致。</div>
+      <input type="hidden" id="ad_editid" value="">
+      <div class="row"><span class="lb">广告类型</span><span class="vl">
+        <select id="ad_type" onchange="adTypeChange()">
+          <option value="link">链接广告(图片/文字 + 点击跳转)</option>
+          <option value="image">图片广告</option>
+          <option value="video">视频广告(mp4/webm)</option>
+        </select></span></div>
+      <div class="row"><span class="lb">展示位置</span><span class="vl">
+        <select id="ad_pos" onchange="adHint()">
+          <option value="top">顶部轮播(首页 K 线图上方)</option>
+          <option value="side">侧边栏(QQ栏/下载栏下方)</option>
+          <option value="bottom">底部悬浮(始终悬浮在页面底部, 可关闭)</option>
+        </select></span></div>
+      <div class="row"><span class="lb">标题(可留空)</span><span class="vl"><input type="text" id="ad_title" maxlength="60" placeholder="最多 60 字, 显示在广告图左下角" style="width:100%"></span></div>
+      <div class="row"><span class="lb">点击链接(可留空)</span><span class="vl"><input type="text" id="ad_url" maxlength="500" placeholder="https://... 点击广告跳转, 留空则不跳转" style="width:100%"></span></div>
+      <div class="row"><span class="lb">图片 / 视频</span><span class="vl">
+        <input type="file" id="ad_file" onchange="adFilePick(this)" style="width:100%">
+        <div class="mut" id="ad_hint" style="margin-top:4px"></div>
+        <div id="ad_pv" style="margin-top:8px"></div>
+      </span></div>
+      <div class="row"><span class="lb">状态</span><span class="vl">
+        <label class="ck" style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="ad_on" checked style="width:16px;height:16px;accent-color:var(--acc)"> 启用(前台显示)</label></span></div>
+      <div class="tb-actions" style="margin-top:14px">
+        <button class="pri" onclick="saveAd()">保存广告</button>
+        <button onclick="adReset()">清空 / 新建</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 用户编辑弹窗 ══ -->
+<div class="mov" id="umov">
+  <div class="mbox">
+    <h3 id="umovt">编辑用户</h3>
+    <label>账号</label><input id="u_user" type="text" disabled>
+    <label>昵称</label><input id="u_nick" type="text">
+    <label>邮箱</label><input id="u_email" type="text">
+    <label id="u_pwlb">新密码(留空则不修改)</label><input id="u_pw" type="password">
+    <label class="ck"><input id="u_admin" type="checkbox"> 管理员(可登录本后台)</label>
+    <div class="btns">
+      <button onclick="closeUm()">取消</button>
+      <button class="pri" onclick="saveUser()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let TOKEN = localStorage.getItem("th_admin_token") || "";
+let ME = "";
+let USERS = [], SITE = null, LOGS = [], logTimer = null, ovTimer = null;
+
+function toast(msg, ok){
+  const d = document.createElement("div");
+  d.className = "tmsg " + (ok === false ? "err" : "ok");
+  d.textContent = msg;
+  $("toast").appendChild(d);
+  setTimeout(()=>d.remove(), 3200);
+}
+async function j(url, opt){
+  const r = await fetch(url, opt);
+  return r.json();
+}
+function ap(path, obj){  // admin POST (自动带 token)
+  obj.token = TOKEN;
+  return j(path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(obj)});
+}
+function agp(path){ return j(path + (path.includes("?") ? "&" : "?") + "token=" + encodeURIComponent(TOKEN)); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function fmtSize(n){
+  n = Number(n)||0;
+  if (n > 1073741824) return (n/1073741824).toFixed(2)+" GB";
+  if (n > 1048576) return (n/1048576).toFixed(1)+" MB";
+  if (n > 1024) return (n/1024).toFixed(1)+" KB";
+  return n+" B";
+}
+function fmtTime(ts){
+  if (!ts) return "—";
+  const d = new Date(Number(ts)*1000);
+  const p = x => String(x).padStart(2,"0");
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+}
+function fmtAgo(ts){
+  if (!ts) return "从未";
+  const s = Math.max(0, Math.floor(Date.now()/1000 - Number(ts)));
+  if (s < 60) return s+" 秒前";
+  if (s < 3600) return Math.floor(s/60)+" 分钟前";
+  if (s < 86400) return Math.floor(s/3600)+" 小时 "+Math.floor(s%3600/60)+" 分钟前";
+  return Math.floor(s/86400)+" 天前";
+}
+function fmtUp(sec){
+  sec = Number(sec)||0;
+  const d = Math.floor(sec/86400), h = Math.floor(sec%86400/3600), m = Math.floor(sec%3600/60);
+  return (d?d+" 天 ":"")+h+" 小时 "+m+" 分";
+}
+
+/* ── 登录 ── */
+async function doLogin(){
+  const u = $("lu").value.trim(), p = $("lp").value;
+  $("lerr").textContent = "";
+  if (!u || !p){ $("lerr").textContent = "请输入账号和密码"; return; }
+  $("lbtn").disabled = true; $("lbtn").textContent = "登录中…";
+  try{
+    const r = await j("/api/auth/login", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({user:u, pw:p})});
+    if (!r.ok){ $("lerr").textContent = ({bad_cred:"账号或密码错误", bad_name:"账号格式不正确"})[r.error] || ("登录失败: "+(r.error||"?")); }
+    else if (!r.admin){ $("lerr").textContent = "账号「"+r.user+"」不是管理员, 无法进入后台"; }
+    else{
+      TOKEN = r.token; ME = r.user;
+      localStorage.setItem("th_admin_token", TOKEN);
+      localStorage.setItem("th_admin_user", ME);
+      enterApp();
+    }
+  }catch(e){ $("lerr").textContent = "网络错误: "+e.message; }
+  $("lbtn").disabled = false; $("lbtn").textContent = "登 录";
+}
+$("lp").addEventListener("keydown", e=>{ if(e.key==="Enter") doLogin(); });
+function doLogout(){
+  ap("/api/auth/logout", {token:TOKEN}).catch(()=>{});
+  localStorage.removeItem("th_admin_token"); localStorage.removeItem("th_admin_user");
+  location.reload();
+}
+async function boot(){
+  const q = new URLSearchParams(location.search);
+  const qt = q.get("token");
+  if (qt){ TOKEN = qt; localStorage.setItem("th_admin_token", TOKEN); }
+  if (!TOKEN){ return; }
+  try{
+    const r = await j("/api/auth/me?token="+encodeURIComponent(TOKEN));
+    if (r.user && r.admin){ ME = r.user; enterApp(); }
+    else{ localStorage.removeItem("th_admin_token"); }
+  }catch(e){}
+}
+function enterApp(){
+  $("loginov").style.display = "none";
+  $("app").style.display = "block";
+  $("whoami").textContent = "管理员: "+ME;
+  loadOverview(); loadSite(); loadUsers(); loadFiles(); loadLogList(); loadSmtp(); loadAdsAdmin();
+  ovTimer = setInterval(()=>{ if ($("p1").classList.contains("on")) loadOverview(); }, 30000);
+}
+
+/* ── 页签 ── */
+function sw(btn){
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.remove("on"));
+  btn.classList.add("on");
+  document.querySelectorAll(".pane").forEach(p=>p.classList.remove("on"));
+  $(btn.dataset.p).classList.add("on");
+}
+
+/* ── 总览 ── */
+async function loadOverview(){
+  let o;
+  try{ o = await agp("/api/admin/overview"); }catch(e){ return; }
+  if (!o.ok){ if(o.error==="auth") doLogout(); return; }
+  const card = (k,v,s)=>'<div class="card"><div class="k">'+k+'</div><div class="v">'+v+(s?' <small>'+s+'</small>':'')+'</div></div>';
+  $("ovcards").innerHTML =
+    card("总访问量 PV", o.pv) + card("独立访客 UV", o.uv) +
+    card("当前在线", '<span style="color:var(--grn)">'+o.online+'</span>', "人") +
+    card("注册用户", o.users) + card("活跃会话", o.tokens) +
+    card("管理员", o.admins, "个账号") + card("全站监控物品", o.watch) + card("索引物品数", o.items_n);
+  const dot = on => '<span class="dot '+(on?"g":"r")+'"></span>';
+  $("ovsvc").innerHTML =
+    row("主服务 th-dashboard", o["th-dashboard"]==="active" ? dot(1)+(o["th-dashboard"]) : '<span class="dot r"></span>'+esc(o["th-dashboard"])) +
+    row("采集服务 th-live", o["th-live"]==="active" ? dot(1)+(o["th-live"]) : '<span class="dot r"></span>'+esc(o["th-live"])) +
+    row("交易行采集心跳", o.feed ? dot(1)+"正常 · 心跳 "+fmtAgo(o.feed_hb) : dot(0)+"失联 · "+esc(o.feed_err||"")) +
+    row("挂单(兑换所)通道", o.sales ? dot(1)+"在线 · "+esc(o.sales_info) : dot(0)+"离线 · "+esc(o.sales_info||"等待探测"));
+  $("ovdata").innerHTML =
+    row("价格历史 CSV", fmtSize(o.csv_size)+" · "+fmtAgo(o.csv_mtime)+" · 索引 "+o.rows+" 行 · 最新数据 "+esc(o.last_ts||"—")) +
+    row("基纳汇率数据", fmtAgo(o.jina_mtime)+(o.jina_n?" · "+o.jina_n+" 条挂单":"")) +
+    row("基纳历史快照", fmtAgo(o.hist_mtime)) +
+    row("挂单快照 sales_latest", fmtAgo(o.sales_mtime));
+  const dp = o.disk_total ? Math.round((1-o.disk_free/o.disk_total)*100) : 0;
+  $("ovsys").innerHTML =
+    row("运行时间", fmtUp(o.uptime)) +
+    row("本进程内存", o.rss_kb? (o.rss_kb/1024).toFixed(0)+" MB" : "—") +
+    row("磁盘使用", (o.disk_total? '<div style="display:flex;align-items:center;gap:10px;flex:1"><div class="bar" style="flex:1"><i style="width:'+dp+'%"></i></div><span>'+dp+'% · 剩余 '+fmtSize(o.disk_free)+' / 共 '+fmtSize(o.disk_total)+'</span></div>' : "—")) +
+    row("服务器时间", fmtTime(o.now));
+  function row(lb, vl){ return '<div class="row"><span class="lb">'+lb+'</span><span class="vl">'+vl+'</span></div>'; }
+}
+
+/* ── 用户管理 ── */
+async function loadUsers(){
+  const r = await agp("/api/admin/users");
+  if (!r.ok){ if(r.error==="auth") doLogout(); return; }
+  USERS = r.users;
+  renderUsers();
+}
+function renderUsers(){
+  const q = ($("usearch").value||"").trim().toLowerCase();
+  const list = USERS.filter(u => !q || (u.user+" "+u.nick+" "+u.email).toLowerCase().includes(q));
+  $("ucount").textContent = "共 "+USERS.length+" 个账号";
+  $("utbody").innerHTML = list.map(u =>
+    "<tr><td><b>"+esc(u.user)+"</b>"+(u.user===ME?' <span class="mut">(我)</span>':"")+"</td>"+
+    "<td>"+esc(u.nick||"—")+"</td><td>"+esc(u.email||"—")+"</td><td>"+esc(u.created||"—")+"</td>"+
+    "<td>"+u.watch+"</td><td>"+u.tokens+"</td>"+
+    "<td>"+(u.admin?'<span class="badge adm">管理员</span>':'<span class="badge off">普通</span>')+"</td>"+
+    "<td style='white-space:nowrap'>"+
+      "<button onclick=\"openEdit('"+esc(u.user)+"')\">编辑</button> "+
+      "<button onclick=\"revokeTokens('"+esc(u.user)+"')\">注销会话</button> "+
+      (u.user!==ME ? " <button class='dan' onclick=\"delUser('"+esc(u.user)+"')\">删除</button>" : "")+
+    "</td></tr>").join("") || '<tr><td colspan="8" class="mut">没有匹配的账号</td></tr>';
+}
+let UMODE = "add";
+function openAdd(){
+  UMODE = "add";
+  $("umovt").textContent = "新增用户";
+  $("u_user").value = ""; $("u_user").disabled = false;
+  $("u_nick").value = ""; $("u_email").value = ""; $("u_pw").value = "";
+  $("u_pwlb").textContent = "密码(6-64 位)";
+  $("u_admin").checked = false;
+  $("umov").classList.add("on");
+}
+function openEdit(un){
+  const u = USERS.find(x=>x.user===un); if(!u) return;
+  UMODE = "edit";
+  $("umovt").textContent = "编辑用户 · "+un;
+  $("u_user").value = un; $("u_user").disabled = true;
+  $("u_nick").value = u.nick||""; $("u_email").value = u.email||""; $("u_pw").value = "";
+  $("u_pwlb").textContent = "新密码(留空则不修改)";
+  $("u_admin").checked = !!u.admin;
+  $("umov").classList.add("on");
+}
+function closeUm(){ $("umov").classList.remove("on"); }
+async function saveUser(){
+  const un = $("u_user").value.trim();
+  const body = {user:un, nick:$("u_nick").value.trim(), email:$("u_email").value.trim(),
+                pw:$("u_pw").value, admin:$("u_admin").checked};
+  const r = await ap(UMODE==="add" ? "/api/admin/user_add" : "/api/admin/user_update", body);
+  if (!r.ok){
+    toast(({bad_name:"账号格式不正确(2-20位字母数字下划线或中文)", bad_pw:"密码需 6-64 位", bad_email:"邮箱格式不正确", used:"账号已存在", no_user:"账号不存在"})[r.error] || ("失败: "+(r.error||"?")), false);
+    return;
+  }
+  closeUm(); toast(UMODE==="add" ? "用户已创建" : "已保存", true); loadUsers();
+}
+async function delUser(un){
+  if (!confirm("确定删除账号「"+un+"」? 其所有登录会话同时失效, 不可恢复。")) return;
+  const r = await ap("/api/admin/user_del", {user:un});
+  if (!r.ok) toast(r.error==="self" ? "不能删除自己" : "删除失败: "+(r.error||"?"), false);
+  else { toast("已删除 "+un, true); loadUsers(); }
+}
+async function revokeTokens(un){
+  const r = await ap("/api/admin/user_tokens", {user:un});
+  if (!r.ok) toast("失败", false);
+  else { toast("已注销 "+un+" 的 "+r.revoked+" 个会话", true); loadUsers(); }
+}
+
+/* ── 公告设置 ── */
+async function loadSite(){
+  try{
+    const s = await j("/api/site");
+    SITE = s;
+    $("f_notice").value = s.notice||"";
+    $("f_notice_on").checked = !!s.notice_on;
+    $("f_qq").value = s.qq||"";
+    $("f_qq_hint").value = s.qq_hint||"";
+    pvSite();
+    renderAppearance();
+    $("f_notice").addEventListener("input", pvSite);
+    $("f_qq").addEventListener("input", pvSite);
+    $("f_qq_hint").addEventListener("input", pvSite);
+    $("f_notice_on").addEventListener("change", pvSite);
+  }catch(e){}
+}
+function pvSite(){
+  $("pv_notice").innerHTML = $("f_notice").value || "<span class='mut'>(空)</span>";
+  $("pv_qq").textContent = $("f_qq").value || "—";
+  $("pv_qq_hint").textContent = $("f_qq_hint").value || "";
+}
+async function saveSite(){
+  const r = await ap("/api/admin/site", {notice:$("f_notice").value, notice_on:$("f_notice_on").checked?1:0,
+                                         qq:$("f_qq").value, qq_hint:$("f_qq_hint").value});
+  if (!r.ok) toast("保存失败", false);
+  else { SITE = r.site; toast("已保存, 前台刷新即生效", true); }
+}
+
+/* ── 外观设置 ── */
+const THEME_META = [
+  {k:"accent", lb:"主色(强调色)", def:"#f7b731"},
+  {k:"blue",   lb:"辅助色(蓝)",   def:"#42a5f5"},
+  {k:"bg",     lb:"页面背景",     def:"#0b0f17"},
+  {k:"panel",  lb:"面板背景",     def:"#131a26"},
+  {k:"txt",    lb:"正文文字",     def:"#dfe6f1"},
+  {k:"dim",    lb:"次要文字",     def:"#9aa5b8"},
+];
+const PRESETS = [
+  {lb:"默认金黄", accent:"#f7b731", blue:"#42a5f5"},
+  {lb:"科技蓝",   accent:"#42a5f5", blue:"#7c4dff"},
+  {lb:"翡翠绿",   accent:"#4ade80", blue:"#26c6da"},
+  {lb:"玫瑰红",   accent:"#f06292", blue:"#ba68c8"},
+  {lb:"琥珀橙",   accent:"#ffa726", blue:"#ff7043"},
+  {lb:"紫罗兰",   accent:"#b388ff", blue:"#40c4ff"},
+];
+const TEXT_META = [
+  {k:"intro_title", lb:"弹窗标题", type:"text", def:`交易行行情`},
+  {k:"intro_desc",  lb:"弹窗说明", type:"area", def:`Aion2trade — 永恆之塔2 玩家的即時行情與比價工具站, 网页版 + 桌面浮視窗版雙平臺: 挂單、基納匯率、多平臺比價、打造成本、浮窗輪播一次看。`},
+  {k:"icard1_t", lb:"功能卡① 标题", type:"text", def:`全市場行情`},
+  {k:"icard1_d", lb:"功能卡① 说明", type:"area", def:`武器/防具/飾品/消耗品/外觀/領地 七大類 900+ 物品, 挂單明細與各大類均價, 約每30分鐘更新`},
+  {k:"icard2_t", lb:"功能卡② 标题", type:"text", def:`基納比價 · 三平臺聚合`},
+  {k:"icard2_d", lb:"功能卡② 说明", type:"area", def:`7881 / DD373 / lulu233 八千+筆挂單, 每3分鐘抓取, 自動算出各區服最佳比例(幾萬基納=1元)`},
+  {k:"icard3_t", lb:"功能卡③ 标题", type:"text", def:`打造計算機`},
+  {k:"icard3_d", lb:"功能卡③ 说明", type:"area", def:`可打造/繼承裝備自動展開底子+材料+費用, 按最低挂單價加總並即時換算 RMB 成本(可選區服/平臺)`},
+  {k:"icard4_t", lb:"功能卡④ 标题", type:"text", def:`基納匯率 K 線`},
+  {k:"icard4_d", lb:"功能卡④ 说明", type:"area", def:`5分~7天多週期, 全大盤/種族/各區服獨立走勢, 抓匯率低點換基納最佳時機`},
+  {k:"icard5_t", lb:"功能卡⑤ 标题", type:"text", def:`自選清單 · 到價提醒`},
+  {k:"icard5_d", lb:"功能卡⑤ 说明", type:"area", def:`收藏關注物品、名稱/ID 快速搜尋, 繁中/EN/한국어 三語介面`},
+  {k:"icard6_t", lb:"功能卡⑥ 标题", type:"text", def:`桌面浮視窗版 Aion2trade`},
+  {k:"icard6_d", lb:"功能卡⑥ 说明", type:"area", def:`輪播迷你框可自由拖曳/鎖定大小, 置顶常駐不打擾遊戲, 一鍵安裝自動更新`},
+];
+function renderAppearance(){
+  if (!SITE) return;
+  const th = SITE.theme || {};
+  $("presetrow").innerHTML = PRESETS.map((p,i)=>
+    '<button type="button" onclick="applyPreset('+i+')" style="display:flex;align-items:center;gap:7px">'+
+    '<span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:'+p.accent+'"></span>'+
+    '<span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:'+p.blue+';margin-left:-11px"></span>'+
+    esc(p.lb)+'</button>').join("");
+  $("colorgrid").innerHTML = THEME_META.map(m=>{
+    const cur = th[m.k] || m.def;
+    return '<div style="display:flex;align-items:center;gap:8px">'+
+      '<input type="color" id="c_'+m.k+'" value="'+cur+'" oninput="syncColor(\''+m.k+'\',this.value)" style="width:44px;height:36px;padding:2px;border:1px solid var(--line2);border-radius:8px;background:#0d1320;cursor:pointer">'+
+      '<div style="flex:1"><div class="mut" style="margin-bottom:3px">'+esc(m.lb)+'</div>'+
+      '<input type="text" id="ct_'+m.k+'" value="'+cur+'" oninput="syncHex(\''+m.k+'\',this.value)" style="width:100%;font-family:Consolas,monospace" maxlength="7"></div></div>';
+  }).join("");
+  $("textgrid").innerHTML = TEXT_META.map(m=>{
+    const cur = (SITE.texts && SITE.texts[m.k]!=null) ? SITE.texts[m.k] : "";
+    const inp = m.type==="area"
+      ? '<textarea id="tx_'+m.k+'" rows="2" placeholder="'+esc(m.def)+'" style="width:100%">'+esc(cur)+'</textarea>'
+      : '<input type="text" id="tx_'+m.k+'" value="'+esc(cur)+'" placeholder="'+esc(m.def)+'" style="width:100%">';
+    const dshort = m.def.length>34 ? m.def.slice(0,34)+"…" : m.def;
+    return '<div style="padding:9px 0;border-bottom:1px dashed rgba(42,58,85,.5)">'+
+      '<div class="mut" style="margin-bottom:4px">'+esc(m.lb)+' <span style="opacity:.55">(默认: '+esc(dshort)+')</span></div>'+inp+'</div>';
+  }).join("");
+  const mo = SITE.modules || {};
+  $("m_qqbar").checked = mo.qqbar!=0;
+  $("m_dlbar").checked = mo.dlbar!=0;
+  $("m_intro").checked = mo.intro!=0;
+  updatePreview();
+}
+function curColor(k){
+  const m = THEME_META.find(x=>x.k===k);
+  const el = $("c_"+k);
+  return (el && /^#[0-9a-f]{6}$/i.test(el.value)) ? el.value : (m ? m.def : "#000000");
+}
+function syncColor(k, v){ const t=$("ct_"+k); if(t) t.value=v; updatePreview(); }
+function syncHex(k, v){
+  v = (v||"").trim();
+  if (!/^#[0-9a-f]{6}$/i.test(v)) return;
+  const c=$("c_"+k); if(c) c.value=v.toLowerCase();
+  updatePreview();
+}
+function applyPreset(i){
+  const p = PRESETS[i]; if(!p) return;
+  $("c_accent").value=p.accent; $("ct_accent").value=p.accent;
+  $("c_blue").value=p.blue;     $("ct_blue").value=p.blue;
+  updatePreview();
+}
+function updatePreview(){
+  const a=curColor("accent"), b=curColor("blue"), bg=curColor("bg"), pn=curColor("panel"), tx=curColor("txt"), dm=curColor("dim");
+  $("thpreview").innerHTML =
+    '<div class="mut" style="margin-bottom:8px">配色预览(仅示意, 实际布局以首页为准)</div>'+
+    '<div style="background:'+bg+';border:1px solid '+pn+';border-radius:10px;padding:16px">'+
+      '<div style="font-size:17px;font-weight:800;color:'+a+';margin-bottom:6px">Aion2trade 交易行行情</div>'+
+      '<div style="font-size:13px;color:'+tx+';margin-bottom:4px">正文文字示例 — 挂單、基納匯率、多平臺比價一次看。</div>'+
+      '<div style="font-size:12px;color:'+dm+';margin-bottom:12px">次要文字示例 · 约每30分钟更新</div>'+
+      '<span style="display:inline-block;background:'+a+';color:#141414;font-weight:700;font-size:12px;padding:6px 15px;border-radius:8px">主色按钮</span>'+
+      '<span style="display:inline-block;background:'+b+';color:#0b0f17;font-weight:700;font-size:12px;padding:6px 15px;border-radius:8px;margin-left:6px">辅助色按钮</span>'+
+    '</div>';
+}
+function resetTheme(){
+  THEME_META.forEach(m=>{ const c=$("c_"+m.k), t=$("ct_"+m.k); if(c) c.value=m.def; if(t) t.value=m.def; });
+  updatePreview();
+}
+async function saveAppearance(){
+  const theme = {};
+  THEME_META.forEach(m=>{
+    const v = curColor(m.k).toLowerCase();
+    if (v !== m.def.toLowerCase()) theme[m.k] = v;   // 仅保存与默认不同的颜色
+  });
+  const modules = { qqbar:$("m_qqbar").checked?1:0, dlbar:$("m_dlbar").checked?1:0, intro:$("m_intro").checked?1:0 };
+  const texts = {};
+  TEXT_META.forEach(m=>{ const el=$("tx_"+m.k); if(el){ const v=el.value.trim(); if(v) texts[m.k]=v; } });
+  const r = await ap("/api/admin/site", {theme, modules, texts});
+  if (!r.ok) toast("保存失败: "+(r.error||"?"), false);
+  else { SITE = r.site; toast("外观设置已保存, 前台刷新即生效", true); renderAppearance(); }
+}
+
+/* ── 广告管理 ── */
+let ADS = [], AD_NEW_MEDIA = null;   /* AD_NEW_MEDIA: 本次待上传的 dataURL, null=不动媒体 */
+const AD_TLB = {link:"链接广告", image:"图片广告", video:"视频广告"};
+const AD_PLB = {top:"顶部轮播", side:"侧边栏", bottom:"底部轮播"};
+const AD_IMG_OK = ["image/jpeg","image/png","image/webp","image/gif"];
+const AD_VID_OK = ["video/mp4","video/webm"];
+const AD_IMG_MAX = 8*1048576, AD_VID_MAX = 60*1048576;
+async function loadAdsAdmin(){
+  const r = await agp("/api/admin/ads");
+  if (!r.ok){ if(r.error==="auth") doLogout(); return; }
+  ADS = r.ads || [];
+  renderAdList();
+}
+function adIsVid(a){ return !!(a.media && /\.(mp4|webm)$/i.test(a.media)); }
+function renderAdList(){
+  $("adtbody").innerHTML = ADS.map((a,i)=>{
+    const pv = !a.media ? "—" : (adIsVid(a) ? "🎬" : '<img src="'+esc(a.media)+'" style="width:56px;height:32px;object-fit:cover;border-radius:5px;display:block">');
+    return "<tr>"+
+      "<td>"+(i+1)+"</td><td>"+pv+"</td>"+
+      "<td>"+(AD_TLB[a.type]||esc(a.type))+"</td><td>"+(AD_PLB[a.pos]||esc(a.pos))+"</td>"+
+      "<td>"+esc(a.title||"—")+"</td>"+
+      "<td style='max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'>"+(a.url?'<a href="'+esc(a.url)+'" target="_blank">'+esc(a.url)+"</a>":"—")+"</td>"+
+      "<td>"+(a.enabled?'<span class="badge adm">启用</span>':'<span class="badge off">停用</span>')+"</td>"+
+      "<td style='white-space:nowrap'>"+
+        "<button onclick=\"adMove('"+a.id+"',-1)\""+(i===0?" disabled":"")+">↑</button> "+
+        "<button onclick=\"adMove('"+a.id+"',1)\""+(i===ADS.length-1?" disabled":"")+">↓</button> "+
+        "<button onclick=\"adToggle('"+a.id+"',"+(a.enabled?0:1)+")\">"+(a.enabled?"停用":"启用")+"</button> "+
+        "<button onclick=\"adEdit('"+a.id+"')\">编辑</button> "+
+        "<button class='dan' onclick=\"adDel('"+a.id+"')\">删除</button>"+
+      "</td></tr>";
+  }).join("") || '<tr><td colspan="8" class="mut">还没有广告, 用下面表单创建一条</td></tr>';
+}
+function adTypeChange(){
+  const t = $("ad_type").value;
+  $("ad_file").accept = t==="video" ? "video/mp4,video/webm" : "image/jpeg,image/png,image/webp,image/gif";
+  adHint();
+}
+function adSetPv(src, vid){
+  $("ad_pv").innerHTML = vid
+    ? '<video src="'+src+'" controls muted preload="metadata" style="max-width:100%;max-height:180px;border-radius:8px;background:#000"></video>'
+    : '<img src="'+src+'" style="max-width:100%;max-height:140px;border-radius:8px">';
+}
+function adHint(){
+  const t = $("ad_type").value, eid = $("ad_editid").value;
+  const pos = $("ad_pos").value;
+  let h = t==="video" ? "视频: mp4 / webm, ≤60MB" : "图片: jpg / png / webp / gif, ≤8MB";
+  h += pos==="side" ? " · 建议尺寸 270×150" : " · 建议尺寸 960×150 (二倍图 1920×300 更清晰)";
+  if (eid) h += " · 不重新上传则沿用原媒体";
+  if (AD_NEW_MEDIA) h += " · 已选新文件, 保存后生效";
+  $("ad_hint").textContent = h;
+  if (AD_NEW_MEDIA){
+    adSetPv(AD_NEW_MEDIA, t==="video");
+  } else if (eid){
+    const a = ADS.find(x=>x.id===eid);
+    if (a && a.media) adSetPv(esc(a.media), adIsVid(a));
+    else $("ad_pv").innerHTML = "";
+  } else {
+    $("ad_pv").innerHTML = "";
+  }
+}
+function adFilePick(inp){
+  AD_NEW_MEDIA = null;
+  const f = inp.files && inp.files[0];
+  if (!f){ adHint(); return; }
+  const vid = $("ad_type").value==="video";
+  if ((vid ? AD_VID_OK : AD_IMG_OK).indexOf(f.type) < 0){
+    toast("文件类型不支持: "+(f.type||f.name||"?"), false); inp.value=""; adHint(); return;
+  }
+  const maxB = vid ? AD_VID_MAX : AD_IMG_MAX;
+  if (f.size > maxB){
+    toast("文件太大: "+fmtSize(f.size)+" (上限 "+fmtSize(maxB)+")", false); inp.value=""; adHint(); return;
+  }
+  toast("读取文件中…");
+  const rd = new FileReader();
+  rd.onload = ()=>{ AD_NEW_MEDIA = rd.result; adHint(); };
+  rd.onerror = ()=>{ toast("文件读取失败", false); };
+  rd.readAsDataURL(f);
+}
+function adEdit(id){
+  const a = ADS.find(x=>x.id===id); if(!a) return;
+  AD_NEW_MEDIA = null;
+  $("ad_editid").value = a.id;
+  $("adformt").textContent = "编辑广告";
+  $("ad_type").value = a.type;
+  $("ad_pos").value = a.pos;
+  $("ad_title").value = a.title||"";
+  $("ad_url").value = a.url||"";
+  $("ad_on").checked = !!a.enabled;
+  $("ad_file").value = "";
+  adTypeChange();
+  $("adformpanel").scrollIntoView({behavior:"smooth", block:"start"});
+}
+function adReset(){
+  AD_NEW_MEDIA = null;
+  $("ad_editid").value = "";
+  $("adformt").textContent = "新增广告";
+  $("ad_type").value = "link"; $("ad_pos").value = "top";
+  $("ad_title").value = ""; $("ad_url").value = ""; $("ad_on").checked = true;
+  $("ad_file").value = "";
+  adTypeChange();
+}
+async function saveAd(){
+  const body = { type:$("ad_type").value, pos:$("ad_pos").value,
+                 title:$("ad_title").value.trim(), url:$("ad_url").value.trim(),
+                 enabled:$("ad_on").checked };
+  const eid = $("ad_editid").value;
+  if (eid) body.id = eid;
+  if (AD_NEW_MEDIA) body.media = AD_NEW_MEDIA;
+  if (body.type==="video" && !eid && !AD_NEW_MEDIA){ toast("视频广告需要上传视频文件", false); return; }
+  const r = await ap("/api/admin/ad_save", body);
+  if (!r.ok){
+    toast(({bad_type:"广告类型无效", bad_pos:"展示位置无效", bad_url:"链接要以 http:// 或 https:// 开头",
+            bad_media:"媒体处理失败(类型/大小超限?)", need_video:"视频广告需要上传视频文件",
+            not_found:"广告不存在(可能已被删)"}[r.error] || ("保存失败: "+(r.error||"?"))), false);
+    return;
+  }
+  ADS = r.ads || [];
+  renderAdList();
+  adReset();
+  toast("广告已保存, 前台刷新页面即生效", true);
+}
+async function adToggle(id, on){
+  const r = await ap("/api/admin/ad_toggle", {id:id, on:!!on});
+  if (!r.ok) toast("操作失败: "+(r.error||"?"), false);
+  else { ADS = r.ads||[]; renderAdList(); }
+}
+async function adMove(id, dir){
+  const r = await ap("/api/admin/ad_move", {id:id, dir:dir});
+  if (!r.ok) toast("移动失败: "+(r.error||"?"), false);
+  else { ADS = r.ads||[]; renderAdList(); }
+}
+async function adDel(id){
+  const a = ADS.find(x=>x.id===id);
+  if (!confirm("删除广告「"+((a&&a.title)||(a&&a.id)||id)+"」? 已上传的媒体文件同时删除, 不可恢复。")) return;
+  const r = await ap("/api/admin/ad_del", {id:id});
+  if (!r.ok) toast("删除失败: "+(r.error||"?"), false);
+  else {
+    ADS = r.ads||[]; renderAdList();
+    if ($("ad_editid").value===id) adReset();
+    toast("已删除", true);
+  }
+}
+
+/* ── 数据与缓存 ── */
+async function doReload(what){
+  const names = {idx:"重建价格索引", ql:"questlog 比价缓存", fb:"挂单缓存", jina:"基纳汇率缓存", all:"全部缓存+索引"};
+  if (!confirm("确定"+names[what]+"?")) return;
+  const r = await ap("/api/admin/reload", {what});
+  if (!r.ok) toast("操作失败: "+(r.error||"?"), false);
+  else toast(r.msg || (names[what]+" 已清除"), true);
+}
+async function loadFiles(){
+  const r = await agp("/api/admin/files");
+  if (!r.ok){ if(r.error==="auth") doLogout(); return; }
+  const tot = r.files.reduce((a,x)=>a+(x.size||0),0);
+  $("fsum").textContent = "共 "+r.files.length+" 项 · 合计 "+fmtSize(tot);
+  $("ftbody").innerHTML = r.files.map(f =>
+    "<tr><td>"+esc(f.name)+"</td><td>"+fmtSize(f.size)+"</td><td>"+fmtTime(f.mtime)+"</td></tr>").join("");
+}
+
+/* ── 日志 ── */
+async function loadLogList(){
+  const r = await agp("/api/admin/loglist");
+  if (!r.ok) return;
+  LOGS = r.logs;
+  $("logsel").innerHTML = LOGS.map(l=>'<option value="'+esc(l.name)+'">'+esc(l.name)+' ('+fmtSize(l.size)+')</option>').join("") || '<option value="">(未发现 .log 文件)</option>';
+  if (LOGS.length) loadLog();
+}
+async function loadLog(){
+  const name = $("logsel").value;
+  if (!name) return;
+  const r = await agp("/api/admin/logs?name="+encodeURIComponent(name)+"&n="+$("logn").value);
+  if (!r.ok){ $("logbox").textContent = "读取失败: "+(r.error||"?"); return; }
+  const box = $("logbox");
+  box.textContent = r.lines.join("\n");
+  box.scrollTop = box.scrollHeight;
+}
+function logAuto(){
+  if (logTimer){ clearInterval(logTimer); logTimer = null; }
+  if ($("logauto").checked) logTimer = setInterval(loadLog, 10000);
+}
+
+/* ── 系统设置 ── */
+async function loadSmtp(){
+  const r = await agp("/api/admin/smtp");
+  if (!r.ok) return;
+  $("s_host").value = r.cfg.host||""; $("s_port").value = r.cfg.port||"";
+  $("s_user").value = r.cfg.user||""; $("s_pass").value = r.cfg.pass||"";
+}
+async function saveSmtp(){
+  const r = await ap("/api/admin/smtp", {host:$("s_host").value, port:$("s_port").value, user:$("s_user").value, pass:$("s_pass").value});
+  toast(r.ok ? "SMTP 配置已保存" : "保存失败: "+(r.error||"?"), r.ok);
+}
+async function testSmtp(){
+  const to = $("s_test_to").value.trim();
+  if (!to){ toast("请先填写测试收件邮箱", false); return; }
+  toast("正在发送…");
+  const r = await ap("/api/admin/smtp_test", {to});
+  toast(r.ok ? "测试邮件已发送到 "+to : "发送失败: "+(r.error||"?"), r.ok);
+}
+async function doRestart(svc){
+  if (!confirm("确定重启 "+svc+" ?")) return;
+  const r = await ap("/api/admin/restart", {svc});
+  if (!r.ok) toast("失败: "+(r.error||"?"), false);
+  else{
+    toast(r.msg, true);
+    if (svc === "th-dashboard") setTimeout(()=>location.reload(), 6000);
+  }
+}
+async function saveMyPw(){
+  const p1 = $("s_pw1").value, p2 = $("s_pw2").value;
+  if (p1.length < 6){ toast("密码至少 6 位", false); return; }
+  if (p1 !== p2){ toast("两次密码不一致", false); return; }
+  const r = await ap("/api/admin/user_update", {user:ME, pw:p1});
+  if (!r.ok) toast("修改失败: "+(r.error||"?"), false);
+  else{ toast("密码已修改", true); $("s_pw1").value = $("s_pw2").value = ""; }
+}
+
+boot();
+adReset();
+</script>
+</body>
+</html>

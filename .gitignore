@@ -1,0 +1,18 @@
+# 运行时数据与本地配置 (不入仓库)
+server/th_out/*
+!server/th_out/README.md
+server/jina_data.json
+server/jina_hist.json
+server/smtp_config.json
+server/*.log
+server/jwt*.txt
+server/_ipcheck/
+server/__pycache__/
+
+# Python
+__pycache__/
+*.pyc
+
+# 系统
+Thumbs.db
+Desktop.ini
