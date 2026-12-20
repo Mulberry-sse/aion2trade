@@ -572,6 +572,68 @@ def heartbeat(ip):
             ONLINE.pop(k, None)
         return len(ONLINE)
 
+# ── 在線客服 (cs.json: 会话列表; 登入用戶以帳號識別, 訪客以 vid 識別) ──
+CS_PATH = os.path.join(DST, "cs.json")
+_cs_lock = threading.Lock()
+def _load_cs():
+    try:
+        d = json.load(open(CS_PATH, encoding="utf-8"))
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+CS = _load_cs()
+def _save_cs():
+    try:
+        tmp = CS_PATH + ".tmp"
+        json.dump(CS, open(tmp, "w", encoding="utf-8"), ensure_ascii=False)
+        os.replace(tmp, CS_PATH)
+    except Exception:
+        pass
+
+def cs_key(token, vid):
+    """會話 key: 登入用戶優先, 否則訪客 vid; 回傳 (key, 顯示名, 是否有效)"""
+    usr = auth_user(token or "")
+    if usr:
+        rec = USERDB["users"].get(usr) or {}
+        return "u:" + usr, (rec.get("nick") or usr), True
+    if vid and re.fullmatch(r"[A-Za-z0-9_-]{4,40}", str(vid)):
+        return "v:" + str(vid), "訪客" + str(vid)[-6:], True
+    return "", "", False
+
+def cs_post(key, name, frm, text):
+    """追加一條消息; frm: u=訪客, a=管理員。回傳 True=成功"""
+    text = str(text or "").strip()[:2000]
+    if not key or not text:
+        return False
+    with _cs_lock:
+        conv = CS.get(key)
+        if not conv:
+            conv = {"name": name, "msgs": [], "ua": 0}
+            CS[key] = conv
+            if len(CS) > 300:   # 會話上限: 清掉最久沒有活動的
+                dead = sorted(CS, key=lambda k: (CS[k]["msgs"][-1]["ts"] if CS[k]["msgs"] else 0))
+                for k in dead[:len(CS) - 300]:
+                    CS.pop(k, None)
+        if name:
+            conv["name"] = name
+        conv["msgs"].append({"f": frm, "t": text, "ts": time.time()})
+        if len(conv["msgs"]) > 800:
+            conv["msgs"] = conv["msgs"][-400:]
+        if frm == "u":
+            conv["ua"] += 1     # 管理員未讀 +1
+        _save_cs()
+        return True
+
+def cs_poll(key, after):
+    """取 after 時間戳之後的消息; after<=0 時回傳最新 30 條"""
+    with _cs_lock:
+        conv = CS.get(key)
+        if not conv:
+            return {"ok": 1, "name": "", "msgs": []}
+        ms = conv["msgs"]
+        out = ms[-30:] if after <= 0 else [m for m in ms if m["ts"] > after][-200:]
+        return {"ok": 1, "name": conv.get("name", ""), "msgs": out}
+
 # 官方物品分類 (th_item_catalog.py 產生, 檔案更新時自動hot-reload)
 CAT_PATH = os.path.join(DST, "item_catalog.json")
 ICON_DIR = os.path.join(DST, "icons")   # 圖標本地快取 (/icon/<id> 按需下載)
@@ -978,6 +1040,16 @@ class H(BaseHTTPRequestHandler):
                     except Exception:
                         pass
                 self._json({"ok": 1, "watch": watch_info()})
+            elif u.path == "/api/cs/send":
+                n = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(n) or b"{}")
+                key, name, ok = cs_key(str(body.get("token") or ""), str(body.get("vid") or ""))
+                if not ok:
+                    self._json({"ok": 0, "error": "bad_vid"})
+                elif not cs_post(key, name, "u", body.get("text")):
+                    self._json({"ok": 0, "error": "empty"})
+                else:
+                    self._json({"ok": 1})
             elif u.path == "/api/auth/send_code":
                 n = int(self.headers.get("Content-Length") or 0)
                 body = json.loads(self.rfile.read(n) or b"{}")
@@ -1296,6 +1368,18 @@ class H(BaseHTTPRequestHandler):
                             rec["enabled"] = on
                             _save_ads()
                             self._json({"ok": 1, "ads": ADS})
+                elif u.path == "/api/admin/cs/reply":
+                    key = str(body.get("key", ""))
+                    with _cs_lock:
+                        conv = CS.get(key)
+                    if not conv:
+                        self._json({"ok": 0, "error": "not_found"})
+                    elif not cs_post(key, "", "a", body.get("text")):
+                        self._json({"ok": 0, "error": "empty"})
+                    else:
+                        with _cs_lock:
+                            CS[key]["ua"] = 0    # 管理員已讀
+                        self._json({"ok": 1})
                 elif u.path == "/api/admin/restart":
                     svc = str(body.get("svc", ""))
                     if svc not in ("th-dashboard", "th-live"):
@@ -1607,6 +1691,16 @@ class H(BaseHTTPRequestHandler):
                                                  for x in ADS if x["enabled"]]})
             elif u.path == "/api/tips":
                 self._json(_tips_data())
+            elif u.path == "/api/cs/poll":
+                key, _n, ok = cs_key((q.get("token") or [""])[0], (q.get("vid") or [""])[0])
+                if not ok:
+                    self._json({"ok": 0, "error": "bad_vid"})
+                else:
+                    try:
+                        after = float((q.get("after") or ["0"])[0])
+                    except Exception:
+                        after = 0
+                    self._json(cs_poll(key, after))
             elif u.path.startswith("/api/admin/"):
                 if not _is_admin((q.get("token") or [""])[0]):
                     self._json({"ok": 0, "error": "auth"})
@@ -1621,6 +1715,33 @@ class H(BaseHTTPRequestHandler):
                     self._json({"ok": 1, "files": _admin_files()})
                 elif u.path == "/api/admin/loglist":
                     self._json({"ok": 1, "logs": [{k: v for k, v in x.items() if k != "path"} for x in _log_files()]})
+                elif u.path == "/api/admin/cs":
+                    with _cs_lock:
+                        lst = []
+                        for k, c in CS.items():
+                            ms = c.get("msgs") or []
+                            last = ms[-1] if ms else None
+                            lst.append({"key": k, "name": c.get("name", ""),
+                                        "n": len(ms), "ua": c.get("ua", 0),
+                                        "last": (last or {}).get("t", "")[:60],
+                                        "lf": (last or {}).get("f", ""),
+                                        "ts": (last or {}).get("ts", 0)})
+                    lst.sort(key=lambda x: -x["ts"])
+                    self._json({"ok": 1, "convs": lst})
+                elif u.path == "/api/admin/cs_msgs":
+                    key = (q.get("key") or [""])[0]
+                    try:
+                        after = float((q.get("after") or ["0"])[0])
+                    except Exception:
+                        after = 0
+                    with _cs_lock:
+                        conv = CS.get(key)
+                        if not conv:
+                            self._json({"ok": 1, "msgs": []})
+                        else:
+                            ms = conv["msgs"]
+                            out = ms[-50:] if after <= 0 else [m for m in ms if m["ts"] > after][-200:]
+                            self._json({"ok": 1, "name": conv.get("name", ""), "msgs": out})
                 elif u.path == "/api/admin/logs":
                     name = (q.get("name") or [""])[0]
                     try:

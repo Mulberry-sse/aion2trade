@@ -3127,5 +3127,88 @@ function qqCopy(el){
   if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(num).then(ok, fb); } else { fb(); }
 }
 </script>
+<!-- ===== 在線客服 ===== -->
+<style>
+#csfab{position:fixed;right:14px;bottom:84px;z-index:3002;width:52px;height:52px;border-radius:50%;border:1px solid #2a3a55;background:#141c2b;color:var(--accent);font-size:24px;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;}
+#csfab:hover{border-color:var(--accent);}
+#csbadge{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;border-radius:10px;background:#e74c3c;color:#fff;font-size:11px;font-weight:700;display:none;align-items:center;justify-content:center;padding:0 5px;}
+#cspanel{position:fixed;right:14px;bottom:146px;z-index:3003;width:min(340px,calc(100vw - 28px));height:min(460px,calc(100vh - 170px));background:#101827;border:1px solid #2a3a55;border-radius:14px;box-shadow:0 18px 60px rgba(0,0,0,.6);display:none;flex-direction:column;overflow:hidden;}
+#cspanel.on{display:flex;}
+#cshead{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid #223047;font-size:14px;font-weight:700;color:var(--txt);}
+#cshead .x{margin-left:auto;cursor:pointer;color:var(--dim);font-size:16px;padding:2px 6px;}
+#csmsgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;}
+.csm{max-width:82%;padding:8px 11px;border-radius:12px;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word;}
+.csm.u{align-self:flex-end;background:var(--accent);color:#141414;border-bottom-right-radius:4px;}
+.csm.a{align-self:flex-start;background:#1c2740;color:var(--txt);border-bottom-left-radius:4px;}
+.csm.v{align-self:flex-start;background:#182238;color:#b9c4d6;border-bottom-left-radius:4px;}
+.csm .who{display:block;font-size:10.5px;opacity:.65;margin-bottom:2px;}
+#csempty{margin:auto;text-align:center;color:var(--dim);font-size:12.5px;line-height:1.7;padding:20px;}
+#csrow{display:flex;gap:8px;padding:10px;border-top:1px solid #223047;}
+#csinput{flex:1;background:#0c1322;border:1px solid #2a3a55;border-radius:9px;color:var(--txt);padding:9px 11px;font-size:13px;resize:none;height:38px;max-height:90px;outline:none;font-family:inherit;}
+#csinput:focus{border-color:var(--accent);}
+#cssend{background:var(--accent);color:#141414;border:0;border-radius:9px;padding:0 16px;font-size:13px;font-weight:700;cursor:pointer;}
+#cssend:disabled{opacity:.5;cursor:default;}
+@media (max-width:600px){ #cspanel{right:10px;bottom:136px;width:calc(100vw - 20px);height:min(60vh,480px);} #csfab{bottom:76px;} }
+</style>
+<button id="csfab" title="在线客服" onclick="csToggle()">💬<span id="csbadge"></span></button>
+<div id="cspanel">
+  <div id="cshead">💬 在線客服<span class="x" onclick="csToggle()" title="關閉">✕</span></div>
+  <div id="csmsgs"><div id="csempty">有任何問題都歡迎留言～<br>看到會盡快回覆；急事可加 QQ 群。</div></div>
+  <div id="csrow">
+    <textarea id="csinput" placeholder="輸入訊息, Enter 發送…" rows="1"></textarea>
+    <button id="cssend" onclick="csSend()">發送</button>
+  </div>
+</div>
+<script>
+(function(){
+  let vid = "";
+  try{ vid = localStorage.getItem("th_cs_vid") || ""; if(!vid){ vid = "v" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); localStorage.setItem("th_cs_vid", vid); } }catch(e){ vid = "vx" + Date.now(); }
+  let last = 0, opened = false, busy = false, unread = 0, tok = "", tick = 0;
+  const $id = x => document.getElementById(x);
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  function fmt(t){ const d=new Date(t*1000); const p=n=>String(n).padStart(2,"0"); return p(d.getHours())+":"+p(d.getMinutes()); }
+  function badge(){ const b=$id("csbadge"); if(unread>0 && !opened){ b.style.display="flex"; b.textContent = unread>9?"9+":unread; } else b.style.display="none"; }
+  function append(m){
+    const box = $id("csmsgs"); const e = $id("csempty"); if(e) e.remove();
+    const d = document.createElement("div");
+    d.className = "csm " + (m.f==="u" ? "u" : (m.f==="a" ? "a" : "v"));
+    if(m.f==="a") d.innerHTML = '<span class="who">客服 · '+fmt(m.ts)+'</span>'+esc(m.t);
+    else if(m.f==="u") d.innerHTML = esc(m.t)+' <span class="who" style="display:inline;margin:0">'+fmt(m.ts)+'</span>';
+    else d.innerHTML = '<span class="who">'+esc(m.who||"訪客")+' · '+fmt(m.ts)+'</span>'+esc(m.t);
+    box.appendChild(d); box.scrollTop = box.scrollHeight;
+    last = Math.max(last, m.ts);
+  }
+  function poll(baseline){
+    if(busy) return; busy = true;
+    const url = "/api/cs/poll?vid="+encodeURIComponent(vid)+"&token="+encodeURIComponent(tok)+"&after="+last;
+    fetch(url).then(r=>r.json()).then(r=>{
+      busy = false;
+      if(!r.ok || !r.msgs || !r.msgs.length) return;
+      r.msgs.forEach(append);
+      if(!opened && !baseline){ const n = r.msgs.filter(m=>m.f==="a").length; if(n){ unread += n; badge(); } }
+    }).catch(()=>{ busy = false; });
+  }
+  window.csToggle = function(){
+    opened = !opened;
+    $id("cspanel").classList.toggle("on", opened);
+    const t = localStorage.getItem("th_token")||"";
+    if(t !== tok){ tok = t; last = 0; $id("csmsgs").innerHTML = ""; }  // 登入/登出切換會話
+    if(opened){ unread = 0; badge(); poll(); const b=$id("csmsgs"); setTimeout(()=>{ b.scrollTop=b.scrollHeight; },50); $id("csinput").focus(); }
+  };
+  window.csSend = function(){
+    const inp = $id("csinput"), t = inp.value.trim();
+    if(!t) return;
+    const btn = $id("cssend"); btn.disabled = true;
+    fetch("/api/cs/send", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({vid:vid, token: localStorage.getItem("th_token")||"", text: t.slice(0,2000)})})
+      .then(r=>r.json()).then(()=>{ inp.value=""; poll(); })
+      .catch(()=>{ inp.value = t; })
+      .finally(()=>{ btn.disabled = false; });
+  };
+  $id("csinput").addEventListener("keydown", e=>{ if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); csSend(); } });
+  poll(true);   // 首次載入只建基線, 不計未讀
+  setInterval(()=>{ tick++; if(opened || tick%8===0) poll(); }, 4000);   // 開著 4 秒poll, 關著約 32 秒
+})();
+</script>
 </body>
 </html>

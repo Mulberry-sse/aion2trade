@@ -123,6 +123,7 @@ tr:hover td{background:rgba(247,183,49,.03)}
     <button data-p="p6" onclick="sw(this)">系统设置</button>
     <button data-p="p7" onclick="sw(this)">外观设置</button>
     <button data-p="p8" onclick="sw(this)">广告管理</button>
+    <button data-p="p9" onclick="sw(this)">在线客服</button>
   </div>
 
   <!-- ── 总览 ── -->
@@ -327,6 +328,37 @@ tr:hover td{background:rgba(247,183,49,.03)}
       </div>
     </div>
   </div>
+
+  <!-- ── 在线客服 ── -->
+  <style>
+  .csitem{padding:10px 12px;border:1px solid var(--line2);border-radius:8px;margin-bottom:8px;cursor:pointer;background:var(--panel2);}
+  .csitem:hover{border-color:var(--acc);}
+  .csitem.on{border-color:var(--acc);background:rgba(88,166,255,.08);}
+  .csitem .n1{display:flex;align-items:center;gap:6px;font-weight:600;font-size:13px;}
+  .csitem .n2{font-size:12px;color:var(--mut);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .csitem .ub{margin-left:auto;background:#e74c3c;color:#fff;border-radius:9px;font-size:11px;padding:0 6px;min-width:18px;text-align:center;}
+  .csmsg{max-width:78%;padding:8px 11px;border-radius:11px;font-size:13px;line-height:1.55;white-space:pre-wrap;word-break:break-word;}
+  .csmsg.a{align-self:flex-end;background:rgba(88,166,255,.16);border:1px solid rgba(88,166,255,.4);}
+  .csmsg.u{align-self:flex-start;background:var(--panel2);border:1px solid var(--line2);}
+  .csmsg .mt{display:block;font-size:10.5px;color:var(--mut);margin-top:3px;}
+  </style>
+  <div class="pane" id="p9">
+    <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
+      <div class="panel" style="flex:0 0 270px;min-width:250px;max-height:72vh;overflow-y:auto">
+        <h3>会话列表 <button style="float:right" onclick="loadCsList()">刷新</button></h3>
+        <div class="mut" style="margin-bottom:8px">用户从首页右下角 💬 发起会话, 此页 5 秒自动刷新</div>
+        <div id="cslst"><span class="mut">加载中…</span></div>
+      </div>
+      <div class="panel" style="flex:1;min-width:320px">
+        <h3 id="cstitle">选择左侧会话开始回复</h3>
+        <div id="csmsgs" style="min-height:200px;max-height:48vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px 2px;"></div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <textarea id="cstext" rows="2" placeholder="输入回复内容, Enter 发送…" style="flex:1;resize:vertical" onkeydown="if(event.key==='Enter'&amp;&amp;!event.shiftKey){event.preventDefault();csReply();}"></textarea>
+          <button class="pri" style="align-self:stretch" onclick="csReply()">回复</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- ══ 用户编辑弹窗 ══ -->
@@ -448,6 +480,64 @@ function sw(btn){
   btn.classList.add("on");
   document.querySelectorAll(".pane").forEach(p=>p.classList.remove("on"));
   $(btn.dataset.p).classList.add("on");
+  if (btn.dataset.p === "p9") csTabOn();
+}
+
+/* ── 在线客服 ── */
+let csSel = "", csLast = 0, csTimer = null;
+function csFmt(ts){ const d = new Date(Number(ts)*1000); const p = x => String(x).padStart(2,"0"); return p(d.getMonth()+1)+"/"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes()); }
+async function loadCsList(){
+  let r;
+  try{ r = await agp("/api/admin/cs"); }catch(e){ return; }
+  if (!r.ok){ if(r.error==="auth") doLogout(); return; }
+  const lst = r.convs || [];
+  $("cslst").innerHTML = lst.length ? lst.map(c =>
+    '<div class="csitem'+(c.key===csSel?" on":"")+'" onclick="csOpen(\''+esc(c.key)+'\')">' +
+      '<div class="n1">'+esc(c.name||"未命名")+(c.ua?'<span class="ub">'+(c.ua>99?"99+":c.ua)+'</span>':'')+'</div>' +
+      '<div class="n2">'+(c.lf==="a"?"我: ":"")+esc(c.last||"")+' · '+fmtAgo(c.ts)+'</div>' +
+    '</div>').join("") : '<span class="mut">还没有用户发起会话</span>';
+}
+async function csOpen(key){
+  csSel = key; csLast = 0;
+  loadCsList();
+  $("csmsgs").innerHTML = '<span class="mut">加载中…</span>';
+  await csLoadMsgs(true);
+}
+async function csLoadMsgs(reset){
+  if (!csSel) return;
+  let r;
+  try{ r = await agp("/api/admin/cs_msgs?key="+encodeURIComponent(csSel)+"&after="+csLast); }catch(e){ return; }
+  if (!r.ok) return;
+  $("cstitle").textContent = "会话: " + (r.name || csSel);
+  const box = $("csmsgs");
+  if (reset){ box.innerHTML = ""; if(!r.msgs.length) box.innerHTML = '<span class="mut">暂无消息</span>'; }
+  r.msgs.forEach(m=>{
+    if (reset && box.querySelector(".mut")) box.innerHTML = "";
+    const d = document.createElement("div");
+    d.className = "csmsg " + (m.f==="a" ? "a" : "u");
+    d.innerHTML = esc(m.t) + '<span class="mt">'+(m.f==="a"?"我":"对方")+" · "+csFmt(m.ts)+'</span>';
+    box.appendChild(d);
+    csLast = Math.max(csLast, m.ts);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+async function csReply(){
+  const t = $("cstext").value.trim();
+  if (!t){ toast("请输入回复内容", false); return; }
+  if (!csSel){ toast("请先选择会话", false); return; }
+  const r = await ap("/api/admin/cs/reply", {key: csSel, text: t.slice(0,2000)});
+  if (!r.ok){ toast("发送失败: "+(r.error||"?"), false); return; }
+  $("cstext").value = "";
+  await csLoadMsgs(false); loadCsList();
+}
+function csTabOn(){
+  loadCsList();
+  clearInterval(csTimer);
+  csTimer = setInterval(()=>{
+    if (!$("p9").classList.contains("on")) return;
+    loadCsList();
+    if (csSel) csLoadMsgs(false);
+  }, 5000);
 }
 
 /* ── 总览 ── */
