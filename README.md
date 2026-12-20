@@ -1,10 +1,12 @@
 # Aion2trade · 交易助手
 
+[![GitHub stars](https://img.shields.io/github/stars/Mulberry-sse/aion2trade?style=social)](https://github.com/Mulberry-sse/aion2trade)
+
 > 《永恒之塔2》(Aion 2) 实时交易行行情 · 比价 · 工具站
 >
 > 零第三方依赖 · 纯 Python 标准库单文件后端 · PWA · 桌面浮窗
 
-[在线演示](http://8.134.99.145:8787/) ｜ [演示视频](docs/demo.mp4) ｜ [桌面版下载](#桌面版)
+[在线演示](http://8.134.99.145:8787/) ｜ [演示视频](docs/demo.mp4) ｜ [桌面版下载](#桌面版) ｜ ⭐ [给个 Star](https://github.com/Mulberry-sse/aion2trade)
 
 ## 这是什么
 
