@@ -70,6 +70,7 @@
   .jhkcell:active{transform:scale(0.98);}
   main{display:flex; gap:12px; padding:12px 16px; align-items:flex-start;}
   aside{width:270px; flex:none; display:flex; flex-direction:column; gap:12px;}
+  #itemcard{width:270px; flex:none;}
   .card{background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden;}
   .card h3{font-size:13px; color:var(--dim); padding:8px 12px; border-bottom:1px solid var(--line); font-weight:600;}
   #watchlist .wrow{display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; padding:9px 12px; cursor:pointer; border-bottom:1px solid var(--line);}
@@ -216,14 +217,15 @@
     #chartctrls .grp button{padding:5px 10px; font-size:12.5px;}
     #chartctrls select{padding:5px 8px; font-size:12.5px; min-height:0; max-width:none;}
     main{display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:8px; align-items:start;
-      grid-template-areas:"chips chips" "jhk jhk" "items watch" "chart chart" "sales sales" "qq dl";}
+      grid-template-areas:"chips chips" "jhk jhk" "watch watch" "chart chart" "sales sales" "qq dl";}
     aside, section{display:contents;}
     #qqbar{grid-area:qq;}
     #dlbar{grid-area:dl;}
     #chips{grid-area:chips; gap:4px; grid-template-columns:repeat(3,minmax(0,1fr));}
     #jhkcard{grid-area:jhk;}
     #jhkchart{height:240px;}
-    #itemcard{grid-area:items;}
+    #chartrow{flex-direction:column;}
+    #itemcard{width:100%;}
     #watchcard{grid-area:watch;}
     .chartcard{grid-area:chart;}
     #salescard{grid-area:sales;}
@@ -342,11 +344,6 @@
       <h3 id="watchtitle">自選清單</h3>
       <div id="watchlist"><div class="empty" id="watchempty">載入中…</div></div>
     </div>
-    <div class="card" id="itemcard">
-      <h3 id="itemstitle">全市場物品</h3>
-      <input id="search" placeholder="搜索物品名稱或 ID…">
-      <div id="itemlist"><div class="empty" id="itemsloading">載入中…</div></div>
-    </div>
   </aside>
   <section>
     <div id="adtop" style="display:none"></div>
@@ -366,9 +363,18 @@
       </div>
     </div>
     <div class="chartcard">
-      <div class="ticker" id="ticker"><div class="empty">載入中…</div></div>
-      <div id="chart"></div>
-      <div class="klegend" id="klegend"></div>
+      <div id="chartrow" style="display:flex;gap:8px;align-items:flex-start;">
+        <div class="card" id="itemcard">
+          <h3 id="itemstitle">全市場物品</h3>
+          <input id="search" placeholder="搜索物品名稱或 ID…">
+          <div id="itemlist"><div class="empty" id="itemsloading">載入中…</div></div>
+        </div>
+        <div id="chartcol" style="flex:1;min-width:0;">
+          <div class="ticker" id="ticker"><div class="empty">載入中…</div></div>
+          <div id="chart"></div>
+          <div class="klegend" id="klegend"></div>
+        </div>
+      </div>
     </div>
     <div class="card" id="salescard">
       <h3><span id="salestitle">当前挂单</span> <span id="salesinfo"></span></h3>
@@ -2285,7 +2291,7 @@ _ctrlRow.id = "chartctrls";
 function placeCtrls(){
   const hr = $("hrgrp"), bk = $("bucket"), ru = $("redup").closest("label");
   const cc = $("chart").closest(".chartcard");
-  if (hr.parentElement !== _ctrlRow){ _ctrlRow.append(hr, bk, ru); cc.insertBefore(_ctrlRow, $("chart")); }
+  if (hr.parentElement !== _ctrlRow){ _ctrlRow.append(hr, bk, ru); $("chartcol").insertBefore(_ctrlRow, $("chart")); }
 }
 placeCtrls();
 /* ================= 交易行手續費計算機 (上架2% / 世界交易行20% / 本地交易行10%) ================= */
