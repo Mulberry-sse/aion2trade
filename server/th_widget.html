@@ -1515,8 +1515,15 @@ try{ MK.cards = JSON.parse(localStorage.getItem("th_mk_cards")||"null"); }catch(
 if (!Array.isArray(MK.cards)) MK.cards = ["ji","mkt:魔族(世界)","mkt:天族(世界)"];
 function mkSaveCards(){ try{ localStorage.setItem("th_mk_cards", JSON.stringify(MK.cards)); }catch(e){} }
 function mkTs(s){ return new Date(String(s||"").replace(/-/g,"/")).getTime(); }
+/* 相容舊存卡: 無前綴且為市場名 (如 魔族(世界)) 視為 mkt: */
+function mkNorm(sel){
+  if (sel.indexOf(":") >= 0 || sel === "v" || sel === "ji") return sel;
+  try{ for (const k in MNAME) if (MNAME[k] === sel) return "mkt:" + sel; }catch(e){}
+  return sel;
+}
 function mkVal(s, sel){
   if (!s) return null;
+  sel = mkNorm(sel);
   if (sel === "v") return s.v || null;
   const i = sel.indexOf(":"), g = sel.slice(0, i), k = sel.slice(i+1);
   if (g === "big") return (s.big && s.big[k]) || null;
@@ -1525,6 +1532,7 @@ function mkVal(s, sel){
   return (o && o[k]) || null;
 }
 function mkLabel(sel){
+  sel = mkNorm(sel);
   if (sel === "v") return tr("k_rate");
   if (sel === "ji") return tr("tile_jina1");
   if (sel.slice(0,4) === "mkt:") return sel.slice(4) + "・" + tr("tile_avg");
@@ -1560,6 +1568,7 @@ function mkNumOrd(srv, race){
 }
 function mkNum(v){ return Number(v).toLocaleString("en-US", {maximumFractionDigits:2}); }
 function mkCard(sel){
+  sel = mkNorm(sel);
   if (sel === "ji") return MK.ji ? {v:MK.ji.v, chg:chgHtml(MK.ji.chg)} : null;
   if (sel.slice(0,4) === "mkt:"){
     const name = sel.slice(4);
@@ -1629,7 +1638,7 @@ function mkRenderAdd(){
   const genKeys = [];
   if (!MK.cards.includes("ji")) genKeys.push("ji");
   if (!MK.cards.includes("v")) genKeys.push("v");
-  const mktNames = Object.keys(MNAME).map(k => MNAME[k]).filter((n,i,a) => a.indexOf(n)===i && n.indexOf("(世界)")>=0 && !MK.cards.includes("mkt:"+n));
+  const mktNames = Object.keys(MNAME).map(k => MNAME[k]).filter((n,i,a) => a.indexOf(n)===i && n.indexOf("(世界)")>=0 && !MK.cards.includes("mkt:"+n)).map(n => "mkt:" + n);
   const bigKeys = notIn([...bigSet].map(k=>"big:"+k)).sort((a,b)=>mkBigOrd(a.slice(4))-mkBigOrd(b.slice(4))||a.slice(4).localeCompare(b.slice(4),"zh"));
   const sbKeys = notIn([...sbSet]).sort((a,b)=>{
     const pa=a.slice(3).split("|"), pb=b.slice(3).split("|");
