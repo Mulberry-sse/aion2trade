@@ -73,10 +73,18 @@
   .jhkcell{transition:border-color .15s, transform .1s;}
   .jhkcell:hover{border-color:#f6bd60 !important;}
   .jhkcell:active{transform:scale(0.98);}
+  /* 統一細滾動條: 深色圓角、懸停提亮, 配合暗色主題
+     (注意: 若設 scrollbar-width/scrollbar-color, Chromium 會忽略下面的 webkit 偽元素, 故只用偽元素) */
+  *::-webkit-scrollbar{width:8px; height:8px;}
+  *::-webkit-scrollbar-track{background:transparent;}
+  *::-webkit-scrollbar-button{display:none; width:0; height:0;}
+  *::-webkit-scrollbar-thumb{background:#2e3a52; border-radius:4px;}
+  *::-webkit-scrollbar-thumb:hover{background:#46587e;}
+  *::-webkit-scrollbar-corner{background:transparent;}
   main{display:flex; gap:12px; padding:12px 16px; align-items:flex-start;}
   /* 左右/上下留 4-8px 內邊距(負 margin 抵消), 避免按鈕懸停放大時被滾動容器裁切 */
   aside{width:286px; padding:4px 8px; margin:-4px -8px; flex:none; display:flex; flex-direction:column; gap:12px;
-        position:sticky; top:64px; max-height:calc(100vh - 80px); overflow-y:auto; scrollbar-width:thin;}
+        position:sticky; top:64px; max-height:calc(100vh - 80px); overflow-y:auto;}
   #itemcard{width:270px; flex:none;}
   .card{background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden;}
   .card h3{font-size:13px; color:var(--dim); padding:8px 12px; border-bottom:1px solid var(--line); font-weight:600;}

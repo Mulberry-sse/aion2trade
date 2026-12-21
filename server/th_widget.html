@@ -95,6 +95,14 @@ img{-webkit-user-drag:none; user-select:none;}
 #main{flex:1 1 auto; overflow-y:auto; padding:8px; display:none; flex-direction:column; gap:8px}
 #main::-webkit-scrollbar{width:8px}
 #main::-webkit-scrollbar-thumb{background:var(--line); border-radius:4px}
+/* 統一細滾動條: 深色圓角、懸停提亮, 配合暗色主題
+   (注意: 若設 scrollbar-width/scrollbar-color, Chromium 會忽略下面的 webkit 偽元素, 故只用偽元素) */
+*::-webkit-scrollbar{width:8px; height:8px;}
+*::-webkit-scrollbar-track{background:transparent;}
+*::-webkit-scrollbar-button{display:none; width:0; height:0;}
+*::-webkit-scrollbar-thumb{background:#2e3a52; border-radius:4px;}
+*::-webkit-scrollbar-thumb:hover{background:#46587e;}
+*::-webkit-scrollbar-corner{background:transparent;}
 .card{background:var(--bg2); border:1px solid var(--line); border-radius:8px; padding:8px}
 .card h4{font-size:12px; color:var(--tx2); font-weight:normal; margin-bottom:6px; display:flex; align-items:center; gap:6px}
 .card h4 .r{margin-left:auto; color:var(--tx2); font-size:11px}
