@@ -29,7 +29,7 @@
   #dlbar,#tipbar{display:flex;align-items:center;justify-content:center;gap:6px;background:#141c2b;border:1px solid #2a3a55;border-radius:10px;padding:9px 10px;font-size:12.5px;color:var(--txt);cursor:pointer;user-select:none;text-decoration:none;}
   #dlbar:hover,#tipbar:hover{border-color:var(--accent);}
   #dlbar b{color:var(--accent);font-family:Consolas,monospace;}
-  #tipbar span:first-child{color:#ff7fa3;font-weight:700;}
+  #tipbar .gbwrap>span:first-child{color:#ff7fa3;font-weight:700;}
   #craftbtn{width:100%; background:var(--panel); color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:8px 12px; cursor:pointer; font-size:13px; text-align:left;}
   #craftbtn:hover{border-color:#2b6cb0;}
   #jinabtn{width:100%; background:var(--panel); color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:8px 12px; cursor:pointer; font-size:13px; text-align:left;}
@@ -200,16 +200,16 @@
     #wmgrp{grid-area:1/1/3/2; justify-self:stretch; width:100%; display:grid; grid-template-columns:1fr 1fr; gap:0;}
     #wmgrp button{min-width:0; padding:8px 4px; white-space:nowrap;}
     #craftbtn{grid-area:1/2/2/3; align-self:center; width:100%; min-width:0; font-size:14px; text-align:center; padding:8px 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border-radius:6px;}
-    #craftbtn span{display:none;}
+    #craftbtn .gdim{display:none;}
     #jinabtn{grid-area:2/2/3/3; align-self:center; width:100%; min-width:0; font-size:14px; text-align:center; padding:8px 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border-radius:6px;}
-    #jinabtn span{display:none;}
+    #jinabtn .gdim{display:none;}
     #craftbar{display:none;}
     #feecard{display:none;}
     #tipbar{grid-area:5/1/6/3; width:100%; min-width:0; border-radius:6px; padding:8px; font-size:14px;}
     #feebtn{display:block; grid-area:6/1/7/2; width:100%; min-width:0; background:var(--panel); color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:8px; font-size:14px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-    #feebtn span{display:none;}
+    #feebtn .gdim{display:none;}
     #brkbtn{display:block; grid-area:6/2/7/3; width:100%; min-width:0; background:var(--panel); color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:8px; font-size:14px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-    #brkbtn span{display:none;}
+    #brkbtn .gdim{display:none;}
     .chk{grid-area:1/2; justify-self:end; align-self:center;}
     #mkttype{grid-area:3/1/4/3; justify-self:stretch; width:100%; display:grid; grid-template-columns:1fr 1fr; gap:0;}
     #mkttype button{min-width:0; padding:8px 4px; white-space:nowrap;}
@@ -320,6 +320,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Aion2行情">
 <meta name="theme-color" content="#0b1020">
+<style>
+/* ===== 左欄按鈕：懸停漸變光暈描邊 ===== */
+/* From Uiverse.io by ParasSalunke - https://uiverse.io/ParasSalunke/selfish-dolphin-96 */
+/* MIT License, Copyright (c) ParasSalunke (Paras Nitin Salunke) */
+#craftbtn,#jinabtn,#feebtn,#brkbtn,#qqbar,#dlbar,#tipbar{position:relative;z-index:0;background:#030712 !important;border:none !important;border-radius:12px !important;box-shadow:0 25px 50px -12px rgba(24,24,27,.55);transition:transform .3s ease-in-out;}
+#craftbtn:hover,#jinabtn:hover,#feebtn:hover,#brkbtn:hover,#qqbar:hover,#dlbar:hover,#tipbar:hover{transform:scale(1.05);}
+#craftbtn:active,#jinabtn:active,#feebtn:active,#brkbtn:active,#qqbar:active,#dlbar:active,#tipbar:active{transform:scale(.95);}
+#craftbtn::before,#jinabtn::before,#feebtn::before,#brkbtn::before,#qqbar::before,#dlbar::before,#tipbar::before{content:"";position:absolute;inset:0;border-radius:12px;background:linear-gradient(90deg,#2dd4bf,#3b82f6,#a855f7);opacity:0;transition:opacity .5s;z-index:-2;}
+#craftbtn:hover::before,#jinabtn:hover::before,#feebtn:hover::before,#brkbtn:hover::before,#qqbar:hover::before,#dlbar:hover::before,#tipbar:hover::before{opacity:1;}
+#craftbtn::after,#jinabtn::after,#feebtn::after,#brkbtn::after,#qqbar::after,#dlbar::after,#tipbar::after{content:"";position:absolute;inset:1px;border-radius:11px;background:#030712;z-index:-1;}
+.gbwrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap;transition:transform .5s;}
+#craftbtn:hover .gbwrap,#jinabtn:hover .gbwrap,#feebtn:hover .gbwrap,#brkbtn:hover .gbwrap,#qqbar:hover .gbwrap,#dlbar:hover .gbwrap,#tipbar:hover .gbwrap{transform:translateX(4px);}
+.glabel{min-width:0;}
+@media (max-width:900px){.gbwrap{flex-wrap:nowrap;justify-content:center;}.gbwrap .glabel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}}
+</style>
 </head>
 <body>
 <header>
@@ -341,10 +356,10 @@
 </header>
 <main>
   <aside>
-    <div id="craftbar"><button id="craftbtn" onclick="openCraft()"><img class="tico" src="/ui_icons/calculator.png" alt=""> 打造計算機 <span style="color:var(--dim);font-size:11px;">材料最低價加總</span></button><button id="jinabtn" onclick="openJina()"><img class="tico" src="/ui_icons/money_bag.png" alt=""> 基納比價 <span style="color:var(--dim);font-size:11px;">多平台換算比價</span></button><button id="feebtn" onclick="openFee()"><img class="tico" src="/ui_icons/coins.png" alt=""> 手續費計算機 <span style="color:var(--dim);font-size:11px;">上架2% + 世界20% / 本地10%</span></button><button id="brkbtn" onclick="openBrk()"><img class="tico" src="/ui_icons/weapon.png" alt=""> 突7模擬器 <span style="color:var(--dim);font-size:11px;">5→7 造價模擬·娛樂向</span></button></div>
-    <div id="qqbar" onclick="qqCopy(this)" title="點擊複製群號, 到 QQ 群搜索加入"><span>🐧 QQ交流群</span> <b class="qqnum">1138195531</b> <span class="qqhint" style="color:var(--dim);">點擊複製</span></div>
-    <a id="tipbar" href="https://ifdian.net/a/aion2trade" target="_blank" rel="noopener" onclick="return openTips(event)" title="查看最近打賞 / 到愛發電打賞本站"><span>☕ 打賞本站</span> <span style="color:var(--dim);">愛發電</span></a>
-    <a id="dlbar" href="/update/Aion2trade-setup.exe" download title="下載 Windows 桌面版（自動在線升級）"><span>🖥️ 下載 Aion2trade 桌面版</span> <b id="dlver"></b> <span class="qqhint" style="color:var(--dim);">約2MB</span></a>
+    <div id="craftbar"><button id="craftbtn" onclick="openCraft()"><span class="gbwrap"><img class="tico" src="/ui_icons/calculator.png" alt=""><span class="glabel">打造計算機</span><span class="gdim" style="color:var(--dim);font-size:11px;">材料最低價加總</span></span></button><button id="jinabtn" onclick="openJina()"><span class="gbwrap"><img class="tico" src="/ui_icons/money_bag.png" alt=""><span class="glabel">基納比價</span><span class="gdim" style="color:var(--dim);font-size:11px;">多平台換算比價</span></span></button><button id="feebtn" onclick="openFee()"><span class="gbwrap"><img class="tico" src="/ui_icons/coins.png" alt=""><span class="glabel">手續費計算機</span><span class="gdim" style="color:var(--dim);font-size:11px;">上架2% + 世界20% / 本地10%</span></span></button><button id="brkbtn" onclick="openBrk()"><span class="gbwrap"><img class="tico" src="/ui_icons/weapon.png" alt=""><span class="glabel">突7模擬器</span><span class="gdim" style="color:var(--dim);font-size:11px;">5→7 造價模擬·娛樂向</span></span></button></div>
+    <div id="qqbar" onclick="qqCopy(this)" title="點擊複製群號, 到 QQ 群搜索加入"><span class="gbwrap"><span>🐧 QQ交流群</span><b class="qqnum">1138195531</b><span class="qqhint" style="color:var(--dim);">點擊複製</span></span></div>
+    <a id="tipbar" href="https://ifdian.net/a/aion2trade" target="_blank" rel="noopener" onclick="return openTips(event)" title="查看最近打賞 / 到愛發電打賞本站"><span class="gbwrap"><span>☕ 打賞本站</span><span style="color:var(--dim);">愛發電</span></span></a>
+    <a id="dlbar" href="/update/Aion2trade-setup.exe" download title="下載 Windows 桌面版（自動在線升級）"><span class="gbwrap"><span>🖥️ 下載 Aion2trade 桌面版</span><b id="dlver"></b><span class="qqhint" style="color:var(--dim);">約2MB</span></span></a>
     <div id="adside" style="display:none"></div>
     <div class="card" id="watchcard">
       <h3 id="watchtitle">自選清單</h3>
