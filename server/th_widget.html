@@ -810,6 +810,7 @@ function tauriIpc(cmd, args){
   const core = window.__TAURI__ && window.__TAURI__.core;
   return core ? core.invoke(cmd, args || {}) : Promise.reject(new Error("no-tauri"));
 }
+
 function relang(){
   applyLang();
   if (pTitles.length) $("pttl").textContent = tr(pTitles[pTitles.length - 1]);
@@ -1725,6 +1726,7 @@ function enterMini(){
   mkCloseAdd();
   applyLock();
   setWinH(MINI_H, 300);   /* 預設最小尺寸 300x120 */
+  centerOnce();
   mnStart();
 }
 function expandFull(){
@@ -1734,6 +1736,7 @@ function expandFull(){
   mnStop();
   applyLock();
   setWinH(HOME_H);
+  centerOnce();
 }
 $("mnbody").onclick = () => {
   if (!MINI) return;
@@ -1743,6 +1746,7 @@ $("mnbody").onclick = () => {
   mnStop();
   applyLock();
   setWinH(HOME_H);
+  centerOnce();
 };
 function applyAion(on){
   AION2 = !!on;
@@ -1766,6 +1770,15 @@ function setWinH(h, wOverride){
   /* 預設：輪播保留使用者調整後的寬度、主頁還原 390；enterMini 明確傳 300 作預設寬 */
   const w = wOverride != null ? wOverride : (MINI ? 0 : 390);
   tauriIpc("set_win_h", {h: h, w: w}).catch(()=>{});
+}
+/* 首次尺寸確定後置中一次（啟動時 Rust 端已先置中，這裡等迷你/首頁尺寸套用後再校正） */
+let CENTER_ONCE = true;
+function centerOnce(){
+  if (!CENTER_ONCE) return; CENTER_ONCE = false;
+  /* 走 Rust 端 center_win 指令（需在 ACL 白名單內），延遲 120ms 等尺寸套用完成 */
+  setTimeout(() => {
+    if (window.__TAURI__ && window.__TAURI__.core) tauriIpc("center_win").catch(()=>{});
+  }, 120);
 }
 function applyLock(){
   const w = tauriWin();
