@@ -57,6 +57,9 @@ img{-webkit-user-drag:none; user-select:none;}
   border-radius:6px; padding:4px 11px; cursor:pointer; font-size:13px;
 }
 .hbtn:hover{border-color:var(--ac)}
+/* UI 圖標包（48px 壓縮版） */
+.hbtn .tico,.toolbtn .tico{width:15px;height:15px;vertical-align:-3px;pointer-events:none}
+.toolbtn .tico{margin-right:5px}
 .hbtn.wclose:hover{border-color:var(--up); color:var(--up)}
 #who{
   flex:0 0 24px; width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center;
@@ -375,12 +378,12 @@ body.mini .mndots{top:10px; right:12px}
   <img class="hdrlogo" src="/logo_wordmark.png?v=1" alt="Aion2trade">
   <span class="sp"></span>
   <span id="who"></span>
-  <button class="hbtn" id="webbtn" data-i18n-tip="tip_web" title="開啟網頁版">🌐</button>
-  <button class="hbtn" id="stbtn" data-i18n-tip="tip_settings" title="設定">⚙</button>
-  <button class="hbtn" id="rfbtn" data-i18n-tip="tip_refresh" title="重新整理">⟳</button>
-  <button class="hbtn" id="minbtn" data-i18n-tip="tip_min" title="最小化">–</button>
+  <button class="hbtn" id="webbtn" data-i18n-tip="tip_web" title="開啟網頁版"><img class="tico" src="/ui_icons/browser.png" alt=""></button>
+  <button class="hbtn" id="stbtn" data-i18n-tip="tip_settings" title="設定"><img class="tico" src="/ui_icons/settings.png" alt=""></button>
+  <button class="hbtn" id="rfbtn" data-i18n-tip="tip_refresh" title="重新整理"><img class="tico" src="/ui_icons/refresh.png" alt=""></button>
+  <button class="hbtn" id="minbtn" data-i18n-tip="tip_min" title="最小化"><img class="tico" src="/ui_icons/minimize.png" alt=""></button>
   <button class="hbtn" id="lkbtn" title="鎖定大小">🔓</button>
-  <button class="hbtn wclose" id="clsbtn" data-i18n-tip="tip_close" title="關閉浮窗">✕</button>
+  <button class="hbtn wclose" id="clsbtn" data-i18n-tip="tip_close" title="關閉浮窗"><img class="tico" src="/ui_icons/close.png" alt=""></button>
 </div>
 
 <div id="whomenu" style="display:none">
@@ -438,9 +441,9 @@ body.mini .mndots{top:10px; right:12px}
     <div id="mkpopwrap"></div>
   </div>
   <div class="toolrow">
-    <button class="toolbtn" id="crafttool" data-i18n="tool_craft">🧮 打造計算機</button>
-    <button class="toolbtn" id="jinatool" data-i18n="tool_jina">💱 基納比價</button>
-    <button class="toolbtn" id="brktool" data-i18n="tool_brk">⚔️ 突7模擬器</button>
+    <button class="toolbtn" id="crafttool"><img class="tico" src="/ui_icons/calculator.png" alt=""><span data-i18n="tool_craft">打造計算機</span></button>
+    <button class="toolbtn" id="jinatool"><img class="tico" src="/ui_icons/money_bag.png" alt=""><span data-i18n="tool_jina">基納比價</span></button>
+    <button class="toolbtn" id="brktool"><img class="tico" src="/ui_icons/weapon.png" alt=""><span data-i18n="tool_brk">突7模擬器</span></button>
   </div>
   <div class="card">
     <h4><span data-i18n="card_watch">我的關注</span> <span class="r" data-i18n="watch_note">全市場最低價</span></h4>
@@ -458,7 +461,7 @@ body.mini .mndots{top:10px; right:12px}
     <span class="pttl" id="pttl">工具</span>
     <span style="flex:1"></span>
     <button class="hbtn" id="pback" data-i18n-tip="tip_back" title="回上一頁" style="display:none">↩</button>
-    <button class="hbtn" id="pclose" data-i18n-tip="tip_pclose" title="關閉面板">✕</button>
+    <button class="hbtn" id="pclose" data-i18n-tip="tip_pclose" title="關閉面板"><img class="tico" src="/ui_icons/close.png" alt=""></button>
   </div>
   <div id="pbody"></div>
 </div>
