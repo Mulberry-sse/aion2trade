@@ -358,11 +358,11 @@ body:not(.mini) #lkbtn{display:none}
 body.mini #hdr{padding:3px 8px}
 body.mini #hdr .hdrlogo{height:16px}
 body.mini #clsbtn{padding:1px 9px; font-size:12px}
-body.mini #miniview{padding:8px 10px 9px; gap:4px}
-body.mini .mncard{padding:8px 12px; gap:2px}
-body.mini .mnv{font-size:20px}
-body.mini .mnl, body.mini .mnc{font-size:10.5px}
-body.mini .mnhint{font-size:9.5px}
+body.mini #miniview{padding:5px 10px 6px; gap:3px}
+body.mini .mncard{padding:6px 12px; gap:1px}
+body.mini .mnv{font-size:18px}
+body.mini .mnl, body.mini .mnc{font-size:10px}
+body.mini .mnhint{font-size:9px}
 body.mini .mndots{top:10px; right:12px}
 </style>
 </head>
@@ -1704,7 +1704,7 @@ $("clsbtn").onclick = (e) => {
 };
 
 /* ================= 遊戲輪播模式（偵測到 Aion2.exe 自動縮小） ================= */
-const MINI_H = 142;
+const MINI_H = 120;
 let AION2 = false, MINI = false, MNEXP = false, mnIdx = 0, mnTimer = null;
 function mnDraw(){
   if (!MK.cards || !MK.cards.length) return;
@@ -1724,7 +1724,7 @@ function enterMini(){
   $("main").style.display = "none";   /* inline 樣式蓋過 body.mini #main{display:none}，需手動收起 */
   mkCloseAdd();
   applyLock();
-  setWinH(MINI_H);
+  setWinH(MINI_H, 300);   /* 預設最小尺寸 300x120 */
   mnStart();
 }
 function expandFull(){
@@ -1761,10 +1761,11 @@ if (location.hash.includes("devpw")) setTimeout(() => { const el = $("lp"); if (
 /* 視窗高度自動調整: 首頁/login 用矮版, 開工具面板時拉高到 844 */
 const HOME_H = 560, PANEL_H = 844;
 /* ---------- 尺寸鎖定：僅輪播迷你框有效；解鎖可拖曳邊緣自由調整，主頁視圖固定不可調 ---------- */
-function setWinH(h){
+function setWinH(h, wOverride){
   if (!(window.__TAURI__ && window.__TAURI__.core)) return;   /* 純瀏覽器開啟時跳過 */
-  /* 輪播保留使用者調整後的寬度；主頁還原 390 */
-  tauriIpc("set_win_h", {h: h, w: MINI ? 0 : 390}).catch(()=>{});
+  /* 預設：輪播保留使用者調整後的寬度、主頁還原 390；enterMini 明確傳 300 作預設寬 */
+  const w = wOverride != null ? wOverride : (MINI ? 0 : 390);
+  tauriIpc("set_win_h", {h: h, w: w}).catch(()=>{});
 }
 function applyLock(){
   const w = tauriWin();
