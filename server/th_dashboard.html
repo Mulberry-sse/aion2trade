@@ -134,6 +134,14 @@
   .modal button{padding:6px 14px; border-radius:8px; border:1px solid var(--line); background:#1c2637; color:var(--txt); cursor:pointer; font-size:13px;}
   .modal button.primary{background:#2b6cb0; border-color:#2b6cb0;}
   .modal button.danger{background:#3a1d1d; border-color:#5a2a2a; color:#e5534b;}
+  /* From Uiverse.io by reglobby - https://uiverse.io/reglobby/slimy-parrot-21
+     MIT License, Copyright (c) reglobby (murphyy) */
+  /* 用戶選單按鈕: slimy-parrot 漸變外環+懸停光暈, 底色保持原本 */
+  .modal .btns.umenu{justify-content:center;}
+  .umenu button{--face:#1c2637;--c:#64748b;--cb:rgba(100,116,139,.2);--ch:rgba(100,116,139,.7);--cg:rgba(100,116,139,.5);border:2px solid transparent;border-radius:15px;padding:6px 14px;background:linear-gradient(var(--face),var(--face)) padding-box,linear-gradient(to bottom right,var(--c) 0%,transparent 30%) border-box;background-color:var(--cb);color:var(--txt);cursor:pointer;font-size:13px;transition:.3s ease;}
+  .umenu button:hover,.umenu button:focus{background-color:var(--ch);box-shadow:0 0 10px var(--cg);outline:none;}
+  .umenu button.primary{--face:#2b6cb0;--c:#4f8ef7;--cb:rgba(79,142,247,.25);--ch:rgba(79,142,247,.7);--cg:rgba(79,142,247,.5);}
+  .umenu button.danger{--face:#3a1d1d;--c:#e5534b;--cb:rgba(229,83,75,.2);--ch:rgba(229,83,75,.7);--cg:rgba(229,83,75,.5);}
   .modal button.mx{position:sticky; top:0; float:right; margin:-4px -6px 4px 10px; background:#1c2637; border:1px solid var(--line); border-radius:8px; color:var(--dim); cursor:pointer; font-size:14px; line-height:1; padding:6px 10px; z-index:6;}
   .modal button.mx:hover{color:#fff; border-color:#2b6cb0;}
   .ico{width:20px; height:20px; border-radius:3px; background:#0d1117; flex-shrink:0; align-self:center;}
@@ -1587,7 +1595,7 @@ function showUserMenu(){
     <div style="font-weight:bold;font-size:15px">${String(AUTH_NICK||AUTH_USER).replace(/</g,"&lt;")}</div>
     ${AUTH_NICK?`<div style="color:#8b96a8;font-size:12px">@${String(AUTH_USER).replace(/</g,"&lt;")}</div>`:""}
   </div>
-  <div class="btns">
+  <div class="btns umenu">
     <button onclick="closeModal()">${t("cancel")}</button>
     <button class="primary" onclick="showProfile()">${t("profile")}</button>
     <button class="danger" onclick="doLogout()">${t("logout")}</button>
