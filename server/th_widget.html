@@ -118,6 +118,17 @@ img{-webkit-user-drag:none; user-select:none;}
 .mkadd:hover{border-color:var(--ac); color:var(--ac)}
 #mkpopwrap:not(:empty){margin-top:6px}
 .mkpick{width:100%; background:var(--bg3); color:var(--tx); border:1px solid var(--line); border-radius:6px; padding:4px 6px; font-size:12px; font-family:inherit; cursor:pointer}
+.mkbox{background:var(--bg3); border:1px solid var(--line); border-radius:8px; overflow:hidden}
+.mkfilter{display:block; width:100%; box-sizing:border-box; background:var(--bg2); color:var(--tx); border:0; border-bottom:1px solid var(--line); padding:6px 8px; font-size:12px; font-family:inherit; outline:none}
+.mklist{max-height:230px; overflow-y:auto}
+.mksec{border-bottom:1px solid var(--line)}
+.mksec:last-child{border-bottom:0}
+.mksech{display:flex; align-items:center; gap:6px; padding:6px 8px; font-size:12px; color:var(--tx2); cursor:pointer; user-select:none}
+.mksech:hover{color:var(--ac)}
+.mkarr{font-size:9px; display:inline-block}
+.mksec.open .mkarr{transform:rotate(90deg)}
+.mko{padding:5px 8px 5px 24px; font-size:12px; color:var(--tx); cursor:pointer}
+.mko:hover{background:var(--bg2); color:var(--ac)}
 .mknote{font-size:11px; color:var(--tx2); padding:4px 2px}
 /* 關注清單 */
 .addbox{margin-bottom:6px}
@@ -680,6 +691,8 @@ const TR = {
   k_bysrv:{t:"伺服器",c:"服务器",e:"Server",k:"서버"},
   k_bybig:{t:"種族・平台",c:"种族・平台",e:"Race + platform",k:"종족・플랫폼"},
   k_bysrvb:{t:"平台・區服",c:"平台・区服",e:"Platform + server",k:"플랫폼・서버"},
+  k_sec_gen:{t:"基本",c:"基本",e:"Basic",k:"기본"},
+  k_filter:{t:"搜尋…",c:"搜索…",e:"Search…",k:"검색…"},
   k_addcard:{t:"添加卡片",c:"添加卡片",e:"Add card",k:"카드 추가"},
   k_pick:{t:"選擇要追蹤的走勢…",c:"选择要追踪的走势…",e:"Pick a series to track…",k:"추적할 시세를 선택…"},
   k_accum:{t:"K線數據累積中，稍後即顯示。",c:"K线数据累积中，稍后即显示。",e:"Candle data is accumulating…",k:"캔들 데이터를 축적 중입니다…"},
@@ -1607,15 +1620,16 @@ function mkRenderAdd(){
     for (const k in (s.big||{})){ bigSet.add(k); latest["big:"+k] = s.big[k]; }
     for (const b in (s.srvbig||{})) for (const k in (s.srvbig[b])){ const v = "sb:"+b+"|"+k; sbSet.add(v); latest[v] = s.srvbig[b][k]; }
   }
-  const grp = (title, keys) => keys.length ? `<optgroup label="${esc(title)}">` + keys.map(k=>`<option value="${esc(k)}">${esc(mkLabel(k))}</option>`).join("") + `</optgroup>` : "";
+  const sec = (id, title, keys, open) => keys.length ? `<div class="mksec${open?" open":""}" data-sec="${id}"><div class="mksech"><span class="mkarr">▶</span><span>${esc(title)}</span><span style="margin-left:auto">${keys.length}</span></div><div class="mksecb"${open?"":" hidden"}>` + keys.map(k=>`<div class="mko" data-v="${esc(k)}">${esc(mkLabel(k))}</div>`).join("") + `</div></div>` : "";
   const notIn = a => a.filter(k => !MK.cards.includes(k));
   const facOrd = ["魔族","天族","跨服專區"];
   const facKeys = notIn([...facSet].map(k=>"fac:"+k)).sort((a,b)=>(facOrd.indexOf(a.slice(4))+99)-(facOrd.indexOf(b.slice(4))+99)||a.localeCompare(b,"zh"));
-  let html = `<select id="mkpick" class="mkpick"><option value="">${esc(tr("k_pick"))}</option>`;
-  if (!MK.cards.includes("ji")) html += `<option value="ji">${esc(tr("tile_jina1"))}</option>`;
-  if (!MK.cards.includes("v")) html += `<option value="v">${esc(tr("k_rate"))}</option>`;
+  const prevOpen = {};
+  wrap.querySelectorAll(".mksec.open").forEach(el => { prevOpen[el.dataset.sec] = 1; });
+  const genKeys = [];
+  if (!MK.cards.includes("ji")) genKeys.push("ji");
+  if (!MK.cards.includes("v")) genKeys.push("v");
   const mktNames = Object.keys(MNAME).map(k => MNAME[k]).filter((n,i,a) => a.indexOf(n)===i && n.indexOf("(世界)")>=0 && !MK.cards.includes("mkt:"+n));
-  if (mktNames.length) html += `<optgroup label="${esc(tr("tile_avg"))}">` + mktNames.map(n=>`<option value="mkt:${esc(n)}">${esc(n)}</option>`).join("") + `</optgroup>`;
   const bigKeys = notIn([...bigSet].map(k=>"big:"+k)).sort((a,b)=>mkBigOrd(a.slice(4))-mkBigOrd(b.slice(4))||a.slice(4).localeCompare(b.slice(4),"zh"));
   const sbKeys = notIn([...sbSet]).sort((a,b)=>{
     const pa=a.slice(3).split("|"), pb=b.slice(3).split("|");
@@ -1624,15 +1638,39 @@ function mkRenderAdd(){
   const regOrd = n => { const i = PLAT_ORD.indexOf(n); return i<0?50:i; };
   const regKeys = notIn([...regSet].map(k=>"reg:"+k)).sort((a,b)=>regOrd(a.slice(4))-regOrd(b.slice(4)));
   const srvKeys = notIn(Object.keys(latest).filter(k=>k.slice(0,4)==="srv:")).sort((a,b)=>a.slice(4).localeCompare(b.slice(4),"zh"));
-  html += grp(tr("k_bybig"), bigKeys) + grp(tr("k_bysrvb"), sbKeys);
-  html += grp(tr("k_byfac"), facKeys) + grp(tr("k_byreg"), regKeys) + grp(tr("k_bysrv"), srvKeys);
-  html += `</select>`;
+  let html = `<div class="mkbox"><input id="mkfilter" class="mkfilter" placeholder="${esc(tr("k_filter"))}" autocomplete="off"><div class="mklist">`;
+  html += sec("gen", tr("k_sec_gen"), genKeys, prevOpen.gen);
+  html += sec("avg", tr("tile_avg"), mktNames, prevOpen.avg);
+  html += sec("big", tr("k_bybig"), bigKeys, prevOpen.big);
+  html += sec("sb", tr("k_bysrvb"), sbKeys, prevOpen.sb);
+  html += sec("fac", tr("k_byfac"), facKeys, prevOpen.fac);
+  html += sec("reg", tr("k_byreg"), regKeys, prevOpen.reg);
+  html += sec("srv", tr("k_bysrv"), srvKeys, prevOpen.srv);
+  html += `</div></div>`;
   wrap.innerHTML = html;
   wrap.dataset.open = "1";
-  $("mkpick").onchange = function(){
-    if (!this.value) return;
-    MK.cards.push(this.value); mkSaveCards(); mkDraw(); mkRenderAdd();
+  wrap.onclick = function(e){
+    const h = e.target.closest(".mksech");
+    if (h){ const s = h.parentElement; const open = s.classList.toggle("open"); const b = s.querySelector(".mksecb"); if (b) b.hidden = !open; return; }
+    const o = e.target.closest(".mko");
+    if (o && o.dataset.v){
+      MK.cards.push(o.dataset.v); mkSaveCards(); mkDraw(); mkRenderAdd();
+      const fi = wrap.querySelector("#mkfilter"); if (fi) fi.focus();
+    }
   };
+  const fi = wrap.querySelector("#mkfilter");
+  if (fi){
+    fi.oninput = function(){
+      const q = this.value.trim().toLowerCase();
+      wrap.querySelectorAll(".mksec").forEach(s => {
+        let any = false;
+        s.querySelectorAll(".mko").forEach(o => { const hit = !q || o.textContent.toLowerCase().indexOf(q) >= 0; o.hidden = !hit; if (hit) any = true; });
+        s.hidden = !!q && !any;
+        if (q && any){ s.classList.add("open"); const b = s.querySelector(".mksecb"); if (b) b.hidden = false; }
+      });
+    };
+    fi.focus();
+  }
   }catch(e){ wrap.innerHTML = `<div style="font-size:11px;color:#e06c75;padding:4px 6px">picker err: ${esc(String((e&&e.message)||e))}</div>`; }
 }
 async function loadKline(){
