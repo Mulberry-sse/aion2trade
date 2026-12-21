@@ -114,7 +114,9 @@
   /* From Uiverse.io by gharsh11032000 - https://uiverse.io/gharsh11032000/bitter-cow-59
      MIT License, Copyright (c) gharsh11032000 (Harsh Gupta) */
   /* 弹窗渐变描边 (Uiverse bitter-cow-59) */
-  .modal{background:linear-gradient(#141b29,#141b29) padding-box, linear-gradient(145deg, #e81cff, #40c9ff) border-box; border:2px solid transparent; border-radius:16px; padding:24px 22px; min-width:300px; max-width:92vw; max-height:92vh; overflow:auto; box-shadow:0 10px 40px rgba(0,0,0,.5);}
+  .modal{background:linear-gradient(#141b29,#141b29) padding-box, linear-gradient(145deg, #e81cff, #40c9ff) border-box; border:2px solid transparent; border-radius:16px; min-width:300px; max-width:92vw; overflow:hidden; box-shadow:0 10px 40px rgba(0,0,0,.5);}
+  /* 滾動放內層, 避免滾動條壓在圓角邊框上溢出 */
+  .mscroll{overflow-y:auto; overflow-x:hidden; max-height:calc(92vh - 4px); padding:24px 22px;}
   .craftgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));column-gap:4px;}
   .craftmat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;}
   @media(max-width:640px){.craftgrid{grid-template-columns:1fr;}.craftmat{grid-template-columns:1fr;}}
@@ -327,7 +329,8 @@
     #watchlist .wpair{font-size:10.5px; gap:1px 8px;}
     #watchlist .wrow .wdel{padding:3px 6px; font-size:13px;}
     #watchlist .wrow .wbell{padding:3px 4px; font-size:12px;}
-    .modal{min-width:0; width:92vw; padding:14px 16px;}
+    .modal{min-width:0; width:92vw;}
+    .mscroll{padding:14px 16px;}
     .modal input{width:100%;}
     .modal .am{width:100%;}
     .modal .am + .btns{width:100%;}
@@ -1826,7 +1829,7 @@ const ALERTS = JSON.parse(localStorage.getItem("th_alerts")||"{}");
 const alertFired = {};
 let alertQueue = [];
 function saveAlerts(){ localStorage.setItem("th_alerts", JSON.stringify(ALERTS)); }
-window.modal = function(html){ $("modalbox").innerHTML = html; $("modalov").style.display = "flex"; };
+window.modal = function(html){ $("modalbox").innerHTML = '<div class="mscroll">'+html+'</div>'; $("modalov").style.display = "flex"; };
 window.closeModal = function(){ $("modalov").style.display = "none"; };
 window.setAlert = function(key){
   const info = WATCHINFO.find(w=>String(w.key)===String(key));
