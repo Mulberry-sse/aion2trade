@@ -104,6 +104,10 @@
   .ico14{width:14px;height:14px;}
   /* UI 圖標包（48px 壓縮版） */
   .tico{width:16px;height:16px;vertical-align:-3px;pointer-events:none}
+  .wico{width:14px;height:14px;vertical-align:-2px;pointer-events:none}
+  #watchlist .wrow .wbell:not(.has) .wico{filter:grayscale(1);opacity:.6}
+  #itemlist .irow .star img{width:14px;height:14px;vertical-align:-2px}
+  #itemlist .irow .star:not(.on) img{filter:grayscale(1);opacity:.55}
   .craftname{flex:0 0 88px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   @media(max-width:640px){.craftname{flex-basis:96px;}.craftunit{display:none;}}
   /* 基納比價手機適配: 統計卡齊二列、篩選改整齊網格、表格不換行橫向滑動 */
@@ -1651,12 +1655,12 @@ function renderWatch(){
     const grade = w.g ? ` <span style="font-size:10px" class="${gcls(w.g)}" title="${glab(w.g)}">${glab(w.g)}</span>` : "";
     const tip = (w.name||t("noname")) + (w.g ? " · "+glab(w.g) : "");
     const ab = ALERTS[w.key];
-    const bell = `<span class="wbell${ab!=null?" has":""}" title="${t("alert_set")}" onclick="event.stopPropagation();setAlert('${w.key}')">🔔${ab!=null?fmt(ab):""}</span>`;
+    const bell = `<span class="wbell${ab!=null?" has":""}" title="${t("alert_set")}" onclick="event.stopPropagation();setAlert('${w.key}')"><img class="wico" src="/ui_icons/bell.png" alt="">${ab!=null?fmt(ab):""}</span>`;
     return `<div class="wrow" data-k="${w.key}" onclick="selectItem('${w.key}')" title="${tip}">
       ${icoHtml(w.key,"tname")}<div class="wname">${w.name||t("noname")}${grade}</div>
       <div class="wpair" id="wp_${w.key}"></div>
       ${bell}
-      <span class="wdel" title="${t("w_remove")}" onclick="event.stopPropagation();toggleWatch('${w.key}')">✕</span>
+      <span class="wdel" title="${t("w_remove")}" onclick="event.stopPropagation();toggleWatch('${w.key}')"><img class="wico" src="/ui_icons/trash.png" alt=""></span>
     </div>`;
   }).join("");
   updateWatch();
@@ -1703,7 +1707,7 @@ window.setAlert = function(key){
   const info = WATCHINFO.find(w=>String(w.key)===String(key));
   const name = info ? (info.name||t("noname")) : key;
   const cur = ALERTS[key]!=null ? ALERTS[key] : "";
-  modal(`<h3>🔔 ${name}</h3>
+  modal(`<h3><img class="tico" src="/ui_icons/bell.png" alt=""> ${name}</h3>
     <div style="font-size:12px;color:var(--dim);margin-bottom:8px">${t("alert_hint")}</div>
     <input id="alertinp" type="number" min="0" step="any" value="${cur}" placeholder="0">
     <div class="btns">
@@ -1764,11 +1768,10 @@ window.toggleWatch = function(key){
 /* ================= item list ================= */
 function itemRow(key, name, grade, indent){
   const on = WATCH.has(String(key)) ? " on" : "";
-  const star = WATCH.has(String(key)) ? "★" : "☆";
   const sel = String(cur.key)===String(key) ? " sel" : "";
   const title = (name||"")+(grade?` · ${glab(grade)}`:"");
   return `<div class="irow${sel}" onclick="selectItem(${key})" title="${title}">
-    <span class="star${on}" title="${WATCH.has(String(key))?t("w_remove"):t("w_add")}" onclick="event.stopPropagation();toggleWatch(${key})">${star}</span>
+    <span class="star${on}" title="${WATCH.has(String(key))?t("w_remove"):t("w_add")}" onclick="event.stopPropagation();toggleWatch(${key})"><img src="/ui_icons/star.png" alt=""></span>
     ${icoHtml(key)}<span class="wname ${gcls(grade)}" style="${indent?"padding-left:26px":""}">${name||t("noname")}</span></div>`;
 }
 function renderItems(filter){

@@ -60,6 +60,8 @@ img{-webkit-user-drag:none; user-select:none;}
 /* UI 圖標包（48px 壓縮版） */
 .hbtn .tico,.toolbtn .tico{width:15px;height:15px;vertical-align:-3px;pointer-events:none}
 .toolbtn .tico{margin-right:5px}
+.wico{width:13px;height:13px;vertical-align:-2px;pointer-events:none}
+.wbell:not(.has) .wico{filter:grayscale(1); opacity:.65}
 .hbtn.wclose:hover{border-color:var(--up); color:var(--up)}
 #who{
   flex:0 0 24px; width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center;
@@ -412,7 +414,7 @@ body.mini .mndots{top:10px; right:12px}
   <div class="avrow">
     <div class="avwrap" id="avwrap" data-i18n-title="av_tip" title="點選上傳頭像（5MB 以內，自動壓縮）">
       <img id="avimg" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" style="display:none"><div class="avph" id="avph">👤</div>
-      <span class="avcam">📷</span>
+      <span class="avcam"><img class="wico" src="/ui_icons/camera.png" alt=""></span>
     </div>
     <input id="ln" data-i18n-ph="ph_nick" placeholder="暱稱（可選）" maxlength="20">
   </div>
@@ -1226,8 +1228,8 @@ async function fillPrices(){
       <span class="wn" title="${esc(n[1] || k)}">${esc(n[1] || k)}</span>
       <span class="wm" data-mk></span>
       <span class="wp" data-pk>${fmt0()}</span>
-      <span class="wbell${ab != null ? " has" : ""}" data-bk="${esc(k)}" title="${esc(tr("tip_bell"))}">🔔</span>
-      <span class="wdel" title="${esc(tr("tip_rm"))}">✕</span>
+      <span class="wbell${ab != null ? " has" : ""}" data-bk="${esc(k)}" title="${esc(tr("tip_bell"))}"><img class="wico" src="/ui_icons/bell.png" alt=""></span>
+      <span class="wdel" title="${esc(tr("tip_rm"))}"><img class="wico" src="/ui_icons/trash.png" alt=""></span>
     </div>`;
   }).join("");
   let px = {};
@@ -1311,7 +1313,7 @@ function showToast(k, p, target){
   el.className = "toast";
   el.title = tr("a_hit");
   el.innerHTML = `<img src="/icon/${encodeURIComponent(k)}" alt="" onerror="this.style.visibility='hidden'">
-    <div class="tb"><b>🔔 ${esc(n)}</b><br>
+    <div class="tb"><b><img class="wico" src="/ui_icons/bell.png" alt=""> ${esc(n)}</b><br>
       ${esc(tr("a_now"))}: <span class="nums">${fmt(p)}</span> ・ ${esc(tr("a_target"))}: <span class="nums">${fmt(target)}</span></div>
     <span class="tx">✕</span>`;
   el.onclick = () => el.remove();
@@ -1339,7 +1341,7 @@ function openWPop(row){
   const cur = ALERTS[k] != null ? ALERTS[k] : "";
   const pop = document.createElement("div");
   pop.className = "wpop";
-  pop.innerHTML = `<div class="ph">🔔 ${esc(n)}</div>
+  pop.innerHTML = `<div class="ph"><img class="wico" src="/ui_icons/bell.png" alt=""> ${esc(n)}</div>
     <div class="phint">${esc(tr("a_hint"))}</div>
     <input type="number" min="0" step="any" value="${esc(cur)}" placeholder="0">
     <div class="pbtns">
@@ -1490,7 +1492,7 @@ function mkDraw(){
     return `<div class="tile"><div class="tn">${esc(mkLabel(sel))}</div>
       <div class="tv">${d ? mkNum(d.v) : "—"}</div>
       <div class="tc">${esc(tr("h24"))} ${d ? d.chg : '<span class="flat">—</span>'}</div>
-      <button class="mkrm" data-rm="${esc(sel)}" title="${esc(tr("tip_rm"))}">✕</button></div>`;
+      <button class="mkrm" data-rm="${esc(sel)}" title="${esc(tr("tip_rm"))}"><img class="wico" src="/ui_icons/trash.png" alt=""></button></div>`;
   }).join("");
   html += `<div class="mkadd" id="mkaddbtn">＋ ${esc(tr("k_addcard"))}</div>`;
   box.innerHTML = html;
@@ -1621,7 +1623,7 @@ function openProfile(){
   ov.innerHTML = `<div id="profcard">
     <div id="pavwrap" title="">
       <img id="pavimg" src="" style="display:none"><div id="pavph">👤</div>
-      <span id="pcam">📷</span>
+      <span id="pcam"><img class="wico" src="/ui_icons/camera.png" alt=""></span>
     </div>
     <div class="ptip" id="pavtip"></div>
     <input id="pnick" maxlength="20">
