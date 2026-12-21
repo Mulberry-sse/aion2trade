@@ -151,8 +151,8 @@
   /* 搜索框 curvy-earwig-22: 錐形漸變光環, 懸停/聚焦旋轉 */
   .earch{position:relative; margin:6px 0 10px;}
   .earch-main{position:relative;}
-  #search{width:100%; background-color:#010201; border:none; height:56px; border-radius:10px;
-          color:#fff; padding-inline:59px; font-size:18px; outline:none; position:relative; z-index:1; font-family:inherit;}
+  #search{width:100%; background-color:#010201; border:none; height:40px; border-radius:10px;
+          color:#fff; padding-inline:44px 12px; font-size:14px; outline:none; position:relative; z-index:1; font-family:inherit;}
   #search::placeholder{color:#c0b9c0;}
   .earch-layer{position:absolute; overflow:hidden; pointer-events:none; border-radius:12px;}
   .earch-layer::before{content:""; position:absolute; top:50%; left:50%; width:600px; height:600px;
@@ -177,22 +177,13 @@
   .earch-main:focus-within .earch-dark::before{transform:translate(-50%,-50%) rotate(442deg); transition:all 4s;}
   .earch-main:focus-within .earch-white::before{transform:translate(-50%,-50%) rotate(443deg); transition:all 4s;}
   .earch-main:focus-within .earch-border::before{transform:translate(-50%,-50%) rotate(430deg); transition:all 4s;}
-  .earch-imask{position:absolute; pointer-events:none; width:100px; height:20px; top:18px; left:70px;
+  .earch-imask{position:absolute; pointer-events:none; width:100px; height:16px; top:12px; left:52px;
           background:linear-gradient(90deg, transparent, #000); z-index:2;}
   .earch-main:focus-within .earch-imask{display:none;}
-  .earch-pink{position:absolute; pointer-events:none; width:30px; height:20px; top:10px; left:5px;
+  .earch-pink{position:absolute; pointer-events:none; width:30px; height:20px; top:8px; left:5px;
           background:#cf30aa; filter:blur(20px); opacity:.8; transition:all 2s; z-index:2;}
   .earch:hover .earch-pink{opacity:0;}
-  .earch-fborder{position:absolute; height:42px; width:40px; top:7px; right:7px; border-radius:10px; overflow:hidden; z-index:1;}
-  .earch-fborder::before{content:""; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) rotate(90deg);
-          width:600px; height:600px; background-repeat:no-repeat; background-position:0 0; filter:brightness(1.35);
-          background-image:conic-gradient(rgba(0,0,0,0), #3d3a4f, rgba(0,0,0,0) 50%, rgba(0,0,0,0) 50%, #3d3a4f, rgba(0,0,0,0) 100%);
-          animation:earchspin 4s linear infinite;}
-  @keyframes earchspin{100%{transform:translate(-50%,-50%) rotate(450deg);}}
-  .earch-ficon{position:absolute; top:8px; right:8px; display:flex; align-items:center; justify-content:center;
-          z-index:2; height:40px; width:38px; isolation:isolate; overflow:hidden; border-radius:10px;
-          background:linear-gradient(180deg, #161329, #000, #1d1b4b);}
-  .earch-sicon{position:absolute; left:20px; top:15px; z-index:2; pointer-events:none;}
+  .earch-sicon{position:absolute; left:14px; top:8px; z-index:2; pointer-events:none;}
   .modal button.mx{position:sticky; top:0; float:right; margin:-4px -6px 4px 10px; background:#1c2637; border:1px solid var(--line); border-radius:8px; color:var(--dim); cursor:pointer; font-size:14px; line-height:1; padding:6px 10px; z-index:6;}
   .modal button.mx:hover{color:#fff; border-color:#2b6cb0;}
   .ico{width:20px; height:20px; border-radius:3px; background:#0d1117; flex-shrink:0; align-self:center;}
@@ -318,11 +309,8 @@
     #itemlist .irow{padding:8px 8px; font-size:12.5px; gap:5px;}
     #itemlist .irow .star{padding:2px 6px; font-size:15px;}
     #itemlist .cghead, #itemlist .cgsub{padding-top:8px; padding-bottom:8px; font-size:12px;}
-    #search{font-size:14px; height:46px; padding-inline:48px 44px;}
-    .earch-sicon{top:11px; left:14px;}
-    .earch-imask{top:13px; left:56px;}
-    .earch-ficon{top:6px; right:6px; height:34px; width:32px;}
-    .earch-fborder{top:5px; right:5px; height:36px; width:34px;}
+    #search{font-size:13px; padding-inline:40px 10px;}
+    .earch-sicon{left:12px;}
     #watchcard h3, #itemcard h3{font-size:14px;}
     #watchlist .wrow{padding:7px 8px; gap:4px 6px;}
     #watchlist .wrow .wname{font-size:13px;}
@@ -477,12 +465,6 @@
               <input id="search" placeholder="搜索物品名稱或 ID…" autocomplete="off">
               <div class="earch-imask"></div>
               <div class="earch-pink"></div>
-              <div class="earch-fborder"></div>
-              <div class="earch-ficon">
-                <svg preserveAspectRatio="none" height="27" width="27" viewBox="4.8 4.56 14.832 15.408" fill="none">
-                  <path d="M8.16 6.65002H15.83C16.47 6.65002 16.99 7.17002 16.99 7.81002V9.09002C16.99 9.56002 16.7 10.14 16.41 10.43L13.91 12.64C13.56 12.93 13.33 13.51 13.33 13.98V16.48C13.33 16.83 13.1 17.29 12.81 17.47L12 17.98C11.24 18.45 10.2 17.92 10.2 16.99V13.91C10.2 13.5 9.97 12.98 9.73 12.69L7.52 10.36C7.23 10.08 7 9.55002 7 9.20002V7.87002C7 7.17002 7.52 6.65002 8.16 6.65002Z" stroke="#d6d6e6" stroke-width="1" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"></path>
-                </svg>
-              </div>
               <div class="earch-sicon">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" height="24" fill="none">
                   <circle stroke="url(#earchg1)" r="8" cy="11" cx="11"></circle>
