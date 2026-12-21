@@ -328,8 +328,8 @@
 #craftbtn,#jinabtn,#feebtn,#brkbtn,#qqbar,#dlbar,#tipbar{position:relative;z-index:0;background:#030712 !important;border:none !important;border-radius:12px !important;box-shadow:0 25px 50px -12px rgba(24,24,27,.55);transition:transform .3s ease-in-out;}
 #craftbtn:hover,#jinabtn:hover,#feebtn:hover,#brkbtn:hover,#qqbar:hover,#dlbar:hover,#tipbar:hover{transform:scale(1.05);}
 #craftbtn:active,#jinabtn:active,#feebtn:active,#brkbtn:active,#qqbar:active,#dlbar:active,#tipbar:active{transform:scale(.95);}
-#craftbtn::before,#jinabtn::before,#feebtn::before,#brkbtn::before,#qqbar::before,#dlbar::before,#tipbar::before{content:"";position:absolute;inset:0;border-radius:12px;background:linear-gradient(90deg,#2dd4bf,#3b82f6,#a855f7);opacity:0;transition:opacity .5s;z-index:-2;}
-#craftbtn:hover::before,#jinabtn:hover::before,#feebtn:hover::before,#brkbtn:hover::before,#qqbar:hover::before,#dlbar:hover::before,#tipbar:hover::before{opacity:1;}
+#craftbtn::before,#jinabtn::before,#feebtn::before,#brkbtn::before,#qqbar::before,#dlbar::before,#tipbar::before{content:"";position:absolute;inset:0;border-radius:12px;background:linear-gradient(90deg,#2dd4bf,#3b82f6,#a855f7);opacity:1;z-index:-2;}
+
 #craftbtn::after,#jinabtn::after,#feebtn::after,#brkbtn::after,#qqbar::after,#dlbar::after,#tipbar::after{content:"";position:absolute;inset:1px;border-radius:11px;background:#030712;z-index:-1;}
 .gbwrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap;transition:transform .5s;}
 #craftbtn:hover .gbwrap,#jinabtn:hover .gbwrap,#feebtn:hover .gbwrap,#brkbtn:hover .gbwrap,#qqbar:hover .gbwrap,#dlbar:hover .gbwrap,#tipbar:hover .gbwrap{transform:translateX(4px);}
