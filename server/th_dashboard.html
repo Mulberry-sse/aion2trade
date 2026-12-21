@@ -349,7 +349,7 @@
       <h3 id="watchtitle">自選清單</h3>
       <div id="watchlist"><div class="empty" id="watchempty">載入中…</div></div>
     </div>
-    <div class="card" id="feecard"><h3>💰 交易行手續費計算機</h3><div id="feecardbody" style="padding:10px 12px;"></div></div>
+    <div class="card" id="feecard"><h3><img class="tico" src="/ui_icons/coins.png" alt=""> 交易行手續費計算機</h3><div id="feecardbody" style="padding:10px 12px;"></div></div>
   </aside>
   <section>
     <div id="adtop" style="display:none"></div>
@@ -2364,7 +2364,7 @@ function feeCalc(mount, p){
   price.oninput = calc; net.oninput = revCalc; calc();
 }
 function openFee(){
-  modal(`<h3>💰 交易行手續費計算機</h3>
+  modal(`<h3><img class="tico" src="/ui_icons/coins.png" alt=""> 交易行手續費計算機</h3>
     <div style="font-size:12px;color:var(--dim);margin-bottom:8px;">2% 上架費固定必扣; 世界/本地成交時再扣 20%/10%。輸入掛單賣價, 立刻算出三種管道的手續費與實到手基納; 輸入目標實收可反算要掛多少價 (反算只算世界/本地, 不含上架2%)。</div>
     <div id="feemodalbody"></div>
     <div class="btns"><button class="primary" onclick="closeModal()">關閉</button></div>`);
