@@ -1445,8 +1445,7 @@ function showAuthModal(){
     .amwrap img,.amwrap .avph{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#0d1117;display:flex;align-items:center;justify-content:center;font-size:30px;color:#8b96a8;border:3px solid #141b29}
     .amcam{position:absolute;right:0;bottom:0;width:26px;height:26px;border-radius:50%;background:#2b6cb0;border:2px solid #141b29;display:flex;align-items:center;justify-content:center;font-size:12px}
     .amtip{text-align:center;color:#8b96a8;font-size:11px;margin:-2px 0 2px}
-    .modal:has(.amtitle) .btns button.primary{background:#313131;border:1px solid #414141;color:#9b9b9b;font-weight:600;transition:background .15s,color .15s}
-    .modal:has(.amtitle) .btns button.primary:hover{background:#fff;border-color:#fff;color:#313131}
+
     .am button:active{scale:.95}
     .amtabs{display:flex;gap:6px;width:236px;margin:0 auto 12px}
     .amtab{flex:1;padding:8px 0;text-align:center;border-radius:10px;border:1px solid var(--line);background:#0d1117;color:#8b96a8;cursor:pointer;font-size:13px;font-family:inherit;transition:all .15s}
@@ -1467,7 +1466,7 @@ function showAuthModal(){
       <input id="lp" type="password" placeholder="${t("pw_ph")}" autocomplete="current-password">
       <div id="lerr" style="color:#e5534b;font-size:12px;min-height:16px;text-align:center"></div>
     </div>
-    <div class="btns">
+    <div class="btns spbtns">
       <button onclick="closeModal()">${t("cancel")}</button>
       <button class="primary" onclick="doAuth('login')">${t("login")}</button>
     </div>
@@ -1490,7 +1489,7 @@ function showAuthModal(){
       </div>
       <div id="aerr" style="color:#e5534b;font-size:12px;min-height:16px;text-align:center"></div>
     </div>
-    <div class="btns">
+    <div class="btns spbtns">
       <button onclick="closeModal()">${t("cancel")}</button>
       <button class="primary" onclick="doAuth('register')">${t("register")}</button>
     </div>
@@ -1508,8 +1507,7 @@ window.showResetForm = function(){
     .am input{width:100%;box-sizing:border-box;background:transparent;border:1px solid #414141;color:#fff;padding:10px 14px;border-radius:8px;font-size:14px;font-family:inherit;transition:border-color .15s}
     .am input:focus{outline:none;border-color:#e81cff}
     .amtitle{text-align:center;font-size:17px;font-weight:700;margin:0 0 2px;background:linear-gradient(90deg,#7fb3ff,#c39bff);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:2px}
-    .modal:has(.amtitle) .btns button.primary{background:#313131;border:1px solid #414141;color:#9b9b9b;font-weight:600;transition:background .15s,color .15s}
-    .modal:has(.amtitle) .btns button.primary:hover{background:#fff;border-color:#fff;color:#313131}
+
     .am button:active{scale:.95}
   </style>
   <h3 class="amtitle">✦ ${t("reset_title")} ✦</h3>
@@ -1522,7 +1520,7 @@ window.showResetForm = function(){
     <input id="apw" type="password" placeholder="${t("newpw_ph")}" autocomplete="new-password">
     <div id="aerr" style="color:#e5534b;font-size:12px;min-height:16px;text-align:center"></div>
   </div>
-  <div class="btns">
+  <div class="btns spbtns">
     <button onclick="showAuthModal()">${t("back")}</button>
     <button class="primary" onclick="doReset()">${t("confirm_reset")}</button>
   </div>`);
@@ -1614,8 +1612,7 @@ window.showProfile = function(){
     .amwrap img,.amwrap .avph{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#0d1117;display:flex;align-items:center;justify-content:center;font-size:30px;color:#8b96a8;border:3px solid #141b29}
     .amcam{position:absolute;right:0;bottom:0;width:26px;height:26px;border-radius:50%;background:#2b6cb0;border:2px solid #141b29;display:flex;align-items:center;justify-content:center;font-size:12px}
     .amtip{text-align:center;color:#8b96a8;font-size:11px;margin:-2px 0 2px}
-    .modal:has(.amtitle) .btns button.primary{background:#313131;border:1px solid #414141;color:#9b9b9b;font-weight:600;transition:background .15s,color .15s}
-    .modal:has(.amtitle) .btns button.primary:hover{background:#fff;border-color:#fff;color:#313131}
+
     .am button:active{scale:.95}
     .am input[type=date]{color-scheme:dark;min-width:0;width:100%;box-sizing:border-box}
     .amlab{color:#8b96a8;font-size:12px;text-align:left;margin:2px 0 -3px}
