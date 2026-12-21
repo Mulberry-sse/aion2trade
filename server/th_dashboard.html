@@ -102,6 +102,8 @@
   .craftmat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;}
   @media(max-width:640px){.craftgrid{grid-template-columns:1fr;}.craftmat{grid-template-columns:1fr;}}
   .ico14{width:14px;height:14px;}
+  /* UI 圖標包（48px 壓縮版） */
+  .tico{width:16px;height:16px;vertical-align:-3px;pointer-events:none}
   .craftname{flex:0 0 88px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   @media(max-width:640px){.craftname{flex-basis:96px;}.craftunit{display:none;}}
   /* 基納比價手機適配: 統計卡齊二列、篩選改整齊網格、表格不換行橫向滑動 */
@@ -334,7 +336,7 @@
 </header>
 <main>
   <aside>
-    <div id="craftbar"><button id="craftbtn" onclick="openCraft()">🧮 打造計算機 <span style="color:var(--dim);font-size:11px;">材料最低價加總</span></button><button id="jinabtn" onclick="openJina()">💱 基納比價 <span style="color:var(--dim);font-size:11px;">多平台換算比價</span></button><button id="feebtn" onclick="openFee()">💰 手續費計算機 <span style="color:var(--dim);font-size:11px;">上架2% + 世界20% / 本地10%</span></button><button id="brkbtn" onclick="openBrk()">⚔️ 突7模擬器 <span style="color:var(--dim);font-size:11px;">5→7 造價模擬·娛樂向</span></button></div>
+    <div id="craftbar"><button id="craftbtn" onclick="openCraft()"><img class="tico" src="/ui_icons/calculator.png" alt=""> 打造計算機 <span style="color:var(--dim);font-size:11px;">材料最低價加總</span></button><button id="jinabtn" onclick="openJina()"><img class="tico" src="/ui_icons/money_bag.png" alt=""> 基納比價 <span style="color:var(--dim);font-size:11px;">多平台換算比價</span></button><button id="feebtn" onclick="openFee()"><img class="tico" src="/ui_icons/coins.png" alt=""> 手續費計算機 <span style="color:var(--dim);font-size:11px;">上架2% + 世界20% / 本地10%</span></button><button id="brkbtn" onclick="openBrk()"><img class="tico" src="/ui_icons/weapon.png" alt=""> 突7模擬器 <span style="color:var(--dim);font-size:11px;">5→7 造價模擬·娛樂向</span></button></div>
     <div id="qqbar" onclick="qqCopy(this)" title="點擊複製群號, 到 QQ 群搜索加入"><span>🐧 QQ交流群</span> <b class="qqnum">1138195531</b> <span class="qqhint" style="color:var(--dim);">點擊複製</span></div>
     <a id="tipbar" href="https://ifdian.net/a/aion2trade" target="_blank" rel="noopener" onclick="return openTips(event)" title="查看最近打賞 / 到愛發電打賞本站"><span>☕ 打賞本站</span> <span style="color:var(--dim);">愛發電</span></a>
     <a id="dlbar" href="/update/Aion2trade-setup.exe" download title="下載 Windows 桌面版（自動在線升級）"><span>🖥️ 下載 Aion2trade 桌面版</span> <b id="dlver"></b> <span class="qqhint" style="color:var(--dim);">約2MB</span></a>
@@ -969,7 +971,7 @@ function craftExpand(item, qty, seen, acc, mode, top){
 }
 function openCraft(){
   modal(`<button class="mx" onclick="closeModal()" title="關閉">✕</button>
-  <h3>🧮 打造計算機</h3>
+  <h3><img class="tico" src="/ui_icons/calculator.png" alt=""> 打造計算機</h3>
   <div style="font-size:12px;color:var(--dim);margin-bottom:8px;">在下方分類列表中選擇可打造物品, 或切換 🛡️ 繼承裝備 清單 (僅配方表項目, 顯示配方表单层: 底子+材料+費用), 或搜索新增材料, 按最低挂單價加總</div>
   <div style="margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
     <span style="font-size:13px;flex:none;">計價市場:</span>
@@ -2461,7 +2463,7 @@ function brkLoadStone(sid, note){
   }catch(e){}
 }
 function openBrk(){
-  modal(`<h3>⚔️ 突7模擬器 <small style="color:var(--dim);font-size:11px;font-weight:400;">娛樂向</small></h3>
+  modal(`<h3><img class="tico" src="/ui_icons/weapon.png" alt=""> 突7模擬器 <small style="color:var(--dim);font-size:11px;font-weight:400;">娛樂向</small></h3>
     <div id="brkcard">
     <div class="bk-intro">模擬裝備突破 5→6→7（失敗不降級，每次嘗試都燒錢燒石）：<br>
       · 5→6：每把 <b>1,500萬</b> 基納 + <b>10</b> 顆上級突破石<br>
@@ -2565,7 +2567,7 @@ let JINA = null;
 const JINA_F = { plat:"", race:"", srv:"", min:"", max:"" };
 async function openJina(){
   modal(`<button class="mx" onclick="closeModal()" title="關閉">✕</button>
-  <h3>💱 基納比價 <small id="jinaupd" style="color:var(--dim);font-size:11px;font-weight:400;"></small></h3>
+  <h3><img class="tico" src="/ui_icons/money_bag.png" alt=""> 基納比價 <small id="jinaupd" style="color:var(--dim);font-size:11px;font-weight:400;"></small></h3>
   <div id="jinastats" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"></div>
   <div id="jinafilter" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
     <select id="jinaplat" onchange="JINA_F.plat=this.value;jinaRender()" style="flex:none;"></select>
