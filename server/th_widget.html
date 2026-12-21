@@ -98,6 +98,7 @@ img{-webkit-user-drag:none; user-select:none;}
 .card{background:var(--bg2); border:1px solid var(--line); border-radius:8px; padding:8px}
 .card h4{font-size:12px; color:var(--tx2); font-weight:normal; margin-bottom:6px; display:flex; align-items:center; gap:6px}
 .card h4 .r{margin-left:auto; color:var(--tx2); font-size:11px}
+.card h4 .wsel{margin-left:auto; max-width:170px; background:var(--bg3); color:var(--tx); border:1px solid var(--line); border-radius:6px; font-size:11px; padding:2px 4px; font-family:inherit; cursor:pointer}
 /* 基納 + 大盤磁貼 */
 .tiles{display:flex; gap:6px; flex-wrap:wrap}
 .tile{
@@ -450,7 +451,7 @@ body.mini .mndots{top:10px; right:12px}
     <button class="toolbtn" id="feetool"><img class="tico" src="/ui_icons/coins.png" alt=""><span data-i18n="tool_fee">手續費計算機</span></button>
   </div>
   <div class="card">
-    <h4><span data-i18n="card_watch">我的關注</span> <span class="r" data-i18n="watch_note">全市場最低價</span></h4>
+    <h4><span data-i18n="card_watch">我的關注</span> <select id="wmkt" class="wsel"></select></h4>
     <div class="addbox">
       <input id="q" data-i18n-ph="ph_search" placeholder="＋ 搜尋物品，加入關注…" autocomplete="off">
       <div id="qres"></div>
@@ -564,6 +565,8 @@ const TR = {
   card_market:{t:"基納比價・大盤",c:"基纳比价・大盘",e:"Kinah index & markets",k:"키나 시세・대장"},
   card_watch:{t:"我的關注",c:"我的关注",e:"My watchlist",k:"관심 목록"},
   watch_note:{t:"全市場最低價",c:"全市场最低价",e:"Lowest price market-wide",k:"전 시장 최저가"},
+  w_mkt_all:{t:"全市場",c:"全市场",e:"All markets",k:"전 시장"},
+  w_g_srv:{t:"交易行區服",c:"交易行区服",e:"AH servers",k:"거래소 서버"},
   ph_search:{t:"＋ 搜尋物品，加入關注…",c:"＋ 搜索物品，加入关注…",e:"+ Search items to watch",k:"+ 관심 아이템 검색…"},
   loading:{t:"載入中…",c:"加载中…",e:"Loading…",k:"불러오는 중…"},
   tool_craft:{t:"打造計算機",c:"打造计算器",e:"Crafting Calc",k:"제작 계산기"},
@@ -840,7 +843,7 @@ function relang(){
   applyLang();
   if (pTitles.length) $("pttl").textContent = tr(pTitles[pTitles.length - 1]);
   if (pStack.length) pStack[pStack.length - 1]();
-  else if (LOGGED){ loadTiles().catch(() => {}); fillPrices().catch(() => {}); mkDraw(); }
+  else if (LOGGED){ wMktRender(); loadTiles().catch(() => {}); fillPrices().catch(() => {}); mkDraw(); }
 }
 /* 快捷鍵重新綁定 */
 let _capBtn = null, _capH = null, _capA = "";
@@ -1225,10 +1228,34 @@ async function loadWatch(){
   if (!w.ok) throw new Error(tr("need_login"));
   WATCH = (w.items || []).slice(0, 200);
   await loadMeta();
+  wMktRender();
   await fillPrices();
 }
 
 let WATCH = [];
+
+/* 關注卡價格範圍: 0=全市場最低價, 否則指定 sid (世界 70/60 或具體區服) */
+let WATCH_MKT = 0;
+try{ WATCH_MKT = +localStorage.getItem("watch_mkt") || 0; }catch(e){}
+function wMktSave(){ try{ localStorage.setItem("watch_mkt", String(WATCH_MKT)); }catch(e){} }
+function wMktRender(){
+  const s = $("wmkt"); if (!s || !META) return;
+  const mkts = META.markets || [], regs = META.regions || [];
+  const nm = id => { const m = mkts.find(x => x.id === id); return m ? m.name : (id === 70 ? "魔族(世界)" : id === 60 ? "天族(世界)" : "#" + id); };
+  s.innerHTML = `<option value="0">${esc(tr("w_mkt_all"))}</option>`
+    + [70,60].map(id => `<option value="${id}">${esc(nm(id))}</option>`).join("")
+    + (regs.length ? `<optgroup label="${esc(tr("w_g_srv"))}">` + regs.map(r =>
+        `<option value="${r.sid}">${r.f === "M" ? "魔· " : "天· "}${esc(r.n || r.sid)}</option>`).join("") + `</optgroup>` : "");
+  s.value = String(WATCH_MKT || 0);
+  if (s.selectedIndex < 0){ WATCH_MKT = 0; s.value = "0"; }
+  s.title = WATCH_MKT ? nm(WATCH_MKT) : tr("watch_note");
+  s.onchange = wMktChg;
+}
+function wMktChg(){
+  WATCH_MKT = +(($("wmkt") || {}).value || 0) || 0;
+  wMktSave(); wMktRender();
+  fillPrices().catch(() => {});
+}
 
 async function fillPrices(){
   const box = $("wlist");
@@ -1250,7 +1277,7 @@ async function fillPrices(){
   }).join("");
   let px = {};
   try{
-    const r = await j("/api/craft?keys=" + encodeURIComponent(WATCH.join(",")));
+    const r = await j("/api/craft?keys=" + encodeURIComponent(WATCH.join(",")) + (WATCH_MKT ? "&sid=" + WATCH_MKT : ""));
     px = r.prices || {};
   }catch(e){}
   for (const row of box.querySelectorAll(".wrow")){
