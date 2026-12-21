@@ -33,6 +33,8 @@ body{
   display:flex; flex-direction:column; overflow:hidden;
   user-select:none;
 }
+/* 禁止圖片原生拖曳（WebView2 下 img 預設可被拖出視窗，LOGO 會「拖出來」） */
+img{-webkit-user-drag:none; user-select:none;}
 /* ===== 標題列 (Tauri 拖曳區) ===== */
 #hdr{
   display:flex; align-items:center; gap:6px;
