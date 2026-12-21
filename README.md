@@ -58,7 +58,7 @@ Aion2trade 是一个自建的《永恒之塔2》交易行数据站：实时挂�
 | questlog.gg 区服映射与挂单对照 | 🔒 商业版 |
 | 挂单兜底实时抓取（`_fb_*`：探测循环/冷却） | 🔒 商业版 |
 | 基纳采集进程（`jina_scrape.py`） | 🔒 商业版 |
-| 桌面版源码 | ✅ 开源（[th-desktop](https://github.com/Mulberry-sse/th-desktop)） |
+| 桌面版源码 | 🔒 商业版（提供安装包下载） |
 
 开源版可以完整跑起路由、账号、后台与前端页面；依赖数据的 API 返回空数据
 （响应里会带 `note: core not open-sourced` 提示）。
@@ -81,7 +81,7 @@ CSV 表头样例见 [`docs/sample_price_history_all.csv`](docs/sample_price_hist
 
 > 安装包：[`desktop/Aion2trade_1.1.7_x64-setup.exe`](desktop/Aion2trade_1.1.7_x64-setup.exe)（v1.1.7，约 1.9 MB）
 >
-> 源码：[Mulberry-sse/th-desktop](https://github.com/Mulberry-sse/th-desktop)（Tauri v2）；已安装的应用可在「设置」里检查在线升级
+> 已安装的应用可在应用内检查在线升级（Tauri v2）
 
 ## 数据与致谢
 
