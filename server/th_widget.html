@@ -240,13 +240,14 @@ img{-webkit-user-drag:none; user-select:none;}
 #login .forgot:hover{color:var(--ac)}
 a{color:var(--ac)}
 /* ===== 工具列 + 內嵌面板 (打造計算機/基納比價) ===== */
-.toolrow{display:flex; gap:6px; flex-wrap:wrap}
+.toolrow{display:grid; grid-template-columns:1fr 1fr; gap:6px}
 .toolbtn{
-  flex:1; background:var(--bg3); border:1px solid var(--line); border-radius:8px;
+  background:var(--bg3); border:1px solid var(--line); border-radius:8px;
   color:var(--tx); padding:8px 4px; font-size:13px; cursor:pointer; font-family:inherit;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
 .toolbtn:hover{border-color:var(--ac)}
-#brktool{flex:1 1 100%}
+
 /* ===== ⚔️ 突7模擬器 panel ===== */
 .bk-intro{border:1px solid var(--line); background:var(--bg3); border-radius:8px; padding:8px; font-size:11px; color:var(--tx2); line-height:1.7; margin-bottom:10px}
 .bk-intro b{color:var(--tx)}
@@ -446,6 +447,7 @@ body.mini .mndots{top:10px; right:12px}
     <button class="toolbtn" id="crafttool"><img class="tico" src="/ui_icons/calculator.png" alt=""><span data-i18n="tool_craft">打造計算機</span></button>
     <button class="toolbtn" id="jinatool"><img class="tico" src="/ui_icons/money_bag.png" alt=""><span data-i18n="tool_jina">基納比價</span></button>
     <button class="toolbtn" id="brktool"><img class="tico" src="/ui_icons/weapon.png" alt=""><span data-i18n="tool_brk">突7模擬器</span></button>
+    <button class="toolbtn" id="feetool"><img class="tico" src="/ui_icons/coins.png" alt=""><span data-i18n="tool_fee">手續費計算機</span></button>
   </div>
   <div class="card">
     <h4><span data-i18n="card_watch">我的關注</span> <span class="r" data-i18n="watch_note">全市場最低價</span></h4>
@@ -567,6 +569,20 @@ const TR = {
   tool_craft:{t:"打造計算機",c:"打造计算器",e:"Crafting Calc",k:"제작 계산기"},
   tool_jina:{t:"基納比價",c:"基纳比价",e:"Kinah Exchange",k:"키나 시세"},
   tool_brk:{t:"突7模擬器",c:"突7模拟器",e:"+7 Simulator",k:"+7 시뮬레이터"},
+  tool_fee:{t:"手續費計算機",c:"手续费计算器",e:"Fee Calc",k:"수수료 계산기"},
+  fee_intro:{t:"2% 上架費固定必扣; 世界/本地成交時再扣 20%/10%。輸入掛單賣價, 立刻算出三種管道的手續費與實到手基納; 輸入目標實收可反算要掛多少價 (反算只算世界/本地, 不含上架2%)。",c:"2% 上架费固定必扣; 世界/本地成交时再扣 20%/10%。输入挂单卖价, 立刻算出三种管道的手续费与实到手基纳; 输入目标实收可反算要挂多少价 (反算只算世界/本地, 不含上架2%)。",e:"The 2% listing fee is always deducted; world/local trades add 20%/10% on sale. Enter a listing price to instantly see fee + net kinah for all three channels; enter a target net to reverse-calculate the price (world/local only, excl. 2%).",k:"2% 등록 수수료는 필수 공제, 세계/지역 거래 시 20%/10% 추가 공제. 판매가 입력 시 3개 채널의 수수료·실수령 키나 즉시 계산; 목표 실수령 입력 시 등록가 역산 (세계/지역만, 2% 제외)."},
+  fee_price:{t:"賣價",c:"卖价",e:"Price",k:"판매가"},
+  fee_ph_price:{t:"輸入基納賣價",c:"输入基纳卖价",e:"Listing price",k:"판매가 입력"},
+  fee_net:{t:"反算·想實收",c:"反算·想实收",e:"Reverse net",k:"역산·목표 실수령"},
+  fee_ph_net:{t:"目標實收",c:"目标实收",e:"Target net",k:"목표 실수령"},
+  fee_unit:{t:"基納",c:"基纳",e:"kinah",k:"키나"},
+  fee_need:{t:"需掛價: ",c:"需挂价: ",e:"List at: ",k:"등록가: "},
+  fee_col_ch:{t:"管道",c:"管道",e:"Channel",k:"채널"},
+  fee_col_fee:{t:"手續費 → 實到手",c:"手续费 → 实到手",e:"Fee → Net",k:"수수료 → 실수령"},
+  fee_enter:{t:"輸入賣價後自動計算",c:"输入卖价后自动计算",e:"Enter a price to calculate",k:"판매가를 입력하면 자동 계산"},
+  fee_n_list:{t:"交易行上架",c:"交易行上架",e:"Listing",k:"거래소 등록"},
+  fee_n_world:{t:"世界交易行",c:"世界交易行",e:"World exchange",k:"세계 거래소"},
+  fee_n_local:{t:"本地交易行",c:"本地交易行",e:"Local exchange",k:"지역 거래소"},
   b_intro:{t:"模擬裝備突破 5→6→7（失敗不降級，每次嘗試都燒錢燒石）：<br>· 5→6：每把 1,500萬 基納 + 10 顆上級突破石<br>· 6→7：每把 2,000萬 基納 + 20 顆上級突破石<br>· 每失敗 1 次，該階段成功率 +1%（例：5%→6%→7%…）",c:"模拟装备突破 5→6→7（失败不降级，每次尝试都烧钱烧石）：<br>· 5→6：每把 1,500万 基纳 + 10 颗上级突破石<br>· 6→7：每把 2,000万 基纳 + 20 颗上级突破石<br>· 每失败 1 次，该阶段成功率 +1%（例：5%→6%→7%…）",e:"Simulate gear breakthrough 5→6→7 (no downgrade on fail; each attempt burns kinah + stones):<br>· 5→6: 15,000,000 kinah + 10 superior breakthrough stones per try<br>· 6→7: 20,000,000 kinah + 20 stones per try<br>· Each failure adds +1% success to that stage (e.g. 5%→6%→7%…)",k:"장비 돌파 5→6→7 시뮬레이션 (실패 시 강등 없음, 시도마다 키나+돌파석 소모):<br>· 5→6: 시도당 1,500만 키나 + 상위 돌파석 10개<br>· 6→7: 시도당 2,000만 키나 + 20개<br>· 실패 1회마다 해당 단계 성공률 +1% (예: 5%→6%→7%…)"},
   b_r1:{t:"5→6 成功率(%)",c:"5→6 成功率(%)",e:"5→6 rate (%)",k:"5→6 성공률(%)"},
   b_r2:{t:"6→7 成功率(%)",c:"6→7 成功率(%)",e:"6→7 rate (%)",k:"6→7 성공률(%)"},
@@ -2792,6 +2808,71 @@ $("brktool").onclick = () => {
   openPanel("tool_brk", () => { $("pbody").innerHTML = `<div class="pnote">${esc(tr("loading"))}</div>`; });
   Promise.resolve(loadMeta()).catch(()=>{}).then(() => repushPanel("tool_brk", brkView));
 };
+
+/* ---------- 交易行手續費計算機 (移植自 th_dashboard.html) ---------- */
+function feeFmt(n){ return Math.round(n).toLocaleString("en-US"); }
+function feeRender(){
+  const CH = [
+    {name: tr("fee_n_list"),  rate:0.02, extra:""},
+    {name: tr("fee_n_world"), rate:0.22, extra:"+20%"},
+    {name: tr("fee_n_local"), rate:0.12, extra:"+10%"},
+  ];
+  const INP = "flex:1;min-width:110px;background:var(--bg3);border:1px solid var(--line);color:var(--tx);padding:6px 10px;border-radius:8px;font-size:15px;font-family:Consolas,monospace;box-sizing:border-box;";
+  const BOX = "border:1px solid var(--line);border-radius:8px;padding:6px 9px;";
+  $("pbody").innerHTML = `
+    <div class="pnote" style="margin-bottom:8px;">${tr("fee_intro")}</div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+      <span style="font-size:13px;flex:none;">${esc(tr("fee_price"))}</span>
+      <input id="f_price" type="number" min="0" step="any" placeholder="${esc(tr("fee_ph_price"))}" style="${INP}">
+      <span style="font-size:12px;color:var(--tx2);flex:none;">${esc(tr("fee_unit"))}</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+      <span style="font-size:13px;flex:none;">${esc(tr("fee_net"))}</span>
+      <input id="f_net" type="number" min="0" step="any" placeholder="${esc(tr("fee_ph_net"))}" style="${INP}">
+      <span style="font-size:12px;color:var(--tx2);flex:none;">${esc(tr("fee_unit"))}</span>
+    </div>
+    <div id="f_rev" style="font-size:11.5px;color:var(--tx2);margin:-2px 2px 8px;line-height:1.8;"></div>
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--tx2);margin:6px 2px 3px;">
+      <span>${esc(tr("fee_col_ch"))}</span><span>${esc(tr("fee_col_fee"))}</span>
+    </div>
+    <div id="f_body" style="display:flex;flex-direction:column;gap:5px;"></div>`;
+  const price = $("f_price"), net = $("f_net"), body = $("f_body"), rev = $("f_rev");
+  function revCalc(){
+    const nv = parseFloat(net.value);
+    rev.innerHTML = (isFinite(nv)&&nv>0)
+      ? esc(tr("fee_need")) + CH.filter(c=>c.extra).map(c=>`${esc(c.name)} <b style="color:var(--tx);">${feeFmt(nv/(1-c.rate))}</b>`).join(" · ")
+      : "";
+  }
+  function calc(){
+    const pv = parseFloat(price.value);
+    if (!isFinite(pv) || pv<=0){
+      body.innerHTML = CH.map(c=>`<div style="${BOX}">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;"><span style="font-weight:600;">${esc(c.name)}</span><span style="font-size:11px;color:var(--tx2);">${c.rate*100}%</span></div>
+        <div style="font-size:11.5px;color:var(--tx2);margin-top:2px;text-align:center;">${esc(tr("fee_enter"))}</div>
+      </div>`).join("");
+      revCalc(); return;
+    }
+    let best=0, bestNet=-1;
+    const rows = CH.map(c=>{ const fee=pv*c.rate, nv=pv-fee; if(nv>bestNet){bestNet=nv;best=CH.indexOf(c);} return {c,fee,nv}; });
+    body.innerHTML = rows.map((r,i)=>{
+      const hi = i===best;
+      return `<div style="${BOX}${hi?"border-color:rgba(126,224,166,.45);background:rgba(126,224,166,.07);":""}">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <span style="font-weight:600;${hi?"color:#7ee0a6;":""}">${esc(r.c.name)}${hi?" ✓":""}</span>
+          <span style="font-size:11px;color:var(--tx2);">${r.c.rate*100}%${r.c.extra?` <span style="opacity:.75;">(${r.c.rate*100-2}%+2%)</span>`:""}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:2px;font-family:Consolas,monospace;font-size:12.5px;gap:6px;">
+          <span style="color:#e5534b;">-${feeFmt(r.fee)}</span>
+          <span style="${hi?"color:#7ee0a6;font-weight:700;":""}">${feeFmt(r.nv)}</span>
+        </div>
+      </div>`;
+    }).join("");
+    revCalc();
+  }
+  price.oninput = calc; net.oninput = revCalc; calc();
+}
+$("feetool").onclick = () => openPanel("tool_fee", feeRender);
+
 applySettings();
 syncKeys();
 boot();
