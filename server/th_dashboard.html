@@ -142,6 +142,11 @@
   .spbtns button:hover,.spbtns button:focus{background-color:var(--ch);box-shadow:0 0 10px var(--cg);outline:none;}
   .spbtns button.primary{--face:#2b6cb0;--c:#4f8ef7;--cb:rgba(79,142,247,.25);--ch:rgba(79,142,247,.7);--cg:rgba(79,142,247,.5);}
   .spbtns button.danger{--face:#3a1d1d;--c:#e5534b;--cb:rgba(229,83,75,.2);--ch:rgba(229,83,75,.7);--cg:rgba(229,83,75,.5);}
+  /* From Uiverse.io by csozidev - https://uiverse.io/csozidev/bad-chipmunk-3
+     MIT License, Copyright (c) csozidev (Csőke Zalán) */
+  /* 首頁公告卡片: bad-chipmunk-3 漸變外環+暗色內面+光暈 */
+  #introov>div{border:6px solid transparent;background:linear-gradient(#181818,#181818) padding-box,linear-gradient(137deg,#ff00b3 0%,#00d4ff 100%) border-box;border-radius:30px;filter:drop-shadow(0 0 30px rgba(209,38,197,.5));transition:.3s ease;}
+  #introov>div:hover{filter:drop-shadow(0 0 30px rgba(209,38,197,1));}
   .modal button.mx{position:sticky; top:0; float:right; margin:-4px -6px 4px 10px; background:#1c2637; border:1px solid var(--line); border-radius:8px; color:var(--dim); cursor:pointer; font-size:14px; line-height:1; padding:6px 10px; z-index:6;}
   .modal button.mx:hover{color:#fff; border-color:#2b6cb0;}
   .ico{width:20px; height:20px; border-radius:3px; background:#0d1117; flex-shrink:0; align-self:center;}
@@ -3123,7 +3128,7 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();_installEvt
 <div class="modalov" id="modalov" onclick="if(event.target===this)closeModal()"><div class="modal" id="modalbox"></div></div>
 <!-- ===== 首頁介绍弹窗 ===== -->
 <div id="introov" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:3000;align-items:center;justify-content:center;backdrop-filter:blur(2px);" onclick="if(event.target===this)introClose()">
-  <div style="width:min(560px,92vw);max-height:86vh;overflow:auto;background:#101827;border:1px solid #2a3a55;border-radius:14px;box-shadow:0 18px 60px rgba(0,0,0,.6);padding:26px 28px 20px;position:relative;">
+  <div style="width:min(560px,92vw);max-height:86vh;overflow:auto;padding:26px 28px 20px;position:relative;">
     <div onclick="introClose()" style="position:absolute;top:12px;right:16px;cursor:pointer;color:var(--dim);font-size:18px;line-height:1;padding:4px;" title="關閉">✕</div>
     <div class="itit" style="display:flex;align-items:center;gap:12px;margin-bottom:2px;"><img src="/logo_wordmark.png?v=1" alt="Aion2trade" style="height:40px;max-width:75%;filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff) drop-shadow(1px 1px 0 #fff) drop-shadow(-1px -1px 0 #fff) drop-shadow(1px -1px 0 #fff) drop-shadow(-1px 1px 0 #fff);"><span style="font-size:20px;font-weight:800;color:var(--accent);letter-spacing:1px;white-space:nowrap;" data-edk="intro_title">交易行行情</span></div>
     <div class="isub" data-edk="intro_desc" style="font-size:12.5px;color:var(--dim);margin:6px 0 12px;">Aion2trade — 永恆之塔2 玩家的即時行情與比價工具站, 网页版 + 桌面浮視窗版雙平臺: 挂單、基納匯率、多平臺比價、打造成本、浮窗輪播一次看。</div>
