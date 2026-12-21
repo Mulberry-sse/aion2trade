@@ -69,7 +69,8 @@
   .jhkcell:hover{border-color:#f6bd60 !important;}
   .jhkcell:active{transform:scale(0.98);}
   main{display:flex; gap:12px; padding:12px 16px; align-items:flex-start;}
-  aside{width:270px; flex:none; display:flex; flex-direction:column; gap:12px;}
+  aside{width:270px; flex:none; display:flex; flex-direction:column; gap:12px;
+        position:sticky; top:64px; max-height:calc(100vh - 80px); overflow-y:auto; scrollbar-width:thin;}
   #itemcard{width:270px; flex:none;}
   .card{background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden;}
   .card h3{font-size:13px; color:var(--dim); padding:8px 12px; border-bottom:1px solid var(--line); font-weight:600;}
@@ -3244,6 +3245,21 @@ function qqCopy(el){
   $id("csinput").addEventListener("keydown", e=>{ if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); csSend(); } });
   poll(true);   // 首次載入只建基線, 不計未讀
   setInterval(()=>{ tick++; if(opened || tick%8===0) poll(); }, 4000);   // 開著 4 秒poll, 關著約 32 秒
+})();
+</script>
+<script>
+/* 左側欄固定：跟隨 header 實際高度貼頂，過高時欄內自行滾動 */
+(function(){
+  const hdr = document.querySelector("header"), sd = document.querySelector("aside");
+  if(!hdr || !sd) return;
+  const fit = () => {
+    const h = hdr.offsetHeight;
+    sd.style.top = (h + 12) + "px";
+    sd.style.maxHeight = "calc(100vh - " + (h + 24) + "px)";
+  };
+  fit();
+  addEventListener("resize", fit);
+  if(window.ResizeObserver) new ResizeObserver(fit).observe(hdr);
 })();
 </script>
 </body>
