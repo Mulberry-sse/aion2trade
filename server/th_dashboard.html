@@ -151,22 +151,22 @@
   /* 搜索框 curvy-earwig-22: 錐形漸變光環, 懸停/聚焦旋轉 */
   .earch{position:relative; margin:4px 12px 10px;}
   .earch-main{position:relative;}
-  #search{width:100%; background-color:#010201; border:none; height:40px; border-radius:10px;
-          color:#fff; padding-inline:44px 12px; font-size:14px; outline:none; position:relative; z-index:1; font-family:inherit;}
+  #search{width:100%; background-color:#010201; border:none; height:34px; border-radius:8px;
+          color:#fff; padding-inline:40px 12px; font-size:13px; outline:none; position:relative; z-index:1; font-family:inherit;}
   #search::placeholder{color:#c0b9c0;}
   .earch-layer{position:absolute; overflow:hidden; pointer-events:none; border-radius:12px;}
   .earch-layer::before{content:""; position:absolute; top:50%; left:50%; width:600px; height:600px;
           background-repeat:no-repeat; background-position:0 0; transition:all 2s;}
-  .earch-glow{inset:-10px; filter:blur(30px); opacity:.4;}
+  .earch-glow{inset:-6px; filter:blur(20px); opacity:.35;}
   .earch-glow::before{transform:translate(-50%,-50%) rotate(60deg);
           background-image:conic-gradient(#000, #402fb5 5%, #000 38%, #000 50%, #cf30aa 60%, #000 87%);}
-  .earch-dark{inset:-5px; filter:blur(3px);}
+  .earch-dark{inset:-3px; filter:blur(2px);}
   .earch-dark::before{transform:translate(-50%,-50%) rotate(82deg);
           background-image:conic-gradient(rgba(0,0,0,0), #18116a, rgba(0,0,0,0) 10%, rgba(0,0,0,0) 50%, #6e1b60, rgba(0,0,0,0) 60%);}
-  .earch-white{inset:-3px; filter:blur(2px); border-radius:10px;}
+  .earch-white{inset:-2px; filter:blur(1.5px); border-radius:8px;}
   .earch-white::before{transform:translate(-50%,-50%) rotate(83deg); filter:brightness(1.4);
           background-image:conic-gradient(rgba(0,0,0,0) 0%, #a099d8, rgba(0,0,0,0) 8%, rgba(0,0,0,0) 50%, #dfa2da, rgba(0,0,0,0) 58%);}
-  .earch-border{inset:-2px; filter:blur(.5px); border-radius:11px;}
+  .earch-border{inset:-1px; filter:blur(.5px); border-radius:9px;}
   .earch-border::before{transform:translate(-50%,-50%) rotate(70deg); filter:brightness(1.3);
           background-image:conic-gradient(#1c191c, #402fb5 5%, #1c191c 14%, #1c191c 50%, #cf30aa 60%, #1c191c 64%);}
   .earch:hover .earch-glow::before{transform:translate(-50%,-50%) rotate(-120deg);}
@@ -177,13 +177,10 @@
   .earch-main:focus-within .earch-dark::before{transform:translate(-50%,-50%) rotate(442deg); transition:all 4s;}
   .earch-main:focus-within .earch-white::before{transform:translate(-50%,-50%) rotate(443deg); transition:all 4s;}
   .earch-main:focus-within .earch-border::before{transform:translate(-50%,-50%) rotate(430deg); transition:all 4s;}
-  .earch-imask{position:absolute; pointer-events:none; width:100px; height:16px; top:12px; left:52px;
-          background:linear-gradient(90deg, transparent, #000); z-index:2;}
-  .earch-main:focus-within .earch-imask{display:none;}
-  .earch-pink{position:absolute; pointer-events:none; width:30px; height:20px; top:8px; left:5px;
+  .earch-pink{position:absolute; pointer-events:none; width:30px; height:20px; top:6px; left:5px;
           background:#cf30aa; filter:blur(20px); opacity:.8; transition:all 2s; z-index:2;}
   .earch:hover .earch-pink{opacity:0;}
-  .earch-sicon{position:absolute; left:14px; top:8px; z-index:2; pointer-events:none;}
+  .earch-sicon{position:absolute; left:12px; top:5px; z-index:2; pointer-events:none;}
   .modal button.mx{position:sticky; top:0; float:right; margin:-4px -6px 4px 10px; background:#1c2637; border:1px solid var(--line); border-radius:8px; color:var(--dim); cursor:pointer; font-size:14px; line-height:1; padding:6px 10px; z-index:6;}
   .modal button.mx:hover{color:#fff; border-color:#2b6cb0;}
   .ico{width:20px; height:20px; border-radius:3px; background:#0d1117; flex-shrink:0; align-self:center;}
@@ -309,8 +306,7 @@
     #itemlist .irow{padding:8px 8px; font-size:12.5px; gap:5px;}
     #itemlist .irow .star{padding:2px 6px; font-size:15px;}
     #itemlist .cghead, #itemlist .cgsub{padding-top:8px; padding-bottom:8px; font-size:12px;}
-    #search{font-size:13px; padding-inline:40px 10px;}
-    .earch-sicon{left:12px;}
+    #search{padding-inline:36px 10px;}
     #watchcard h3, #itemcard h3{font-size:14px;}
     #watchlist .wrow{padding:7px 8px; gap:4px 6px;}
     #watchlist .wrow .wname{font-size:13px;}
@@ -463,7 +459,6 @@
             <div class="earch-layer earch-border"></div>
             <div class="earch-main">
               <input id="search" placeholder="搜索物品名稱或 ID…" autocomplete="off">
-              <div class="earch-imask"></div>
               <div class="earch-pink"></div>
               <div class="earch-sicon">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" height="24" fill="none">
