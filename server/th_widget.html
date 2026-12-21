@@ -111,10 +111,10 @@ img{-webkit-user-drag:none; user-select:none;}
 .up{color:var(--up)} .dn{color:var(--dn)} .flat{color:var(--tx2)}
 /* 大盤追踪卡片 */
 .mkcards{display:flex; gap:6px; flex-wrap:wrap; margin-top:6px}
-.mkcards .tile{position:relative; padding-right:18px}
+.mkcards .tile{flex:1 1 45%; position:relative; padding-right:18px}
 .mkrm{position:absolute; top:2px; right:2px; border:none; background:none; color:var(--tx2); cursor:pointer; font-size:11px; line-height:1; padding:3px 5px}
 .mkrm:hover{color:var(--up)}
-.mkadd{flex:0 1 45%; min-width:120px; background:var(--bg3); border:1px dashed var(--line); border-radius:8px; padding:6px 8px; text-align:center; color:var(--tx2); cursor:pointer; font-size:12px; display:flex; align-items:center; justify-content:center}
+.mkadd{flex:1 0 100%; background:var(--bg3); border:1px dashed var(--line); border-radius:8px; padding:6px 8px; text-align:center; color:var(--tx2); cursor:pointer; font-size:12px; display:flex; align-items:center; justify-content:center}
 .mkadd:hover{border-color:var(--ac); color:var(--ac)}
 #mkpopwrap:not(:empty){margin-top:6px}
 .mkpick{width:100%; background:var(--bg3); color:var(--tx); border:1px solid var(--line); border-radius:6px; padding:4px 6px; font-size:12px; font-family:inherit; cursor:pointer}
