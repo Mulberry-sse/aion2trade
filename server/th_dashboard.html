@@ -99,7 +99,10 @@
   #watchlist .wrow .wbell:hover{color:var(--accent);}
   #watchlist .wrow .wbell.has{color:var(--accent);}
   .modalov{position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; z-index:99; align-items:center; justify-content:center;}
-  .modal{background:#141b29; border:1px solid var(--line); border-radius:12px; padding:18px 20px; min-width:300px; max-width:92vw; max-height:92vh; overflow:auto; box-shadow:0 10px 40px rgba(0,0,0,.5);}
+  /* From Uiverse.io by gharsh11032000 - https://uiverse.io/gharsh11032000/bitter-cow-59
+     MIT License, Copyright (c) gharsh11032000 (Harsh Gupta) */
+  /* 弹窗渐变描边 (Uiverse bitter-cow-59) */
+  .modal{background:linear-gradient(#141b29,#141b29) padding-box, linear-gradient(145deg, transparent 35%, #e81cff, #40c9ff) border-box; border:2px solid transparent; border-radius:16px; padding:24px 22px; min-width:300px; max-width:92vw; max-height:92vh; overflow:auto; box-shadow:0 10px 40px rgba(0,0,0,.5);}
   .craftgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));column-gap:4px;}
   .craftmat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;}
   @media(max-width:640px){.craftgrid{grid-template-columns:1fr;}.craftmat{grid-template-columns:1fr;}}
@@ -1423,16 +1426,20 @@ function showAuthModal(){
   const u0 = (localStorage.getItem("th_user")||"").replace(/"/g,"&quot;");
   window._avData = "";
   modal(`<style>
+    /* From Uiverse.io by gharsh11032000 - https://uiverse.io/gharsh11032000/bitter-cow-59
+       MIT License, Copyright (c) gharsh11032000 (Harsh Gupta) */
     .am{display:flex;flex-direction:column;gap:9px;width:236px}
-    .am input{width:100%;box-sizing:border-box;background:#0d1117;border:1px solid var(--line);color:#fff;padding:9px 12px;border-radius:10px;font-size:14px;font-family:inherit;transition:border-color .15s,box-shadow .15s}
-    .am input:focus{outline:none;border-color:#4f8ef7;box-shadow:0 0 0 3px rgba(79,142,247,.18)}
+    .am input{width:100%;box-sizing:border-box;background:transparent;border:1px solid #414141;color:#fff;padding:10px 14px;border-radius:8px;font-size:14px;font-family:inherit;transition:border-color .15s}
+    .am input:focus{outline:none;border-color:#e81cff}
     .amtitle{text-align:center;font-size:17px;font-weight:700;margin:0 0 10px;background:linear-gradient(90deg,#7fb3ff,#c39bff);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:2px}
     .amwrap{position:relative;width:86px;height:86px;margin:4px auto 0;cursor:pointer;border-radius:50%;padding:3px;background:conic-gradient(from 200deg,#4f8ef7,#8b5cf6,#e8b34b,#4f8ef7);transition:transform .15s}
     .amwrap:hover{transform:scale(1.05)}
     .amwrap img,.amwrap .avph{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#0d1117;display:flex;align-items:center;justify-content:center;font-size:30px;color:#8b96a8;border:3px solid #141b29}
     .amcam{position:absolute;right:0;bottom:0;width:26px;height:26px;border-radius:50%;background:#2b6cb0;border:2px solid #141b29;display:flex;align-items:center;justify-content:center;font-size:12px}
     .amtip{text-align:center;color:#8b96a8;font-size:11px;margin:-2px 0 2px}
-    .am .btns button.primary{background:linear-gradient(135deg,#2b6cb0,#4f8ef7);border:none}
+    .am .btns button.primary{background:#313131;border:1px solid #414141;color:#9b9b9b;font-weight:600;transition:background .15s,color .15s}
+    .am .btns button.primary:hover{background:#fff;border-color:#fff;color:#313131}
+    .am button:active{scale:.95}
     .amtabs{display:flex;gap:6px;width:236px;margin:0 auto 12px}
     .amtab{flex:1;padding:8px 0;text-align:center;border-radius:10px;border:1px solid var(--line);background:#0d1117;color:#8b96a8;cursor:pointer;font-size:13px;font-family:inherit;transition:all .15s}
     .amtab:hover{color:#dfe6f1}
@@ -1490,10 +1497,12 @@ window.showResetForm = function(){
   const em0 = ($("ae") && $("ae").value ? $("ae").value : "").replace(/"/g,"&quot;");
   modal(`<style>
     .am{display:flex;flex-direction:column;gap:9px;width:236px}
-    .am input{width:100%;box-sizing:border-box;background:#0d1117;border:1px solid var(--line);color:#fff;padding:9px 12px;border-radius:10px;font-size:14px;font-family:inherit;transition:border-color .15s,box-shadow .15s}
-    .am input:focus{outline:none;border-color:#4f8ef7;box-shadow:0 0 0 3px rgba(79,142,247,.18)}
+    .am input{width:100%;box-sizing:border-box;background:transparent;border:1px solid #414141;color:#fff;padding:10px 14px;border-radius:8px;font-size:14px;font-family:inherit;transition:border-color .15s}
+    .am input:focus{outline:none;border-color:#e81cff}
     .amtitle{text-align:center;font-size:17px;font-weight:700;margin:0 0 2px;background:linear-gradient(90deg,#7fb3ff,#c39bff);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:2px}
-    .am .btns button.primary{background:linear-gradient(135deg,#2b6cb0,#4f8ef7);border:none}
+    .am .btns button.primary{background:#313131;border:1px solid #414141;color:#9b9b9b;font-weight:600;transition:background .15s,color .15s}
+    .am .btns button.primary:hover{background:#fff;border-color:#fff;color:#313131}
+    .am button:active{scale:.95}
   </style>
   <h3 class="amtitle">✦ ${t("reset_title")} ✦</h3>
   <div class="am">
@@ -1589,15 +1598,17 @@ window.showProfile = function(){
   const av = AUTH_AVATAR ? avUrl(AUTH_AVATAR) : "";
   modal(`<style>
     .am{display:flex;flex-direction:column;gap:9px;width:236px}
-    .am input{width:100%;box-sizing:border-box;background:#0d1117;border:1px solid var(--line);color:#fff;padding:9px 12px;border-radius:10px;font-size:14px;font-family:inherit;transition:border-color .15s,box-shadow .15s}
-    .am input:focus{outline:none;border-color:#4f8ef7;box-shadow:0 0 0 3px rgba(79,142,247,.18)}
+    .am input{width:100%;box-sizing:border-box;background:transparent;border:1px solid #414141;color:#fff;padding:10px 14px;border-radius:8px;font-size:14px;font-family:inherit;transition:border-color .15s}
+    .am input:focus{outline:none;border-color:#e81cff}
     .amtitle{text-align:center;font-size:17px;font-weight:700;margin:0 0 2px;background:linear-gradient(90deg,#7fb3ff,#c39bff);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:2px}
     .amwrap{position:relative;width:86px;height:86px;margin:4px auto 0;cursor:pointer;border-radius:50%;padding:3px;background:conic-gradient(from 200deg,#4f8ef7,#8b5cf6,#e8b34b,#4f8ef7);transition:transform .15s}
     .amwrap:hover{transform:scale(1.05)}
     .amwrap img,.amwrap .avph{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#0d1117;display:flex;align-items:center;justify-content:center;font-size:30px;color:#8b96a8;border:3px solid #141b29}
     .amcam{position:absolute;right:0;bottom:0;width:26px;height:26px;border-radius:50%;background:#2b6cb0;border:2px solid #141b29;display:flex;align-items:center;justify-content:center;font-size:12px}
     .amtip{text-align:center;color:#8b96a8;font-size:11px;margin:-2px 0 2px}
-    .am .btns button.primary{background:linear-gradient(135deg,#2b6cb0,#4f8ef7);border:none}
+    .am .btns button.primary{background:#313131;border:1px solid #414141;color:#9b9b9b;font-weight:600;transition:background .15s,color .15s}
+    .am .btns button.primary:hover{background:#fff;border-color:#fff;color:#313131}
+    .am button:active{scale:.95}
     .am input[type=date]{color-scheme:dark;min-width:0;width:100%;box-sizing:border-box}
     .amlab{color:#8b96a8;font-size:12px;text-align:left;margin:2px 0 -3px}
   </style>
