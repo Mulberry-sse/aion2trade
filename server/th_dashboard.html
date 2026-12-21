@@ -337,6 +337,15 @@
 @media (max-width:900px){.gbwrap{flex-wrap:nowrap;justify-content:center;}.gbwrap .glabel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}}
 /* 實驗: 卡片底色與按鈕統一 (#030712) */
 .card,.chartcard,.chip,.adcar,.adsidecard{background:#030712;}
+/* 行動版: 去掉按鈕動效, 彩色描邊恆亮 */
+@media (max-width:900px){
+  #craftbtn,#jinabtn,#feebtn,#brkbtn,#qqbar,#dlbar,#tipbar{transition:none;transform:none;}
+  #craftbtn:hover,#jinabtn:hover,#feebtn:hover,#brkbtn:hover,#qqbar:hover,#dlbar:hover,#tipbar:hover{transform:none;}
+  #craftbtn:active,#jinabtn:active,#feebtn:active,#brkbtn:active,#qqbar:active,#dlbar:active,#tipbar:active{transform:none;}
+  #craftbtn::before,#jinabtn::before,#feebtn::before,#brkbtn::before,#qqbar::before,#dlbar::before,#tipbar::before{opacity:1;transition:none;}
+  .gbwrap{transition:none;}
+  #craftbtn:hover .gbwrap,#jinabtn:hover .gbwrap,#feebtn:hover .gbwrap,#brkbtn:hover .gbwrap,#qqbar:hover .gbwrap,#dlbar:hover .gbwrap,#tipbar:hover .gbwrap{transform:none;}
+}
 </style>
 </head>
 <body>
@@ -3183,7 +3192,7 @@ function qqCopy(el){
 #csfaq summary::-webkit-details-marker{display:none;}
 #csfaq details[open] summary{color:var(--accent);}
 #csfaq .ans{font-size:12px;color:#a9b4c6;line-height:1.7;padding:0 0 10px;white-space:pre-wrap;}
-@media (max-width:600px){ #cspanel{right:10px;bottom:136px;width:calc(100vw - 20px);height:min(60vh,480px);} #csfab{bottom:76px;} }
+@media (max-width:600px){ #cspanel{right:10px;bottom:136px;width:calc(100vw - 20px);height:min(60vh,480px);} #csfab{bottom:76px;} #csinput{font-size:16px;} #adbottom .adclose{right:70px;} }
 </style>
 <button id="csfab" title="在线客服" onclick="csToggle()">💬<span id="csbadge"></span></button>
 <div id="cspanel">
