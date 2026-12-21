@@ -1772,9 +1772,13 @@ function applyLock(){
     /* 只有迷你框且解鎖時才允許拖曳調整 */
     if (w.setResizable) w.setResizable(MINI && !SET.lock);
     /* 軟限制：主頁還原 1.1.1 固定值（即使 resizable 失效也拖不動）；輪播放寬讓使用者自由調整 */
-    if (w.setMinSize && w.setMaxSize){
-      if (MINI){ w.setMinSize({width:300, height:120}); w.setMaxSize({width:900, height:1400}); }
-      else { w.setMinSize({width:390, height:400}); w.setMaxSize({width:390, height:844}); }
+    /* 注意：2.13 的 JS 包裝把普通物件序列化成 {undefined:...} 會被 Rust 拒收（minSize/maxSize 同樣缺失），
+       改直接 invoke 並傳 {Logical:{...}} 標籤形式 */
+    const core = window.__TAURI__ && window.__TAURI__.core;
+    if (core && w.label){
+      const lim = (cmd, mn, mx) => core.invoke(cmd, { label: w.label, value: { Logical: { width: mn, height: mx } } }).catch(()=>{});
+      if (MINI){ lim("plugin:window|set_min_size",300,120); lim("plugin:window|set_max_size",900,1400); }
+      else { lim("plugin:window|set_min_size",390,400); lim("plugin:window|set_max_size",390,844); }
     }
   }
   const b = $("lkbtn");
