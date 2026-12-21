@@ -1534,6 +1534,17 @@ function mkSrvNum(srv, race){
     return m ? m[1] : "";
   }catch(e){ return ""; }
 }
+const PLAT_ORD = ["韓服","臺服","台服","日服","亞服","歐服","北美東","北美西","南美服"];
+function mkBigOrd(n){
+  const p = /[（(]([^）)]*)[）)]/.exec(n||"");
+  const i = PLAT_ORD.indexOf(p ? p[1] : "");
+  const r = ["魔族","天族","跨服專區"].findIndex(x => String(n||"").indexOf(x) === 0);
+  return (i<0?50:i)*10 + (r<0?9:r);
+}
+function mkNumOrd(srv, race){
+  const m = /([魔天])(\d+)/.exec(mkSrvNum(srv, race)||"");
+  return m ? +m[2] : 99;
+}
 function mkNum(v){ return Number(v).toLocaleString("en-US", {maximumFractionDigits:2}); }
 function mkCard(sel){
   if (sel === "ji") return MK.ji ? {v:MK.ji.v, chg:chgHtml(MK.ji.chg)} : null;
@@ -1600,14 +1611,21 @@ function mkRenderAdd(){
   const notIn = a => a.filter(k => !MK.cards.includes(k));
   const facOrd = ["魔族","天族","跨服專區"];
   const facKeys = notIn([...facSet].map(k=>"fac:"+k)).sort((a,b)=>(facOrd.indexOf(a.slice(4))+99)-(facOrd.indexOf(b.slice(4))+99)||a.localeCompare(b,"zh"));
-  const desc = a => notIn(a).sort((x,y)=>(latest[y]||0)-(latest[x]||0));
   let html = `<select id="mkpick" class="mkpick"><option value="">${esc(tr("k_pick"))}</option>`;
   if (!MK.cards.includes("ji")) html += `<option value="ji">${esc(tr("tile_jina1"))}</option>`;
   if (!MK.cards.includes("v")) html += `<option value="v">${esc(tr("k_rate"))}</option>`;
-  const mktNames = Object.keys(MNAME).map(k => MNAME[k]).filter((n,i,a) => a.indexOf(n)===i && !MK.cards.includes("mkt:"+n));
+  const mktNames = Object.keys(MNAME).map(k => MNAME[k]).filter((n,i,a) => a.indexOf(n)===i && n.indexOf("(世界)")>=0 && !MK.cards.includes("mkt:"+n));
   if (mktNames.length) html += `<optgroup label="${esc(tr("tile_avg"))}">` + mktNames.map(n=>`<option value="mkt:${esc(n)}">${esc(n)}</option>`).join("") + `</optgroup>`;
-  html += grp(tr("k_bybig"), desc([...bigSet].map(k=>"big:"+k))) + grp(tr("k_bysrvb"), desc([...sbSet]));
-  html += grp(tr("k_byfac"), facKeys) + grp(tr("k_byreg"), desc([...regSet].map(k=>"reg:"+k))) + grp(tr("k_bysrv"), desc(Object.keys(latest).filter(k=>k.slice(0,4)==="srv:")));
+  const bigKeys = notIn([...bigSet].map(k=>"big:"+k)).sort((a,b)=>mkBigOrd(a.slice(4))-mkBigOrd(b.slice(4))||a.slice(4).localeCompare(b.slice(4),"zh"));
+  const sbKeys = notIn([...sbSet]).sort((a,b)=>{
+    const pa=a.slice(3).split("|"), pb=b.slice(3).split("|");
+    return mkBigOrd(pa[0])-mkBigOrd(pb[0])||mkNumOrd(pa[1],pa[0])-mkNumOrd(pb[1],pb[0])||a.localeCompare(b,"zh");
+  });
+  const regOrd = n => { const i = PLAT_ORD.indexOf(n); return i<0?50:i; };
+  const regKeys = notIn([...regSet].map(k=>"reg:"+k)).sort((a,b)=>regOrd(a.slice(4))-regOrd(b.slice(4)));
+  const srvKeys = notIn(Object.keys(latest).filter(k=>k.slice(0,4)==="srv:")).sort((a,b)=>a.slice(4).localeCompare(b.slice(4),"zh"));
+  html += grp(tr("k_bybig"), bigKeys) + grp(tr("k_bysrvb"), sbKeys);
+  html += grp(tr("k_byfac"), facKeys) + grp(tr("k_byreg"), regKeys) + grp(tr("k_bysrv"), srvKeys);
   html += `</select>`;
   wrap.innerHTML = html;
   wrap.dataset.open = "1";
