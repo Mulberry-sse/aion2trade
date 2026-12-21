@@ -678,6 +678,8 @@ const TR = {
   k_byfac:{t:"種族",c:"种族",e:"Faction",k:"종족"},
   k_byreg:{t:"地區",c:"地区",e:"Region",k:"지역"},
   k_bysrv:{t:"伺服器",c:"服务器",e:"Server",k:"서버"},
+  k_bybig:{t:"種族・平台",c:"种族・平台",e:"Race + platform",k:"종족・플랫폼"},
+  k_bysrvb:{t:"平台・區服",c:"平台・区服",e:"Platform + server",k:"플랫폼・서버"},
   k_addcard:{t:"添加卡片",c:"添加卡片",e:"Add card",k:"카드 추가"},
   k_pick:{t:"選擇要追蹤的走勢…",c:"选择要追踪的走势…",e:"Pick a series to track…",k:"추적할 시세를 선택…"},
   k_accum:{t:"K線數據累積中，稍後即顯示。",c:"K线数据累积中，稍后即显示。",e:"Candle data is accumulating…",k:"캔들 데이터를 축적 중입니다…"},
@@ -1504,6 +1506,8 @@ function mkVal(s, sel){
   if (!s) return null;
   if (sel === "v") return s.v || null;
   const i = sel.indexOf(":"), g = sel.slice(0, i), k = sel.slice(i+1);
+  if (g === "big") return (s.big && s.big[k]) || null;
+  if (g === "sb"){ const p = k.split("|"), o = s.srvbig && s.srvbig[p[0]]; return (o && o[p[1]]) || null; }
   const o = g === "fac" ? s.fac : g === "reg" ? s.reg : s.srv;
   return (o && o[k]) || null;
 }
@@ -1511,7 +1515,24 @@ function mkLabel(sel){
   if (sel === "v") return tr("k_rate");
   if (sel === "ji") return tr("tile_jina1");
   if (sel.slice(0,4) === "mkt:") return sel.slice(4) + "・" + tr("tile_avg");
+  if (sel.slice(0,4) === "big:") return sel.slice(4);
+  if (sel.slice(0,3) === "sb:"){
+    const p = sel.slice(3).split("|");
+    const num = mkSrvNum(p[1], p[0]);
+    return p[0].replace("（","").replace("）","") + "・" + (num || p[1]);
+  }
   const i = sel.indexOf(":"); return sel.slice(i+1);
+}
+/* 區服編號後綴 (魔14/天14): 由 META.regions + 市場全名解析, 供卡片標籤用 */
+function mkSrvNum(srv, race){
+  try{
+    const f = String(race).slice(0,1) === "魔" ? "M" : "T";
+    const r = ((META && META.regions) || []).find(x => x.f === f && (x.n === srv || String(x.n||"").indexOf(srv + " ") === 0 || String(x.n||"").indexOf(srv + "　") === 0));
+    if (!r) return "";
+    let m = /([魔天]\d+)(?:服|區)?\s*$/.exec(r.n || "");
+    if (!m) m = /([魔天]\d+)(?:服|區)?\s*$/.exec(MNAME[r.sid] || MNAME[String(r.sid)] || "");
+    return m ? m[1] : "";
+  }catch(e){ return ""; }
 }
 function mkNum(v){ return Number(v).toLocaleString("en-US", {maximumFractionDigits:2}); }
 function mkCard(sel){
@@ -1561,13 +1582,19 @@ function mkChg(sel){
 function mkCloseAdd(){ const w=$("mkpopwrap"); if(w){ w.innerHTML=""; w.dataset.open=""; } }
 function mkOpenAdd(){
   const wrap = $("mkpopwrap"); if (!wrap) return;
-  if (wrap.dataset.open){ mkCloseAdd(); return; }
+  if (wrap.dataset.open) mkCloseAdd(); else mkRenderAdd();
+}
+function mkRenderAdd(){
+  const wrap = $("mkpopwrap"); if (!wrap) return;
+  try{
   const latest = {};
-  const facSet = new Set(), regSet = new Set();
+  const facSet = new Set(), regSet = new Set(), bigSet = new Set(), sbSet = new Set();
   for (const s of (MK.hist||[])){
     for (const k in (s.fac||{})) facSet.add(k);
     for (const k in (s.reg||{})) regSet.add(k);
     for (const k in (s.srv||{})) latest["srv:"+k] = s.srv[k];
+    for (const k in (s.big||{})){ bigSet.add(k); latest["big:"+k] = s.big[k]; }
+    for (const b in (s.srvbig||{})) for (const k in (s.srvbig[b])){ const v = "sb:"+b+"|"+k; sbSet.add(v); latest[v] = s.srvbig[b][k]; }
   }
   const grp = (title, keys) => keys.length ? `<optgroup label="${esc(title)}">` + keys.map(k=>`<option value="${esc(k)}">${esc(mkLabel(k))}</option>`).join("") + `</optgroup>` : "";
   const notIn = a => a.filter(k => !MK.cards.includes(k));
@@ -1579,23 +1606,30 @@ function mkOpenAdd(){
   if (!MK.cards.includes("v")) html += `<option value="v">${esc(tr("k_rate"))}</option>`;
   const mktNames = Object.keys(MNAME).map(k => MNAME[k]).filter((n,i,a) => a.indexOf(n)===i && !MK.cards.includes("mkt:"+n));
   if (mktNames.length) html += `<optgroup label="${esc(tr("tile_avg"))}">` + mktNames.map(n=>`<option value="mkt:${esc(n)}">${esc(n)}</option>`).join("") + `</optgroup>`;
-  html += grp(tr("k_byfac"), facKeys) + grp(tr("k_byreg"), desc([...regSet].map(k=>"reg:"+k))) + grp(tr("k_bysrv"), desc(Object.keys(latest)));
+  html += grp(tr("k_bybig"), desc([...bigSet].map(k=>"big:"+k))) + grp(tr("k_bysrvb"), desc([...sbSet]));
+  html += grp(tr("k_byfac"), facKeys) + grp(tr("k_byreg"), desc([...regSet].map(k=>"reg:"+k))) + grp(tr("k_bysrv"), desc(Object.keys(latest).filter(k=>k.slice(0,4)==="srv:")));
   html += `</select>`;
   wrap.innerHTML = html;
   wrap.dataset.open = "1";
   $("mkpick").onchange = function(){
     if (!this.value) return;
-    MK.cards.push(this.value); mkSaveCards(); mkDraw(); mkOpenAdd();
+    MK.cards.push(this.value); mkSaveCards(); mkDraw(); mkRenderAdd();
   };
+  }catch(e){ wrap.innerHTML = `<div style="font-size:11px;color:#e06c75;padding:4px 6px">picker err: ${esc(String((e&&e.message)||e))}</div>`; }
 }
 async function loadKline(){
   if (!MK.hist || Date.now()-MK.histAt > 60000){
     const d = await j("/api/jina_hist");
-    MK.hist = (d && Array.isArray(d.hist)) ? d.hist : [];
+    MK.hist = (d && Array.isArray(d.hist)) ? d.hist.map(s => {
+      /* 伺服器端分組可能是配對陣列或物件, 統一成物件方便取值 */
+      const obj = o => { if (!o) return {}; if (Array.isArray(o)){ const r = {}; for (const it of o) if (Array.isArray(it)) r[it[0]] = it[1]; return r; } return o; };
+      const nobj = o => { const r = {}; const m = obj(o); for (const k in m) r[k] = obj(m[k]); return r; };
+      return Object.assign({}, s, {fac: obj(s.fac), reg: obj(s.reg), srv: obj(s.srv), big: obj(s.big), srvbig: nobj(s.srvbig)});
+    }) : [];
     MK.histAt = Date.now();
   }
   mkDraw();
-  if ($("mkpopwrap").dataset.open) mkOpenAdd();
+  if ($("mkpopwrap").dataset.open) mkRenderAdd();   /* 刷新選項列表, 但不能用 toggle 的 mkOpenAdd */
 }
 $("mkcards").addEventListener("click", e => {
   const rm = e.target.closest("[data-rm]");
