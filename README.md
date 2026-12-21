@@ -79,7 +79,7 @@ CSV 表头样例见 [`docs/sample_price_history_all.csv`](docs/sample_price_hist
 
 桌面浮窗版（Windows, Tauri）：置顶小窗盯盘 + 打造计算器 + 突7模拟器。
 
-> 安装包：[`desktop/Aion2trade_1.1.4_x64-setup.exe`](desktop/Aion2trade_1.1.4_x64-setup.exe)（v1.1.4，约 1.9 MB）
+> 安装包：[`desktop/Aion2trade_1.1.6_x64-setup.exe`](desktop/Aion2trade_1.1.6_x64-setup.exe)（v1.1.6，约 1.9 MB）
 
 ## 数据与致谢
 
