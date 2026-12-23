@@ -748,6 +748,7 @@ const CAT = {
   "消耗品":{t:"消耗品", c:"消耗品", e:"Consumables", k:"소모품"},
   "外觀":{t:"外觀", c:"外观", e:"Cosmetics", k:"외형"},
   "領地":{t:"領地", c:"领地", e:"Housing", k:"영지"},
+  "寵物":{t:"寵物", c:"宠物", e:"Pets", k:"펫"},
   "其他":{t:"其他", c:"其他", e:"Misc", k:"기타"},
   "未分類":{t:"未分類", c:"未分类", e:"Uncategorized", k:"미분류"},
 };
@@ -790,6 +791,11 @@ const SUB = {
   "室內設計":{t:"室內設計", c:"室内设计", e:"Interior Design", k:"실내 디자인"},
   "家具":{t:"家具", c:"家具", e:"Furniture", k:"가구"},
   "造景":{t:"造景", c:"造景", e:"Landscaping", k:"조경"},
+  "印章":{t:"印章", c:"印章", e:"Seals", k:"인장"},
+  "胸針":{t:"胸針", c:"胸针", e:"Brooches", k:"브로치"},
+  "糖果":{t:"糖果", c:"糖果", e:"Candy", k:"사탕"},
+  "時間補充券":{t:"時間補充券", c:"时间补充券", e:"Time Tickets", k:"시간 충전권"},
+  "寵物":{t:"寵物", c:"宠物", e:"Pets", k:"펫"},
   "其他":{t:"其他", c:"其他", e:"Misc", k:"기타"},
   "防具":{t:"防具", c:"防具", e:"Outfits", k:"의상"},
   "未分類":{t:"未分類", c:"未分类", e:"Uncategorized", k:"미분류"},
@@ -826,7 +832,7 @@ let cur = {key:null, sid:70, sid2:null, hours:24, bucket:1800, redUp:true, mode:
 let MKTYPE = (()=>{ try{ return localStorage.getItem("th_mkttype")==="exch" ? "exch" : "ah"; }catch(e){ return "ah"; } })();
 const UP="#f87171", DN="#35b8a5", GRIDC="#1c2637", TXT="#9aa5b8";
 const CGROUP_ORDER = ["武器","防具","飾品","消耗品","外觀","領地","其他"];
-const CAT_COLOR = {"__ALL__":"#f7b731","武器":"#ff7a59","防具":"#42a5f5","飾品":"#c77dff","消耗品":"#42d6a4","外觀":"#ff6bb5","領地":"#a3e635","其他":"#9aa5b8","未分類":"#b9c4d6"};
+const CAT_COLOR = {"__ALL__":"#f7b731","武器":"#ff7a59","防具":"#42a5f5","飾品":"#c77dff","消耗品":"#42d6a4","外觀":"#ff6bb5","領地":"#a3e635","寵物":"#26c6da","其他":"#9aa5b8","未分類":"#b9c4d6"};
 const GRADE_ORDER = ["Special","Mythic","Epic","Unique","Legend","Rare","Common"];
 const cgOpen = new Set();
 const cgSubOpen = new Set();
