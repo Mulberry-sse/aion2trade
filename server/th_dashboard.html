@@ -68,6 +68,10 @@
   #dlbar,#tipbar{display:flex;align-items:center;justify-content:center;gap:6px;background:#141c2b;border:1px solid #2a3a55;border-radius:10px;padding:9px 10px;font-size:12.5px;color:var(--txt);cursor:pointer;user-select:none;text-decoration:none;}
   #dlbar:hover,#tipbar:hover{border-color:var(--accent);}
   #dlbar b{color:var(--accent);font-family:Consolas,monospace;}
+  /* 左欄小條收緊間距+禁止換行: 自選清單變多→左欄出滾動條→內容寬少8px, 避免gbwrap換行把下載欄撑高 */
+  #qqbar,#dlbar,#tipbar{font-size:12px; padding:9px 8px; gap:5px;}
+  #qqbar .gbwrap,#dlbar .gbwrap,#tipbar .gbwrap{flex-wrap:nowrap;}
+  #qqbar .gbwrap>span:first-child,#dlbar .gbwrap>span:first-child,#tipbar .gbwrap>span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   #tipbar .gbwrap>span:first-child{color:#ff7fa3;font-weight:700;}
   #craftbtn{width:100%; background:var(--panel); color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:8px 12px; cursor:pointer; font-size:13px; text-align:left;}
   #craftbtn:hover{border-color:#2b6cb0;}
@@ -120,10 +124,13 @@
   *::-webkit-scrollbar-thumb{background:#2e3a52; border-radius:4px;}
   *::-webkit-scrollbar-thumb:hover{background:#46587e;}
   *::-webkit-scrollbar-corner{background:transparent;}
-  main{display:flex; gap:12px; padding:12px 16px; align-items:flex-start;}
+  main{display:flex; flex-wrap:wrap; gap:12px; padding:12px 16px; align-items:flex-start;}
   /* 左右/上下留 4-8px 內邊距(負 margin 抵消), 避免按鈕懸停放大時被滾動容器裁切 */
+  /* overscroll-behavior:contain 阻斷滾輪鏈傳: 左欄滾到頂/底後繼續滾不再带动整個頁面(右欄)滾動 */
   aside{width:286px; padding:4px 8px; margin:-4px -8px; flex:none; display:flex; flex-direction:column; gap:12px;
-        position:sticky; top:64px; max-height:calc(100vh - 80px); overflow-y:auto;}
+        position:sticky; top:64px; max-height:calc(100vh - 80px); overflow-y:auto; overscroll-behavior:contain;}
+  /* 左欄子卡片不可被 flex 壓縮: 內容超高時應讓 aside 內部滾動, 而非把卡片壓扁裁切 (自選清單變多時顯示不全) */
+  aside>*{flex-shrink:0;}
   #itemcard{width:270px; flex:none;}
   .card{background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden;}
   .card h3{font-size:13px; color:var(--dim); padding:8px 12px; border-bottom:1px solid var(--line); font-weight:600;}
@@ -282,7 +289,10 @@
   td{padding:6px 12px; border-bottom:1px solid #1a2334; font-family:Consolas,monospace;}
   tr:hover td{background:#161f2f;}
   .empty{padding:18px; color:var(--dim); text-align:center;}
-  footer{color:var(--dim); font-size:11px; padding:4px 18px 14px;}
+  /* footer 移入 main 內作整行 flex 項; #adsp 係底部廣告嘅佔位 spacer (main 內容盒的一部分,
+     唔可以用 main padding-bottom —— sticky 包含塊係 main 內容盒, padding 會把左欄捲到底時往上推) */
+  footer{color:var(--dim); font-size:11px; padding:4px 18px 14px; flex:none; width:100%;}
+  #adsp{display:none; width:100%; flex:none;}
 
   /* ===== 手機/窄螢幕適配 ===== */
   @media (max-width:900px){
@@ -344,6 +354,7 @@
     main{display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:8px; align-items:start;
       grid-template-areas:"chips chips" "jhk jhk" "watch watch" "chart chart" "sales sales" "qq dl";}
     aside, section{display:contents;}
+    footer,#adsp{grid-column:1/-1;}
     #qqbar{grid-area:qq;}
     #dlbar{grid-area:dl;}
     #chips{grid-area:chips; gap:4px; grid-template-columns:repeat(3,minmax(0,1fr));}
@@ -415,7 +426,9 @@
   #adbottom.adcar{box-shadow:0 10px 34px rgba(0,0,0,.5);}
   .adclose{position:absolute;right:8px;top:8px;z-index:5;width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.55);color:#fff;font-size:15px;line-height:1;cursor:pointer;}
   .adclose:hover{background:rgba(0,0,0,.8);}
-  body.adfloat{padding-bottom:186px;}
+  /* 預留底部廣告空間: 用 main 內的 #adsp spacer 而非 body/main 的 padding,
+     否則包含塊底緣與文件底緣的差距會把 sticky 左欄捲到底時往上推 */
+  body.adfloat #adsp{display:block; height:186px;}
   .adtrack{position:relative;height:150px;}
   .adslide{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .35s;}
   .adslide.on{opacity:1;pointer-events:auto;}
@@ -431,7 +444,7 @@
   .adsidecard img{width:100%;display:block;}
   .adsidecard video{width:100%;display:block;max-height:170px;background:#000;}
   .adsidecard .adcapt{padding:6px 10px;font-size:12.5px;color:var(--txt);}
-  @media (max-width:860px){ .adtrack{height:100px;} .adph{font-size:13px;} body.adfloat{padding-bottom:132px;} }
+  @media (max-width:860px){ .adtrack{height:100px;} .adph{font-size:13px;} body.adfloat #adsp{height:132px;} }
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/logo_icon.png">
@@ -572,9 +585,10 @@
       </div>
     </div>
   </section>
+  <footer id="footline"></footer>
+  <div id="adsp"></div>
 </main>
 <div id="adbottom" style="display:none"></div>
-<footer id="footline"></footer>
 <script>
 /* ================= i18n ================= */
 const LANGS = [["zhTW","繁中"],["en","EN"],["ko","한국어"]];
