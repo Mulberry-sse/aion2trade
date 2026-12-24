@@ -6,7 +6,7 @@
 >
 > 零第三方依赖 · 纯 Python 标准库单文件后端 · PWA · 桌面浮窗
 
-[在线演示](http://8.134.99.145:8787/) ｜ [演示视频](docs/demo.mp4) ｜ [桌面版下载](#桌面版) ｜ ⭐ [给个 Star](https://github.com/Mulberry-sse/aion2trade)
+[在线演示](https://aion2trade.asia/) ｜ [演示视频](docs/demo.mp4) ｜ [桌面版下载](#桌面版) ｜ ⭐ [给个 Star](https://github.com/Mulberry-sse/aion2trade)
 
 ## 这是什么
 
@@ -84,7 +84,7 @@ CSV 表头样例见 [`docs/sample_price_history_all.csv`](docs/sample_price_hist
 
 桌面浮窗版（Windows, Tauri）：置顶小窗盯盘 + 打造计算器 + 突7模拟器。
 
-> 安装包：[`desktop/Aion2trade_1.1.7_x64-setup.exe`](desktop/Aion2trade_1.1.7_x64-setup.exe)（v1.1.7，约 1.9 MB）
+> 安装包：[`desktop/Aion2trade_1.1.8_x64-setup.exe`](desktop/Aion2trade_1.1.8_x64-setup.exe)（v1.1.8，约 1.9 MB）
 >
 > 已安装的应用可在应用内检查在线升级（Tauri v2）
 
