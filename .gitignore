@@ -9,6 +9,10 @@ server/jwt*.txt
 server/_ipcheck/
 server/__pycache__/
 
+# 商業核心 (私有, 不入仓库): build_full.py 把 th_core_blocks.py 注入外殼版 th_dashboard.py 合成完整版
+server/th_core_blocks.py
+server/th_dashboard_full.py
+
 # Python
 __pycache__/
 *.pyc

@@ -77,8 +77,8 @@
   #craftbtn:hover{border-color:#2b6cb0;}
   #jinabtn{width:100%; background:var(--panel); color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:8px 12px; cursor:pointer; font-size:13px; text-align:left;}
   #jinabtn:hover{border-color:#2b6cb0;}
-  #brkbtn{width:100%; background:var(--panel); color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:8px 12px; cursor:pointer; font-size:13px; text-align:left;}
-  #brkbtn:hover{border-color:#2b6cb0;}
+  #brkbtn,#arcbtn{width:100%; background:var(--panel); color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:8px 12px; cursor:pointer; font-size:13px; text-align:left;}
+  #brkbtn:hover,#arcbtn:hover{border-color:#2b6cb0;}
   #brkcard .bk-intro{background:rgba(126,224,166,.06); border:1px solid rgba(126,224,166,.30); border-radius:8px; padding:8px 12px; font-size:12px; color:var(--dim); line-height:1.8; margin-bottom:14px;}
   #brkcard .bk-intro b{color:var(--txt);}
   #brkcard .bk-row{display:grid; grid-template-columns:86px 1fr; gap:10px; align-items:center; margin-bottom:10px;}
@@ -163,6 +163,8 @@
   .modal{background:linear-gradient(#141b29,#141b29) padding-box, linear-gradient(145deg, #e81cff, #40c9ff) border-box; border:2px solid transparent; border-radius:16px; min-width:300px; max-width:92vw; overflow:hidden; box-shadow:0 10px 40px rgba(0,0,0,.5);}
   /* 滾動放內層, 避免滾動條壓在圓角邊框上溢出 */
   .mscroll{overflow-y:auto; overflow-x:hidden; max-height:calc(92vh - 4px); padding:24px 22px;}
+  .arctbl td,.arctbl th{white-space:nowrap; vertical-align:top;}
+  .arctbl td.poolcell{white-space:normal; min-width:320px; line-height:1.6;}
   .craftgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));column-gap:4px;}
   .craftmat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;}
   @media(max-width:640px){.craftgrid{grid-template-columns:1fr;}.craftmat{grid-template-columns:1fr;}}
@@ -336,8 +338,9 @@
     #tipbar{grid-area:5/1/6/3; width:100%; min-width:0; border-radius:6px; padding:8px; font-size:14px;}
     #feebtn{display:block; grid-area:6/1/7/2; width:100%; min-width:0; background:var(--panel); color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:8px; font-size:14px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
     #feebtn .gdim{display:none;}
-    #brkbtn{display:block; grid-area:6/2/7/3; width:100%; min-width:0; background:var(--panel); color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:8px; font-size:14px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-    #brkbtn .gdim{display:none;}
+    #brkbtn,#arcbtn{display:block; grid-area:6/2/7/3; width:100%; min-width:0; background:var(--panel); color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:8px; font-size:14px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+    #brkbtn .gdim,#arcbtn .gdim{display:none;}
+    #arcbtn{display:block; grid-area:7/1/8/3; width:100%; min-width:0;}
     .chk{grid-area:1/2; justify-self:end; align-self:center;}
     #mkttype{grid-area:3/1/4/3; justify-self:stretch; width:100%; display:grid; grid-template-columns:1fr 1fr; gap:0;}
     #mkttype button{min-width:0; padding:8px 4px; white-space:nowrap;}
@@ -456,26 +459,26 @@
 /* ===== 左欄按鈕：懸停漸變光暈描邊 ===== */
 /* From Uiverse.io by ParasSalunke - https://uiverse.io/ParasSalunke/selfish-dolphin-96 */
 /* MIT License, Copyright (c) ParasSalunke (Paras Nitin Salunke) */
-#craftbtn,#jinabtn,#feebtn,#brkbtn,#qqbar,#dlbar,#tipbar{position:relative;z-index:0;background:#030712 !important;border:none !important;border-radius:12px !important;box-shadow:0 25px 50px -12px rgba(24,24,27,.55);transition:transform .3s ease-in-out;}
-#craftbtn:hover,#jinabtn:hover,#feebtn:hover,#brkbtn:hover,#qqbar:hover,#dlbar:hover,#tipbar:hover{transform:scale(1.05);}
-#craftbtn:active,#jinabtn:active,#feebtn:active,#brkbtn:active,#qqbar:active,#dlbar:active,#tipbar:active{transform:scale(.95);}
-#craftbtn::before,#jinabtn::before,#feebtn::before,#brkbtn::before,#qqbar::before,#dlbar::before,#tipbar::before{content:"";position:absolute;inset:0;border-radius:12px;background:linear-gradient(90deg,#2dd4bf,#3b82f6,#a855f7);opacity:1;z-index:-2;}
+#craftbtn,#jinabtn,#feebtn,#brkbtn,#arcbtn,#qqbar,#dlbar,#tipbar{position:relative;z-index:0;background:#030712 !important;border:none !important;border-radius:12px !important;box-shadow:0 25px 50px -12px rgba(24,24,27,.55);transition:transform .3s ease-in-out;}
+#craftbtn:hover,#jinabtn:hover,#feebtn:hover,#brkbtn:hover,#arcbtn:hover,#qqbar:hover,#dlbar:hover,#tipbar:hover{transform:scale(1.05);}
+#craftbtn:active,#jinabtn:active,#feebtn:active,#brkbtn:active,#arcbtn:active,#qqbar:active,#dlbar:active,#tipbar:active{transform:scale(.95);}
+#craftbtn::before,#jinabtn::before,#feebtn::before,#brkbtn::before,#arcbtn::before,#qqbar::before,#dlbar::before,#tipbar::before{content:"";position:absolute;inset:0;border-radius:12px;background:linear-gradient(90deg,#2dd4bf,#3b82f6,#a855f7);opacity:1;z-index:-2;}
 
-#craftbtn::after,#jinabtn::after,#feebtn::after,#brkbtn::after,#qqbar::after,#dlbar::after,#tipbar::after{content:"";position:absolute;inset:1px;border-radius:11px;background:#030712;z-index:-1;}
+#craftbtn::after,#jinabtn::after,#feebtn::after,#brkbtn::after,#arcbtn::after,#qqbar::after,#dlbar::after,#tipbar::after{content:"";position:absolute;inset:1px;border-radius:11px;background:#030712;z-index:-1;}
 .gbwrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap;transition:transform .5s;}
-#craftbtn:hover .gbwrap,#jinabtn:hover .gbwrap,#feebtn:hover .gbwrap,#brkbtn:hover .gbwrap,#qqbar:hover .gbwrap,#dlbar:hover .gbwrap,#tipbar:hover .gbwrap{transform:translateX(4px);}
+#craftbtn:hover .gbwrap,#jinabtn:hover .gbwrap,#feebtn:hover .gbwrap,#brkbtn:hover .gbwrap,#arcbtn:hover .gbwrap,#qqbar:hover .gbwrap,#dlbar:hover .gbwrap,#tipbar:hover .gbwrap{transform:translateX(4px);}
 .glabel{min-width:0;}
 @media (max-width:900px){.gbwrap{flex-wrap:nowrap;justify-content:center;}.gbwrap .glabel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}}
 /* 實驗: 卡片底色與按鈕統一 (#030712) */
 .card,.chartcard,.chip,.adcar,.adsidecard{background:#030712;}
 /* 行動版: 去掉按鈕動效, 彩色描邊恆亮 */
 @media (max-width:900px){
-  #craftbtn,#jinabtn,#feebtn,#brkbtn,#qqbar,#dlbar,#tipbar{transition:none;transform:none;}
-  #craftbtn:hover,#jinabtn:hover,#feebtn:hover,#brkbtn:hover,#qqbar:hover,#dlbar:hover,#tipbar:hover{transform:none;}
-  #craftbtn:active,#jinabtn:active,#feebtn:active,#brkbtn:active,#qqbar:active,#dlbar:active,#tipbar:active{transform:none;}
-  #craftbtn::before,#jinabtn::before,#feebtn::before,#brkbtn::before,#qqbar::before,#dlbar::before,#tipbar::before{opacity:1;transition:none;}
+  #craftbtn,#jinabtn,#feebtn,#brkbtn,#arcbtn,#qqbar,#dlbar,#tipbar{transition:none;transform:none;}
+  #craftbtn:hover,#jinabtn:hover,#feebtn:hover,#brkbtn:hover,#arcbtn:hover,#qqbar:hover,#dlbar:hover,#tipbar:hover{transform:none;}
+  #craftbtn:active,#jinabtn:active,#feebtn:active,#brkbtn:active,#arcbtn:active,#qqbar:active,#dlbar:active,#tipbar:active{transform:none;}
+  #craftbtn::before,#jinabtn::before,#feebtn::before,#brkbtn::before,#arcbtn::before,#qqbar::before,#dlbar::before,#tipbar::before{opacity:1;transition:none;}
   .gbwrap{transition:none;}
-  #craftbtn:hover .gbwrap,#jinabtn:hover .gbwrap,#feebtn:hover .gbwrap,#brkbtn:hover .gbwrap,#qqbar:hover .gbwrap,#dlbar:hover .gbwrap,#tipbar:hover .gbwrap{transform:none;}
+  #craftbtn:hover .gbwrap,#jinabtn:hover .gbwrap,#feebtn:hover .gbwrap,#brkbtn:hover .gbwrap,#arcbtn:hover .gbwrap,#qqbar:hover .gbwrap,#dlbar:hover .gbwrap,#tipbar:hover .gbwrap{transform:none;}
 }
 </style>
 </head>
@@ -503,7 +506,7 @@
 </header>
 <main>
   <aside>
-    <div id="craftbar"><button id="craftbtn" onclick="openCraft()"><span class="gbwrap"><img class="tico" src="/ui_icons/calculator.png" alt=""><span class="glabel">打造計算機</span><span class="gdim" style="color:var(--dim);font-size:11px;">材料最低價加總</span></span></button><button id="jinabtn" onclick="openJina()"><span class="gbwrap"><img class="tico" src="/ui_icons/money_bag.png" alt=""><span class="glabel">基納比價</span><span class="gdim" style="color:var(--dim);font-size:11px;">多平台換算比價</span></span></button><button id="feebtn" onclick="openFee()"><span class="gbwrap"><img class="tico" src="/ui_icons/coins.png" alt=""><span class="glabel">手續費計算機</span><span class="gdim" style="color:var(--dim);font-size:11px;">上架2% + 世界20% / 本地10%</span></span></button><button id="brkbtn" onclick="openBrk()"><span class="gbwrap"><img class="tico" src="/ui_icons/weapon.png" alt=""><span class="glabel">突7模擬器</span><span class="gdim" style="color:var(--dim);font-size:11px;">5→7 造價模擬·娛樂向</span></span></button></div>
+    <div id="craftbar"><button id="craftbtn" onclick="openCraft()"><span class="gbwrap"><img class="tico" src="/ui_icons/calculator.png" alt=""><span class="glabel">打造計算機</span><span class="gdim" style="color:var(--dim);font-size:11px;">材料最低價加總</span></span></button><button id="jinabtn" onclick="openJina()"><span class="gbwrap"><img class="tico" src="/ui_icons/money_bag.png" alt=""><span class="glabel">基納比價</span><span class="gdim" style="color:var(--dim);font-size:11px;">多平台換算比價</span></span></button><button id="feebtn" onclick="openFee()"><span class="gbwrap"><img class="tico" src="/ui_icons/coins.png" alt=""><span class="glabel">手續費計算機</span><span class="gdim" style="color:var(--dim);font-size:11px;">上架2% + 世界20% / 本地10%</span></span></button><button id="brkbtn" onclick="openBrk()"><span class="gbwrap"><img class="tico" src="/ui_icons/weapon.png" alt=""><span class="glabel">突7模擬器</span><span class="gdim" style="color:var(--dim);font-size:11px;">5→7 造價模擬·娛樂向</span></span></button><button id="arcbtn" onclick="openArc()"><span class="gbwrap"><img class="tico" src="/ui_icons/star.png" alt=""><span class="glabel">主神祈願模擬器</span><span class="gdim" style="color:var(--dim);font-size:11px;">阿爾卡那祈願·娛樂向</span></span></button></div>
     <div id="qqbar" onclick="qqCopy(this)" title="點擊複製群號, 到 QQ 群搜索加入"><span class="gbwrap"><span>🐧 QQ交流群</span><b class="qqnum">1138195531</b><span class="qqhint" style="color:var(--dim);">點擊複製</span></span></div>
     <a id="tipbar" href="https://ifdian.net/a/aion2trade" target="_blank" rel="noopener" onclick="return openTips(event)" title="查看最近打賞 / 到愛發電打賞本站"><span class="gbwrap"><span>☕ 打賞本站</span><span style="color:var(--dim);">愛發電</span></span></a>
     <a id="dlbar" href="/update/Aion2trade-setup.exe" download title="下載 Windows 桌面版（自動在線升級）"><span class="gbwrap"><span>🖥️ 下載 Aion2trade 桌面版</span><b id="dlver"></b><span class="qqhint" style="color:var(--dim);">約2MB</span></span></a>
@@ -1555,6 +1558,7 @@ function renderAuth(){
   $("authgrp").innerHTML = AUTH_USER
     ? `<button id="authbtn" title="${t("auth_title")}">${AUTH_AVATAR?`<img src="${AUTH_AVATAR}?v=${AUTH_AVTS}" style="width:18px;height:18px;border-radius:50%;object-fit:cover;vertical-align:-4px;margin-right:5px;border:1px solid rgba(255,255,255,.25)">`:"👤"} ${String(AUTH_NICK||AUTH_USER).replace(/</g,"&lt;")}</button>`
     : `<button id="authbtn">${t("login")}</button>`;
+  try{ if (typeof arcRecRefresh === "function") arcRecRefresh(); }catch(e){}
 }
 function avUrl(a){ return a ? (a + "?v=" + AUTH_AVTS) : ""; }
 window.pickAvatar = function(){
@@ -1748,6 +1752,7 @@ window.doAuth = async function(mode){
   renderAuth(); closeModal();
   syncAccountWatch();
   restoreAuth();   /* 补拉生日/邮箱 */
+  if (window._arcPending){ window._arcPending = false; try{ openArc(true); arcSaveRec(); }catch(e){} }
 };
 function showUserMenu(){
   modal(`<div style="display:flex;flex-direction:column;align-items:center;gap:8px;min-width:200px">
@@ -1907,7 +1912,7 @@ const ALERTS = JSON.parse(localStorage.getItem("th_alerts")||"{}");
 const alertFired = {};
 let alertQueue = [];
 function saveAlerts(){ localStorage.setItem("th_alerts", JSON.stringify(ALERTS)); }
-window.modal = function(html){ $("modalbox").innerHTML = '<div class="mscroll">'+html+'</div>'; $("modalov").style.display = "flex"; };
+window.modal = function(html, w){ const b = $("modalbox"); b.style.width = w ? "min(" + w + ", 92vw)" : ""; b.innerHTML = '<div class="mscroll">'+html+'</div>'; $("modalov").style.display = "flex"; };
 window.closeModal = function(){ $("modalov").style.display = "none"; };
 window.setAlert = function(key){
   const info = WATCHINFO.find(w=>String(w.key)===String(key));
@@ -2477,8 +2482,8 @@ async function init(){
   $("search").oninput = e=>renderItems(e.target.value);
   window.addEventListener("resize", ()=>chart&&chart.resize());
   // 手機版: 打造計算機/基納比價/打賞/手續費按鈕移到頂部控件區並排; 還原桌面版時移回原位
-  const _cbtn = $("craftbtn"), _jbtn = $("jinabtn"), _fbtn = $("feebtn"), _xbtn = $("brkbtn"), _tbtn = $("tipbar"), _chome = $("craftbar"), _mqm = window.matchMedia("(max-width:900px)");
-  const placeCraft = ()=>{ if (_mqm.matches){ const dest = document.querySelector("header .controls"); dest.appendChild(_cbtn); dest.appendChild(_jbtn); dest.appendChild(_fbtn); dest.appendChild(_xbtn); dest.appendChild(_tbtn); } else { _chome.appendChild(_cbtn); _chome.appendChild(_jbtn); _chome.appendChild(_fbtn); _chome.appendChild(_xbtn); $("dlbar").before(_tbtn); } };
+  const _cbtn = $("craftbtn"), _jbtn = $("jinabtn"), _fbtn = $("feebtn"), _xbtn = $("brkbtn"), _abtn = $("arcbtn"), _tbtn = $("tipbar"), _chome = $("craftbar"), _mqm = window.matchMedia("(max-width:900px)");
+  const placeCraft = ()=>{ if (_mqm.matches){ const dest = document.querySelector("header .controls"); dest.appendChild(_cbtn); dest.appendChild(_jbtn); dest.appendChild(_fbtn); dest.appendChild(_xbtn); dest.appendChild(_abtn); dest.appendChild(_tbtn); } else { _chome.appendChild(_cbtn); _chome.appendChild(_jbtn); _chome.appendChild(_fbtn); _chome.appendChild(_xbtn); _chome.appendChild(_abtn); $("dlbar").before(_tbtn); } };
   _mqm.addEventListener("change", placeCraft); placeCraft();
   feeCalc($("feecardbody"), "d_");
   renderWatch();
@@ -2742,6 +2747,347 @@ function brkRun(){
       ${row("最非 😭", {t:S.t.max,k:S.k.max,s:S.s.max,r:S.r.max})}
     </table></div>
     <div style="font-size:11px;color:var(--dim);margin-top:6px;">${stoneP>0?`石頭按 ${brkFmt(stoneP)} 基納/顆 計價; `:"石頭單價未填, 造價只含基納; "}匯率 ${rateW} 萬/元 (可改區服)。娛樂向參考, 實際看臉 🎲</div>`;
+}
+/* ================= 主神祈願模擬器 (娛樂向): 阿爾卡那器物祈願 聖杯/羊皮紙/指南針, 蒙特卡羅造價模擬 ================= */
+/* 數值來源: 官方機率表 (성배/양피지) + 指南針依 2026-12-23 官方更新 community 整理; 繁中介面詞彙對齊 tw.ncsoft.com 物品字典 */
+const ARC_DATA = {"cup":{"name":"聖杯","base":"額外防禦力 +50","effName":"額外防禦力","stages":[{"p":15.0,"kina":1500000,"mark":3,"eff":10,"loss":0,"hum":30,"humKina":1000000,"humMark":1,"pool":[["封魂石額外傷害","봉혼석 추가 피해","5"],["額外防禦力","추가 방어력","50"],["前方防禦力","전방 방어력","50"],["後方防禦力","후방 방어력","50"],["生命力自然恢復","생명력 자연 회복","50"],["生命力","생명력","100"]]},{"p":20.0,"kina":1500000,"mark":3,"eff":20,"loss":1,"hum":40,"humKina":1000000,"humMark":1,"pool":[["封魂石額外傷害","봉혼석 추가 피해","5"],["額外防禦力","추가 방어력","50"],["前方防禦力","전방 방어력","50"],["後方防禦力","후방 방어력","50"],["生命力自然恢復","생명력 자연 회복","50"],["生命力","생명력","100"]]},{"p":25.0,"kina":1500000,"mark":3,"eff":30,"loss":1,"hum":50,"humKina":1000000,"humMark":1,"pool":[["封魂石額外傷害","봉혼석 추가 피해","5"],["額外防禦力","추가 방어력","50"],["前方防禦力","전방 방어력","50"],["後方防禦力","후방 방어력","50"],["生命力自然恢復","생명력 자연 회복","50"],["生命力","생명력","100"]]},{"p":30.0,"kina":1500000,"mark":4,"eff":40,"loss":1,"hum":60,"humKina":1000000,"humMark":1,"pool":[["正義[奈薩肯]","정의[네자칸]","5"],["傷害耐性","피해 내성","1%"],["武器傷害耐性","무기 피해 내성","1%"],["封魂石額外傷害","봉혼석 추가 피해","20"],["完美","완벽","1%"],["額外防禦力","추가 방어력","200"],["前方防禦力","전방 방어력","200"],["後方防禦力","후방 방어력","200"],["生命力自然恢復","생명력 자연 회복","150"],["生命力","생명력","300"]]},{"p":45.0,"kina":2000000,"mark":5,"eff":50,"loss":1,"hum":70,"humKina":1000000,"humMark":1,"pool":[["正義[奈薩肯]","정의[네자칸]","5"],["傷害耐性","피해 내성","1%"],["武器傷害耐性","무기 피해 내성","1%"],["封魂石額外傷害","봉혼석 추가 피해","20"],["完美","완벽","1%"],["額外防禦力","추가 방어력","200"],["前方防禦力","전방 방어력","200"],["後方防禦力","후방 방어력","200"],["生命力自然恢復","생명력 자연 회복","150"],["生命力","생명력","300"]]},{"p":40.0,"kina":2500000,"mark":6,"eff":60,"loss":2,"hum":80,"humKina":1000000,"humMark":1,"pool":[["正義[奈薩肯]","정의[네자칸]","5"],["傷害耐性","피해 내성","1%"],["武器傷害耐性","무기 피해 내성","1%"],["封魂石額外傷害","봉혼석 추가 피해","20"],["完美","완벽","1%"],["額外防禦力","추가 방어력","200"],["前方防禦力","전방 방어력","200"],["後方防禦力","후방 방어력","200"],["生命力自然恢復","생명력 자연 회복","150"],["生命力","생명력","300"],["聖杯之權能 · PVE 攻擊力","성배의 권능 · PVE 공격력","Lv+1"],["聖杯之權能 · PVP 攻擊力","성배의 권능 · PVP 공격력","Lv+1"]]},{"p":30.0,"kina":3000000,"mark":7,"eff":70,"loss":2,"hum":90,"humKina":1000000,"humMark":1,"pool":[["正義[奈薩肯]","정의[네자칸]","10"],["傷害耐性","피해 내성","2%"],["武器傷害耐性","무기 피해 내성","2%"],["封魂石額外傷害","봉혼석 추가 피해","40"],["完美","완벽","2%"],["額外防禦力","추가 방어력","400"],["前方防禦力","전방 방어력","400"],["後方防禦力","후방 방어력","400"],["生命力自然恢復","생명력 자연 회복","300"],["生命力","생명력","600"],["聖杯之權能 · PVE 攻擊力","성배의 권능 · PVE 공격력","Lv+1"],["聖杯之權能 · PVP 攻擊力","성배의 권능 · PVP 공격력","Lv+1"]]},{"p":20.0,"kina":3500000,"mark":8,"eff":80,"loss":3,"hum":100,"humKina":1000000,"humMark":1,"pool":[["正義[奈薩肯]","정의[네자칸]","10"],["傷害耐性","피해 내성","2%"],["武器傷害耐性","무기 피해 내성","2%"],["封魂石額外傷害","봉혼석 추가 피해","40"],["完美","완벽","2%"],["額外防禦力","추가 방어력","400"],["前方防禦力","전방 방어력","400"],["後方防禦力","후방 방어력","400"],["生命力自然恢復","생명력 자연 회복","300"],["生命力","생명력","600"],["聖杯之權能 · PVE 攻擊力","성배의 권능 · PVE 공격력","Lv+1"],["聖杯之權能 · PVP 攻擊力","성배의 권능 · PVP 공격력","Lv+1"],["奈薩肯之加護 · 額外攻擊力","네자칸의 가호 · 추가 공격력","Lv+1"],["奈薩肯之加護 · 武器傷害增幅","네자칸의 가호 · 무기 피해 증폭","Lv+1"],["奈薩肯之加護 · 完美","네자칸의 가호 · 완벽","Lv+1"]]},{"p":15.0,"kina":4000000,"mark":9,"eff":90,"loss":3,"hum":110,"humKina":1000000,"humMark":1,"pool":[["正義[奈薩肯]","정의[네자칸]","10"],["傷害耐性","피해 내성","2%"],["武器傷害耐性","무기 피해 내성","2%"],["封魂石額外傷害","봉혼석 추가 피해","40"],["完美","완벽","2%"],["額外防禦力","추가 방어력","400"],["前方防禦力","전방 방어력","400"],["後方防禦力","후방 방어력","400"],["生命力自然恢復","생명력 자연 회복","300"],["生命力","생명력","600"],["聖杯之權能 · PVE 攻擊力","성배의 권능 · PVE 공격력","Lv+1"],["聖杯之權能 · PVP 攻擊力","성배의 권능 · PVP 공격력","Lv+1"],["奈薩肯之加護 · 額外攻擊力","네자칸의 가호 · 추가 공격력","Lv+1"],["奈薩肯之加護 · 武器傷害增幅","네자칸의 가호 · 무기 피해 증폭","Lv+1"],["奈薩肯之加護 · 完美","네자칸의 가호 · 완벽","Lv+1"]]},{"p":10.0,"kina":4500000,"mark":10,"eff":100,"loss":3,"hum":120,"humKina":1000000,"humMark":1,"pool":[["正義[奈薩肯]","정의[네자칸]","10"],["傷害耐性","피해 내성","2%"],["武器傷害耐性","무기 피해 내성","2%"],["封魂石額外傷害","봉혼석 추가 피해","40"],["完美","완벽","2%"],["額外防禦力","추가 방어력","400"],["前方防禦力","전방 방어력","400"],["後方防禦力","후방 방어력","400"],["生命力自然恢復","생명력 자연 회복","300"],["生命力","생명력","600"],["聖杯之權能 · PVE 攻擊力","성배의 권능 · PVE 공격력","Lv+1"],["聖杯之權能 · PVP 攻擊力","성배의 권능 · PVP 공격력","Lv+1"],["奈薩肯之加護 · 額外攻擊力","네자칸의 가호 · 추가 공격력","Lv+1"],["奈薩肯之加護 · 武器傷害增幅","네자칸의 가호 · 무기 피해 증폭","Lv+1"],["奈薩肯之加護 · 完美","네자칸의 가호 · 완벽","Lv+1"]]},{"p":10.0,"kina":5000000,"mark":11,"eff":110,"loss":3,"hum":130,"humKina":1000000,"humMark":1,"pool":[["正義[奈薩肯]","정의[네자칸]","10"],["傷害耐性","피해 내성","2%"],["武器傷害耐性","무기 피해 내성","2%"],["封魂石額外傷害","봉혼석 추가 피해","40"],["完美","완벽","2%"],["額外防禦力","추가 방어력","400"],["前方防禦力","전방 방어력","400"],["後方防禦力","후방 방어력","400"],["生命力自然恢復","생명력 자연 회복","300"],["生命力","생명력","600"],["聖杯之權能 · PVE 攻擊力","성배의 권능 · PVE 공격력","Lv+1"],["聖杯之權能 · PVP 攻擊力","성배의 권능 · PVP 공격력","Lv+1"],["奈薩肯之加護 · 額外攻擊力","네자칸의 가호 · 추가 공격력","Lv+1"],["奈薩肯之加護 · 武器傷害增幅","네자칸의 가호 · 무기 피해 증폭","Lv+1"],["奈薩肯之加護 · 完美","네자칸의 가호 · 완벽","Lv+1"]]}]},"parch":{"name":"羊皮紙","base":"額外攻擊力 +5","effName":"額外攻擊力","stages":[{"p":15.0,"kina":1500000,"mark":3,"eff":1,"loss":0,"hum":3,"humKina":1000000,"humMark":1,"pool":[["貫穿","관통","50"],["額外攻擊力","추가 공격력","3"],["前方攻擊力","전방 공격력","5"],["後方攻擊力","후방 공격력","5"],["精神力自然恢復","정신력 자연 회복","5"],["精神力","정신력","10"]]},{"p":20.0,"kina":1500000,"mark":3,"eff":2,"loss":1,"hum":4,"humKina":1000000,"humMark":1,"pool":[["貫穿","관통","50"],["額外攻擊力","추가 공격력","3"],["前方攻擊力","전방 공격력","5"],["後方攻擊力","후방 공격력","5"],["精神力自然恢復","정신력 자연 회복","5"],["精神力","정신력","10"]]},{"p":25.0,"kina":1500000,"mark":3,"eff":3,"loss":1,"hum":5,"humKina":1000000,"humMark":1,"pool":[["貫穿","관통","50"],["額外攻擊力","추가 공격력","3"],["前方攻擊力","전방 공격력","5"],["後方攻擊力","후방 공격력","5"],["精神力自然恢復","정신력 자연 회복","5"],["精神力","정신력","10"]]},{"p":30.0,"kina":1500000,"mark":4,"eff":4,"loss":1,"hum":6,"humKina":1000000,"humMark":1,"pool":[["破壞[吉凱爾]","파괴[지켈]","5"],["傷害增幅","피해 증폭","1%"],["武器傷害增幅","무기 피해 증폭","1%"],["貫穿","관통","200"],["完美抵抗","완벽 저항","1%"],["額外攻擊力","추가 공격력","10"],["前方攻擊力","전방 공격력","15"],["後方攻擊力","후방 공격력","15"],["精神力自然恢復","정신력 자연 회복","20"],["精神力","정신력","50"]]},{"p":45.0,"kina":2000000,"mark":5,"eff":5,"loss":1,"hum":7,"humKina":1000000,"humMark":1,"pool":[["破壞[吉凱爾]","파괴[지켈]","5"],["傷害增幅","피해 증폭","1%"],["武器傷害增幅","무기 피해 증폭","1%"],["貫穿","관통","200"],["完美抵抗","완벽 저항","1%"],["額外攻擊力","추가 공격력","10"],["前方攻擊力","전방 공격력","15"],["後方攻擊力","후방 공격력","15"],["精神力自然恢復","정신력 자연 회복","20"],["精神力","정신력","50"]]},{"p":40.0,"kina":2500000,"mark":6,"eff":6,"loss":2,"hum":8,"humKina":1000000,"humMark":1,"pool":[["破壞[吉凱爾]","파괴[지켈]","5"],["傷害增幅","피해 증폭","1%"],["武器傷害增幅","무기 피해 증폭","1%"],["貫穿","관통","200"],["完美抵抗","완벽 저항","1%"],["額外攻擊力","추가 공격력","10"],["前方攻擊力","전방 공격력","15"],["後方攻擊力","후방 공격력","15"],["精神力自然恢復","정신력 자연 회복","20"],["精神力","정신력","50"],["羊皮紙之權能 · PVE 防禦力","양피지의 권능 · PVE 방어력","Lv+1"],["羊皮紙之權能 · PVP 防禦力","양피지의 권능 · PVP 방어력","Lv+1"]]},{"p":30.0,"kina":3000000,"mark":7,"eff":7,"loss":2,"hum":9,"humKina":1000000,"humMark":1,"pool":[["破壞[吉凱爾]","파괴[지켈]","10"],["傷害增幅","피해 증폭","2%"],["武器傷害增幅","무기 피해 증폭","2%"],["貫穿","관통","400"],["完美抵抗","완벽 저항","2%"],["額外攻擊力","추가 공격력","20"],["前方攻擊力","전방 공격력","30"],["後方攻擊力","후방 공격력","30"],["精神力自然恢復","정신력 자연 회복","40"],["精神力","정신력","100"],["羊皮紙之權能 · PVE 防禦力","양피지의 권능 · PVE 방어력","Lv+1"],["羊皮紙之權能 · PVP 防禦力","양피지의 권능 · PVP 방어력","Lv+1"]]},{"p":20.0,"kina":3500000,"mark":8,"eff":8,"loss":3,"hum":10,"humKina":1000000,"humMark":1,"pool":[["破壞[吉凱爾]","파괴[지켈]","10"],["傷害增幅","피해 증폭","2%"],["武器傷害增幅","무기 피해 증폭","2%"],["貫穿","관통","400"],["完美抵抗","완벽 저항","2%"],["額外攻擊力","추가 공격력","20"],["前方攻擊力","전방 공격력","30"],["後方攻擊力","후방 공격력","30"],["精神力自然恢復","정신력 자연 회복","40"],["精神力","정신력","100"],["羊皮紙之權能 · PVE 防禦力","양피지의 권능 · PVE 방어력","Lv+1"],["羊皮紙之權能 · PVP 防禦力","양피지의 권능 · PVP 방어력","Lv+1"],["吉凱爾之加護 · 額外防禦力","지켈의 가호 · 추가 방어력","Lv+1"],["吉凱爾之加護 · 武器傷害耐性","지켈의 가호 · 무기 피해 내성","Lv+1"],["吉凱爾之加護 · 完美抵抗","지켈의 가호 · 완벽 저항","Lv+1"]]},{"p":15.0,"kina":4000000,"mark":9,"eff":9,"loss":3,"hum":11,"humKina":1000000,"humMark":1,"pool":[["破壞[吉凱爾]","파괴[지켈]","10"],["傷害增幅","피해 증폭","2%"],["武器傷害增幅","무기 피해 증폭","2%"],["貫穿","관통","400"],["完美抵抗","완벽 저항","2%"],["額外攻擊力","추가 공격력","20"],["前方攻擊力","전방 공격력","30"],["後方攻擊力","후방 공격력","30"],["精神力自然恢復","정신력 자연 회복","40"],["精神力","정신력","100"],["羊皮紙之權能 · PVE 防禦力","양피지의 권능 · PVE 방어력","Lv+1"],["羊皮紙之權能 · PVP 防禦力","양피지의 권능 · PVP 방어력","Lv+1"],["吉凱爾之加護 · 額外防禦力","지켈의 가호 · 추가 방어력","Lv+1"],["吉凱爾之加護 · 武器傷害耐性","지켈의 가호 · 무기 피해 내성","Lv+1"],["吉凱爾之加護 · 完美抵抗","지켈의 가호 · 완벽 저항","Lv+1"]]},{"p":10.0,"kina":4500000,"mark":10,"eff":10,"loss":3,"hum":12,"humKina":1000000,"humMark":1,"pool":[["破壞[吉凱爾]","파괴[지켈]","10"],["傷害增幅","피해 증폭","2%"],["武器傷害增幅","무기 피해 증폭","2%"],["貫穿","관통","400"],["完美抵抗","완벽 저항","2%"],["額外攻擊力","추가 공격력","20"],["前方攻擊力","전방 공격력","30"],["後方攻擊力","후방 공격력","30"],["精神力自然恢復","정신력 자연 회복","40"],["精神力","정신력","100"],["羊皮紙之權能 · PVE 防禦力","양피지의 권능 · PVE 방어력","Lv+1"],["羊皮紙之權能 · PVP 防禦力","양피지의 권능 · PVP 방어력","Lv+1"],["吉凱爾之加護 · 額外防禦力","지켈의 가호 · 추가 방어력","Lv+1"],["吉凱爾之加護 · 武器傷害耐性","지켈의 가호 · 무기 피해 내성","Lv+1"],["吉凱爾之加護 · 完美抵抗","지켈의 가호 · 완벽 저항","Lv+1"]]},{"p":10.0,"kina":5000000,"mark":11,"eff":11,"loss":3,"hum":13,"humKina":1000000,"humMark":1,"pool":[["破壞[吉凱爾]","파괴[지켈]","10"],["傷害增幅","피해 증폭","2%"],["武器傷害增幅","무기 피해 증폭","2%"],["貫穿","관통","400"],["完美抵抗","완벽 저항","2%"],["額外攻擊力","추가 공격력","20"],["前方攻擊力","전방 공격력","30"],["後方攻擊力","후방 공격력","30"],["精神力自然恢復","정신력 자연 회복","40"],["精神力","정신력","100"],["羊皮紙之權能 · PVE 防禦力","양피지의 권능 · PVE 방어력","Lv+1"],["羊皮紙之權能 · PVP 防禦力","양피지의 권능 · PVP 방어력","Lv+1"],["吉凱爾之加護 · 額外防禦力","지켈의 가호 · 추가 방어력","Lv+1"],["吉凱爾之加護 · 武器傷害耐性","지켈의 가호 · 무기 피해 내성","Lv+1"],["吉凱爾之加護 · 完美抵抗","지켈의 가호 · 완벽 저항","Lv+1"]]}]},"comp":{"name":"指南針","base":"暴擊 +3 · 暴擊抵抗 +3","effName":"暴擊/暴擊抵抗","dual":true,"stages":[{"p":15,"kina":750000,"mark":3,"eff":1,"loss":0,"hum":3,"humKina":500000,"humMark":1,"pool":[["再生貫穿","재생 관통","0.5%"],["暴擊攻擊力","치명타 공격력","5"],["貫穿","관통","50"],["最大攻擊力","최대 공격력","5"],["生命力","생명력","100"],["精神力","정신력","10"]]},{"p":20,"kina":750000,"mark":3,"eff":1,"loss":1,"hum":3,"humKina":500000,"humMark":1,"pool":[["再生貫穿","재생 관통","0.5%"],["暴擊攻擊力","치명타 공격력","5"],["貫穿","관통","50"],["最大攻擊力","최대 공격력","5"],["生命力","생명력","100"],["精神力","정신력","10"]]},{"p":25,"kina":750000,"mark":3,"eff":2,"loss":1,"hum":4,"humKina":500000,"humMark":1,"pool":[["再生貫穿","재생 관통","0.5%"],["暴擊攻擊力","치명타 공격력","5"],["貫穿","관통","50"],["最大攻擊力","최대 공격력","5"],["生命力","생명력","100"],["精神力","정신력","10"]]},{"p":30,"kina":750000,"mark":4,"eff":2,"loss":1,"hum":4,"humKina":500000,"humMark":1,"pool":[["死亡[崔妮爾]","죽음[트리니엘]","5"],["首領傷害增幅","보스 피해 증폭","1%"],["暴擊傷害增幅","치명타 피해 증폭","1%"],["多段攻擊抵抗","다단 히트 저항","1%"],["再生貫穿","재생 관통","2%"],["暴擊攻擊力","치명타 공격력","15"],["貫穿","관통","200"],["最大攻擊力","최대 공격력","15"],["生命力","생명력","300"],["精神力","정신력","50"]]},{"p":45,"kina":1000000,"mark":5,"eff":3,"loss":1,"hum":5,"humKina":500000,"humMark":1,"pool":[["死亡[崔妮爾]","죽음[트리니엘]","5"],["首領傷害增幅","보스 피해 증폭","1%"],["暴擊傷害增幅","치명타 피해 증폭","1%"],["多段攻擊抵抗","다단 히트 저항","1%"],["再生貫穿","재생 관통","2%"],["暴擊攻擊力","치명타 공격력","15"],["貫穿","관통","200"],["最大攻擊力","최대 공격력","15"],["生命力","생명력","300"],["精神力","정신력","50"]]},{"p":40,"kina":1250000,"mark":6,"eff":3,"loss":2,"hum":5,"humKina":500000,"humMark":1,"pool":[["死亡[崔妮爾]","죽음[트리니엘]","5"],["首領傷害增幅","보스 피해 증폭","1%"],["暴擊傷害增幅","치명타 피해 증폭","1%"],["多段攻擊抵抗","다단 히트 저항","1%"],["再生貫穿","재생 관통","2%"],["暴擊攻擊力","치명타 공격력","15"],["貫穿","관통","200"],["最大攻擊力","최대 공격력","15"],["生命力","생명력","300"],["精神力","정신력","50"],["指南針之權能 · PVE防禦力","나침반의 권능 · PVE 방어력","Lv+1"],["指南針之權能 · PVP防禦力","나침반의 권능 · PVP 방어력","Lv+1"]]},{"p":30,"kina":1500000,"mark":7,"eff":4,"loss":2,"hum":6,"humKina":500000,"humMark":1,"pool":[["死亡[崔妮爾]","죽음[트리니엘]","10"],["首領傷害增幅","보스 피해 증폭","2%"],["暴擊傷害增幅","치명타 피해 증폭","2%"],["多段攻擊抵抗","다단 히트 저항","2%"],["再生貫穿","재생 관통","4%"],["暴擊攻擊力","치명타 공격력","30"],["貫穿","관통","400"],["最大攻擊力","최대 공격력","30"],["生命力","생명력","600"],["精神力","정신력","100"],["指南針之權能 · PVE防禦力","나침반의 권능 · PVE 방어력","Lv+1"],["指南針之權能 · PVP防禦力","나침반의 권능 · PVP 방어력","Lv+1"]]},{"p":20,"kina":1750000,"mark":8,"eff":4,"loss":3,"hum":6,"humKina":500000,"humMark":1,"pool":[["死亡[崔妮爾]","죽음[트리니엘]","10"],["首領傷害增幅","보스 피해 증폭","2%"],["暴擊傷害增幅","치명타 피해 증폭","2%"],["多段攻擊抵抗","다단 히트 저항","2%"],["再生貫穿","재생 관통","4%"],["暴擊攻擊力","치명타 공격력","30"],["貫穿","관통","400"],["最大攻擊力","최대 공격력","30"],["生命力","생명력","600"],["精神力","정신력","100"],["指南針之權能 · PVE防禦力","나침반의 권능 · PVE 방어력","Lv+1"],["指南針之權能 · PVP防禦力","나침반의 권능 · PVP 방어력","Lv+1"],["崔妮爾之加護 · 額外防禦力","트리니엘의 가호 · 추가 방어력","Lv+1"],["崔妮爾之加護 · 暴擊傷害耐性","트리니엘의 가호 · 치명타 피해 내성","Lv+1"],["崔妮爾之加護 · 多段攻擊抵抗","트리니엘의 가호 · 다단 히트 저항","Lv+1"]]},{"p":15,"kina":2000000,"mark":9,"eff":5,"loss":3,"hum":7,"humKina":500000,"humMark":1,"pool":[["死亡[崔妮爾]","죽음[트리니엘]","10"],["首領傷害增幅","보스 피해 증폭","2%"],["暴擊傷害增幅","치명타 피해 증폭","2%"],["多段攻擊抵抗","다단 히트 저항","2%"],["再生貫穿","재생 관통","4%"],["暴擊攻擊力","치명타 공격력","30"],["貫穿","관통","400"],["最大攻擊力","최대 공격력","30"],["生命力","생명력","600"],["精神力","정신력","100"],["指南針之權能 · PVE防禦力","나침반의 권능 · PVE 방어력","Lv+1"],["指南針之權能 · PVP防禦力","나침반의 권능 · PVP 방어력","Lv+1"],["崔妮爾之加護 · 額外防禦力","트리니엘의 가호 · 추가 방어력","Lv+1"],["崔妮爾之加護 · 暴擊傷害耐性","트리니엘의 가호 · 치명타 피해 내성","Lv+1"],["崔妮爾之加護 · 多段攻擊抵抗","트리니엘의 가호 · 다단 히트 저항","Lv+1"]]},{"p":10,"kina":2250000,"mark":10,"eff":5,"loss":3,"hum":7,"humKina":500000,"humMark":1,"pool":[["死亡[崔妮爾]","죽음[트리니엘]","10"],["首領傷害增幅","보스 피해 증폭","2%"],["暴擊傷害增幅","치명타 피해 증폭","2%"],["多段攻擊抵抗","다단 히트 저항","2%"],["再生貫穿","재생 관통","4%"],["暴擊攻擊力","치명타 공격력","30"],["貫穿","관통","400"],["最大攻擊力","최대 공격력","30"],["生命力","생명력","600"],["精神力","정신력","100"],["指南針之權能 · PVE防禦力","나침반의 권능 · PVE 방어력","Lv+1"],["指南針之權能 · PVP防禦力","나침반의 권능 · PVP 방어력","Lv+1"],["崔妮爾之加護 · 額外防禦力","트리니엘의 가호 · 추가 방어력","Lv+1"],["崔妮爾之加護 · 暴擊傷害耐性","트리니엘의 가호 · 치명타 피해 내성","Lv+1"],["崔妮爾之加護 · 多段攻擊抵抗","트리니엘의 가호 · 다단 히트 저항","Lv+1"]]},{"p":10,"kina":2500000,"mark":11,"eff":6,"loss":3,"hum":8,"humKina":500000,"humMark":1,"pool":[["死亡[崔妮爾]","죽음[트리니엘]","10"],["首領傷害增幅","보스 피해 증폭","2%"],["暴擊傷害增幅","치명타 피해 증폭","2%"],["多段攻擊抵抗","다단 히트 저항","2%"],["再生貫穿","재생 관통","4%"],["暴擊攻擊力","치명타 공격력","30"],["貫穿","관통","400"],["最大攻擊力","최대 공격력","30"],["生命力","생명력","600"],["精神力","정신력","100"],["指南針之權能 · PVE防禦力","나침반의 권능 · PVE 방어력","Lv+1"],["指南針之權能 · PVP防禦力","나침반의 권능 · PVP 방어력","Lv+1"],["崔妮爾之加護 · 額外防禦力","트리니엘의 가호 · 추가 방어력","Lv+1"],["崔妮爾之加護 · 暴擊傷害耐性","트리니엘의 가호 · 치명타 피해 내성","Lv+1"],["崔妮爾之加護 · 多段攻擊抵抗","트리니엘의 가호 · 다단 히트 저항","Lv+1"]]}]}};
+const ARC_MAXP = 20;
+const ARC_HUMCAP = 3; /* 謙卑祈願寵愛上限: 謙卑點到 ARC_HUMCAP 後再點謙卑(想變 ARC_HUMCAP+1)會重置回 0; 懇切則可一路爬到 10 */
+function arcFmt(n){ return Math.round(n).toLocaleString("en-US"); }
+function arcPick(pool){ return pool[Math.floor(Math.random()*pool.length)]; }
+/* 單次器物祈願模擬: mode=hum 全謙卑 / earn 全懇切 / climb 拚到T階段後謙卑收割(循環); rules={silReset} */
+/* 沉默時失去加護的機率 (依沉默發生時的寵愛階段, A2Lab 實測) */
+function arcLossP(f){ return f >= 6 ? 1 : f === 5 ? 0.9 : f === 4 ? 0.75 : f >= 1 ? 0.5 : 0; }
+function arcSimOnce(D, mode, T, incPct, rules, maxP){
+  let favor=0, n=0, kina=0, marks=0, eff=0, bc=0, sil=0, ans=0, hum=0, mstage=0, humB=0;
+  const blist=[], bless={};
+  while (n < maxP){
+    const st = D.stages[Math.min(favor, 10)];
+    const useH = mode === "hum" || (mode === "climb" && favor >= T);
+    if (useH){
+      n++; hum++; kina += st.humKina; marks += st.humMark; eff += st.hum;
+      if (favor < ARC_HUMCAP) favor++; else favor = 0;
+      humB = Math.min(3, humB + 1); /* 謙卑疊下一發懇切 +15%p, 上限 3 層 */
+    } else {
+      n++; kina += st.kina; marks += st.mark;
+      const p = Math.min(0.95, (st.p + 15 * humB + incPct) / 100);
+      humB = 0; /* 懇切一出手, 謙卑累積機率即清空 (成敗皆算) */
+      if (Math.random() < p){
+        ans++; eff += st.eff; if (favor < 10) favor++;
+        if (favor > mstage) mstage = favor;
+        const g = arcPick(st.pool); bc++; blist.push(g); bless[g[0]] = (bless[g[0]] || 0) + 1;
+      } else {
+        sil++;
+        const lp = arcLossP(favor);
+        if (rules.silReset) favor = 0;
+        if (st.loss > 0 && Math.random() < lp){
+          for (let i = 0; i < st.loss && blist.length; i++){
+            const idx = Math.floor(Math.random() * blist.length);
+            const g = blist.splice(idx, 1)[0];
+            bless[g[0]]--;
+          }
+        }
+      }
+    }
+  }
+  return {n, kina, marks, eff, bc, sil, ans, hum, bless, mstage};
+}
+let ARC_SEL = "cup";
+let ARC_INC = true; /* 祈願香爐: 使用時懇切成功率 +10% */
+let ARC_ST = null;
+const ARC_IMG = {cup:"/ui_icons/arc_grail.png", parch:"/ui_icons/arc_parch.png", comp:"/ui_icons/arc_comp.png"};
+const ARC_EFFLBL = {cup:"額外防禦力", parch:"額外攻擊力", comp:"暴擊/暴擊抵抗"};
+/* 主神加護換算 (inven 6444/2416): 取得加護词条後, 每 1 個同類词条按比例折算額外屬性; 崔妮爾照吉凱爾模式推測 */
+const ARC_CONV = {
+  cup: {key:"正義[奈薩肯]", rules:[["奈薩肯之加護 · 額外攻擊力","額外攻擊力",0.5,250,""],["奈薩肯之加護 · 武器傷害增幅","武器傷害增幅",0.05,15,"%"],["奈薩肯之加護 · 完美","完美",0.05,15,"%"]]},
+  parch: {key:"破壞[吉凱爾]", rules:[["吉凱爾之加護 · 額外防禦力","額外防禦力",10,5000,""],["吉凱爾之加護 · 武器傷害耐性","武器傷害耐性",0.05,15,"%"],["吉凱爾之加護 · 完美抵抗","完美抵抗",0.05,15,"%"]]},
+  comp: {key:"死亡[崔妮爾]", rules:[["崔妮爾之加護 · 額外防禦力","額外防禦力",10,5000,""],["崔妮爾之加護 · 暴擊傷害耐性","暴擊傷害耐性",0.05,15,"%"],["崔妮爾之加護 · 多段攻擊抵抗","多段攻擊抵抗",0.05,15,"%"]], guess:true}
+};
+function arcConvList(vk, bless){
+  const C = ARC_CONV[vk]; if (!C || !bless) return [];
+  const cnt = bless[C.key] || 0, out = [];
+  if (cnt > 0) C.rules.forEach(r=>{
+    if ((bless[r[0]]||0) > 0){
+      const raw = cnt * r[2], v = Math.min(r[3], raw);
+      out.push({opt:r[0], name:r[1], per:r[2], cap:r[3], unit:r[4], cnt, v, capped: raw > r[3]});
+    }
+  });
+  return out;
+}
+function arcConvLine(vk, bless){
+  const cl = arcConvList(vk, bless); if (!cl.length) return "";
+  const C = ARC_CONV[vk];
+  return "🔮 加護換算" + (C.guess ? " (崔妮爾為推測)" : "") + ": " + cl.map(c=>`${c.name} +${c.v}${c.unit} <span style="color:var(--dim);">(${C.key} ×${c.cnt}${c.capped?"，已達上限 "+c.cap+c.unit:""})</span>`).join(" · ");
+}
+function arcVN(){ return ARC_DATA[ARC_SEL] || ARC_DATA.cup; }
+function arcFresh(vk){
+  ARC_ST = {vk: vk||ARC_SEL, favor:0, eff:0, kina:0, marks:0, n:0, nHum:0, nEarn:0, nSil:0, nInc:0, bless:{}, blist:[], log:null, done:false, humB:0};
+}
+function arcSel(vk){
+  ARC_SEL = ARC_DATA[vk] ? vk : "cup";
+  arcFresh(ARC_SEL);
+  if (ARC_ST) ARC_ST.log = ["已切換至「" + arcVN().name + "」, 重新開始祈願"];
+  arcCards();
+  arcStageTable();
+  arcRender();
+}
+function arcCards(){
+  ["cup","parch","comp"].forEach(k=>{
+    const c = $("arcard_"+k); if (!c) return;
+    const on = (ARC_SEL === k);
+    c.style.border = "2px solid " + (on ? "#f6bd60" : "var(--line)");
+    c.style.background = on ? "rgba(246,189,96,.10)" : "transparent";
+  });
+}
+function arcKoMap(D){ const m={}; D.stages.forEach(s=>s.pool.forEach(g=>{ if(!m[g[0]]) m[g[0]]=g[1]; })); return m; }
+function arcNum(id, d){ const v = parseFloat(String(($(id)||{}).value||"").replace(/,/g,"")); return isFinite(v) ? v : d; }
+function arcCfg(){
+  return { incPct: ARC_INC ? 10 : 0, silReset: true };
+}
+/* 手動祈願一次: kind = hum 謙卑 / earn 懇切, 完全照遊戲規則 */
+function arcPray(kind){
+  if (!ARC_ST) arcFresh();
+  const S = ARC_ST; if (S.done) return;
+  if (S.vk !== ARC_SEL){ arcFresh(ARC_SEL); }
+  const D = arcVN(), st = D.stages[Math.min(S.favor, 10)], cfg = arcCfg();
+  const dual = !!D.dual, logs = [];
+  if (kind === "hum"){
+    S.n++; S.nHum++; S.kina += st.humKina; S.marks += st.humMark; S.eff += st.hum;
+    logs.push("🟢 謙卑祈願成功: " + ARC_EFFLBL[S.vk] + " +" + st.hum + (dual ? " (每項)" : ""));
+    if (S.favor < ARC_HUMCAP){ S.favor++; logs.push("寵愛 → " + S.favor + " (謙卑上限 " + ARC_HUMCAP + ")"); }
+    else { S.favor = 0; logs.push("寵愛已達謙卑上限 " + ARC_HUMCAP + "，再點謙卑 → 歸零重新疊"); }
+    S.humB = Math.min(3, (S.humB || 0) + 1);
+    logs.push("謙卑累積 → 下發懇切 +" + (15 * S.humB) + "%p (最多 3 層)");
+  } else {
+    S.n++; S.nEarn++; if (cfg.incPct) S.nInc++; S.kina += st.kina; S.marks += st.mark;
+    const hb = S.humB || 0, p = Math.min(0.95, (st.p + 15 * hb + cfg.incPct) / 100);
+    S.humB = 0;
+    if (hb > 0) logs.push("謙卑累積 +" + (15 * hb) + "%p 已計入本發, 之後清空");
+    if (Math.random() < p){
+      S.eff += st.eff; if (S.favor < 10) S.favor++;
+      const g = arcPick(st.pool);
+      S.blist.push(g); S.bless[g[0]] = (S.bless[g[0]]||0)+1;
+      logs.push("✨ 回應! " + ARC_EFFLBL[S.vk] + " +" + st.eff + (dual ? " (每項)" : "") + ", 獲得加護「" + g[0] + (g[2]==="Lv+1" ? " Lv+1" : " +" + g[2]) + "」");
+      logs.push(S.favor >= 10 ? "寵愛已滿 (10)" : "寵愛 → " + S.favor);
+    } else {
+      const lp = arcLossP(S.favor);
+      S.nSil++;
+      logs.push("💔 沉默…… (本發成功率 " + Math.round(p * 100) + "%)");
+      if (cfg.silReset && S.favor > 0){ S.favor = 0; logs.push("寵愛歸零"); }
+      if (st.loss > 0 && S.blist.length){
+        if (Math.random() < lp){
+          for (let i = 0; i < st.loss && S.blist.length; i++){
+            const idx = Math.floor(Math.random()*S.blist.length);
+            const g = S.blist.splice(idx, 1)[0];
+            S.bless[g[0]]--; if (S.bless[g[0]] <= 0) delete S.bless[g[0]];
+            logs.push("失去加護「" + g[0] + "」");
+          }
+        } else {
+          logs.push("寵愛階段掉加護機率 " + Math.round(lp * 100) + "%，這次沒掉");
+        }
+      }
+    }
+  }
+  if (S.n >= ARC_MAXP){
+    S.done = true;
+    logs.push("—— " + ARC_MAXP + "/" + ARC_MAXP + " 祈願完成, 本件器物祈願結束 ——");
+  }
+  S.log = logs;
+  arcRender();
+}
+function arcReset(){
+  arcFresh(ARC_SEL);
+  if (ARC_ST) ARC_ST.log = ["↺ 阿爾卡那重設, 清空重來 (遊戲中重設會損失已投入材料)"];
+  arcRender();
+}
+function arcRender(){
+  const el = $("arcplay"); if (!el || !ARC_ST) return;
+  const S = ARC_ST, D = arcVN(), cfg = arcCfg(), st = D.stages[Math.min(S.favor, 10)];
+  const dual = !!D.dual, rateW = Math.max(0.1, arcNum("arc_rate", 115.1));
+  const rmb = S.kina/(rateW*10000);
+  const ko = arcKoMap(D);
+  const strip = D.stages.map((s,i)=>{
+    const cur = (i === S.favor && !S.done);
+    const past = i < S.favor;
+    const bg = cur ? "#7ee0a6" : past ? "rgba(126,224,166,.16)" : "rgba(255,255,255,.04)";
+    const bd = cur ? "1.5px solid #b8f5d0" : "1px solid var(--line)";
+    const pc = cur ? "#08251a" : (s.p>=40?"#7ee0a6":s.p>=25?"#f6bd60":"#e07a7a");
+    const nc = cur ? "#0a3322" : "var(--dim)";
+    const ex = cur ? "transform:scale(1.16);box-shadow:0 0 12px rgba(126,224,166,.75);z-index:2;" : "";
+    const ptr = cur ? `<div style="position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:11px;color:#7ee0a6;line-height:1;">▼</div>` : "";
+    return `<div style="flex:1;position:relative;text-align:center;padding:3px 0;border-radius:5px;border:${bd};background:${bg};${ex}" title="寵愛${i}: 懇切成功率 ${s.p}% · ${arcFmt(s.kina/10000)}萬 + ${s.mark} 聖痕">
+      ${ptr}
+      <div style="font-size:12px;font-weight:700;color:${pc};">${s.p}%</div>
+      <div style="font-size:10px;color:${nc};">${i}</div></div>`;
+  }).join("");
+  const chips = Object.keys(S.bless).length
+    ? Object.keys(S.bless).map(k=>`<span title="${ko[k]||""}" style="display:inline-block;margin:2px;padding:2px 8px;border:1px solid rgba(246,189,96,.45);border-radius:12px;font-size:11.5px;background:rgba(246,189,96,.08);">${k}${S.bless[k]>1?" ×"+S.bless[k]:""}</span>`).join("")
+    : `<span style="font-size:11.5px;color:var(--dim);">尚無加護 — 懇切祈願「回應」時隨機獲得</span>`;
+  const logHtml = (S.log||[]).map((t,i,arr)=>{
+    const last = i === arr.length-1;
+    const col = last ? (t.indexOf("沉默")>=0||t.indexOf("失去")>=0 ? "#e07a7a" : t.indexOf("——")>=0 ? "#f6bd60" : "#7ee0a6") : "var(--dim)";
+    return `<div style="font-size:12px;margin:2px 0;color:${col};">${t}</div>`;
+  }).join("");
+  const convDone = arcConvLine(S.vk, S.bless);
+  const doneBox = S.done ? `
+    <div style="border:1px solid rgba(246,189,96,.5);background:rgba(246,189,96,.07);border-radius:8px;padding:8px 10px;margin-top:6px;font-size:12.5px;line-height:1.7;">
+      🏆 <b>祈願完成!</b> 最終: <b style="color:#7ee0a6;">${ARC_EFFLBL[S.vk]} +${S.eff}${dual?" (每項)":""}</b> · 共 ${Object.keys(S.bless).length} 種加護 · 花費 <b>${arcFmt(S.kina)}</b> 基納 + ${S.marks} 聖痕 ≈ <b style="color:#f6bd60;">¥${rmb>=100?Math.round(rmb):rmb.toFixed(1)}</b>
+      <div style="font-size:11.5px;color:var(--dim);margin-top:1px;">🟢 謙卑 ${S.nHum||0} 次 · 🟡 懇切 ${S.nEarn||0} 次 (💔 沉默 ${S.nSil||0} · 🔥 香爐 ${S.nInc||0} 次)</div>
+      ${convDone?`<div style="margin-top:3px;color:#c9a0ff;">${convDone}</div>`:""}
+      <div style="margin-top:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button class="primary" onclick="arcSel('${S.vk}')">↺ 再祈願一件</button>
+        <button id="arcsavebtn" onclick="arcSaveRec()" title="把這件的祈願紀錄保存到賬號">💾 保存到我的賬號</button>
+        <span id="arcsavemsg" style="font-size:11.5px;color:var(--dim);"></span>
+      </div>
+    </div>` : "";
+  const btns = S.done ? "" : `
+    <div style="display:flex;gap:10px;margin-top:8px;">
+      <button onclick="arcPray('hum')" style="flex:1;padding:10px 6px;border-radius:10px;border:1.5px solid rgba(126,224,166,.6);background:rgba(126,224,166,.10);color:inherit;cursor:pointer;font-size:14px;font-weight:700;">
+        🟢 謙卑祈願<div style="font-size:10.5px;font-weight:400;color:var(--dim);margin-top:2px;">${arcFmt(st.humKina/10000)}萬 + ${st.humMark} 聖痕 · 必定成功 · 下發懇切 +${Math.min(3,(S.humB||0)+1)*15}%p</div></button>
+      <button onclick="arcPray('earn')" style="flex:1;padding:10px 6px;border-radius:10px;border:1.5px solid rgba(246,189,96,.65);background:rgba(246,189,96,.10);color:inherit;cursor:pointer;font-size:14px;font-weight:700;">
+        🟡 懇切祈願<div style="font-size:10.5px;font-weight:400;color:var(--dim);margin-top:2px;">${arcFmt(st.kina/10000)}萬 + ${st.mark} 聖痕 · 成功率 ${Math.min(95, Math.round(st.p+(S.humB||0)*15+cfg.incPct))}%${S.humB?` (含謙卑 +${S.humB*15}%p)`: ""}</div></button>
+      <button onclick="ARC_INC=!ARC_INC;arcRender()" title="祈願香爐: 使用時懇切成功率 +10%" style="flex:none;width:34px;border-radius:10px;border:1.5px solid ${ARC_INC?"rgba(126,224,166,.6)":"var(--line)"};background:${ARC_INC?"rgba(126,224,166,.10)":"transparent"};color:${ARC_INC?"#7ee0a6":"var(--dim)"};cursor:pointer;font-size:15px;font-weight:700;">${ARC_INC?"✓":"✗"}</button>
+    </div>`;
+  el.innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;margin:8px 0 4px;">
+      <img src="${ARC_IMG[S.vk]}" alt="${D.name}" style="width:44px;height:44px;object-fit:contain;flex:none;">
+      <div style="flex:1;font-size:12.5px;line-height:1.6;">
+        寵愛 <b style="color:#7ee0a6;">${S.favor}</b>/10 · 祈願 <b>${S.n}</b>/${ARC_MAXP} · 效果 <b style="color:#7ee0a6;">+${S.eff}${dual?" (每項)":""}</b><br>
+        <span style="color:var(--dim);">已花 ${arcFmt(S.kina)} 基納 + ${S.marks} 聖痕 ≈ ¥${rmb>=100?Math.round(rmb):rmb.toFixed(1)} (匯率 ${rateW} 萬/元)</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:3px;margin:16px 0 4px;">${strip}</div>
+    <div style="font-size:11px;color:var(--dim);margin:0 0 6px;line-height:1.6;">寵愛 ${S.favor} 階段可獲得的加護：<span style="color:var(--txt);">${st.pool.map(g=>`${g[0]}${g[2]==="Lv+1"?" Lv+1":" +"+g[2]}`).join("、")}</span></div>
+    <div style="margin:6px 0;min-height:26px;">${chips}</div>
+    ${(()=>{ const cl = arcConvLine(S.vk, S.bless); return cl ? `<div style="font-size:11.5px;margin:0 0 6px;color:#c9a0ff;line-height:1.7;">${cl}</div>` : ""; })()}
+    <div style="border-left:2px solid var(--line);padding-left:8px;min-height:20px;">${logHtml || '<span style="font-size:11.5px;color:var(--dim);">點下面按鈕開始祈願, 規則與遊戲內一致</span>'}</div>
+    ${btns}${doneBox}
+    <div style="margin-top:6px;"><button onclick="arcReset()" style="padding:3px 10px;font-size:11.5px;">↺ 阿爾卡那重設 (清空重來)</button></div>`;
+}
+/* ---- 祈願紀錄: 完成卡保存到賬號 (僅記錄, 不回載到模擬器) ---- */
+function arcRecBuild(){
+  const S = ARC_ST; if (!S || !S.done) return null;
+  const rateW = Math.max(0.1, arcNum("arc_rate", 115.1));
+  return {vk:S.vk, name:(ARC_DATA[S.vk]||{}).name||S.vk, eff:S.eff, blessN:Object.keys(S.bless).length,
+    n:S.n, nHum:S.nHum||0, nEarn:S.nEarn||0, nSil:S.nSil||0, nInc:S.nInc||0,
+    kina:S.kina, marks:S.marks, rmb:Math.round(S.kina/(rateW*10000)*10)/10, ts:Date.now()};
+}
+function arcSaveRec(){
+  const rec = arcRecBuild(); if (!rec) return;
+  const btn = $("arcsavebtn"), msg = $("arcsavemsg");
+  if (!AUTH_USER){
+    window._arcPending = true;
+    if (msg) msg.textContent = "請先登入賬戶…";
+    showAuthModal();
+    return;
+  }
+  if (btn){ btn.disabled = true; btn.textContent = "保存中…"; }
+  authPost("/api/records/save", {token: localStorage.getItem("th_token")||"", rec}).then(r=>{
+    if (btn){ btn.textContent = r.ok ? "✅ 已保存" : "❌ 保存失敗, 重試"; btn.disabled = !r.ok; }
+    if (r.ok) arcRecRefresh();
+  }).catch(()=>{
+    if (btn){ btn.textContent = "❌ 保存失敗, 重試"; btn.disabled = false; }
+  });
+}
+function arcRecRefresh(){
+  const box = $("arcmyrecs"); if (!box) return;
+  if (!AUTH_USER){
+    box.innerHTML = `<div style="padding:4px 2px;font-size:12px;color:var(--dim);">尚未登入 — 登入後才能查看/保存祈願紀錄</div>`;
+    return;
+  }
+  box.innerHTML = `<div style="padding:4px 2px;font-size:12px;color:var(--dim);">載入中…</div>`;
+  const tok = localStorage.getItem("th_token")||"";
+  j("/api/records/get?token=" + encodeURIComponent(tok)).then(r=>{
+    if (!$("arcmyrecs")) return;
+    const list = (r && r.ok && Array.isArray(r.records)) ? r.records : [];
+    if (!list.length){
+      box.innerHTML = `<div style="padding:4px 2px;font-size:12px;color:var(--dim);">暫無紀錄 — 完成一次祈願後在完成卡按「💾 保存到我的賬號」</div>`;
+      return;
+    }
+    const esc = s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+    box.innerHTML = list.map(x=>{
+      const d = x.ts ? new Date(x.ts) : null;
+      const ds = d ? (d.getMonth()+1)+"/"+d.getDate()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0") : "";
+      const img = ARC_IMG[x.vk] ? `<img src="${ARC_IMG[x.vk]}" style="width:20px;height:20px;object-fit:contain;vertical-align:-5px;margin-right:4px;">` : "";
+      return `<div style="border-bottom:1px solid var(--line);padding:5px 2px;font-size:12px;line-height:1.7;">
+        ${img}<b>${esc(x.name)}</b> <span style="color:#7ee0a6;">+${x.eff}</span> · ${x.blessN} 種加護<br>
+        <span style="color:var(--dim);">🟢${x.nHum} 🟡${x.nEarn} (💔${x.nSil} 🔥${x.nInc}) · ${arcFmt(x.kina)} 基納 + ${x.marks} 聖痕 ≈ ¥${x.rmb} · ${ds}</span>
+      </div>`;
+    }).join("");
+  }).catch(()=>{
+    if ($("arcmyrecs")) $("arcmyrecs").innerHTML = `<div style="padding:4px 2px;font-size:12px;color:#e07a7a;">載入紀錄失敗</div>`;
+  });
+}
+function arcStageTable(){
+  const D = arcVN(), el = $("arctable"); if (!el) return;
+  const dual = !!D.dual;
+  const rows = D.stages.map((s, i)=>{
+    const pool = s.pool.map(g=>`<span title="${g[1]}">${g[0]}${g[2]==="Lv+1"?" Lv+1":" +"+g[2]}</span>`).join("、");
+    return `<tr>
+      <td style="padding:3px 6px;color:#f6bd60;">${i}</td>
+      <td style="padding:3px 6px;text-align:right;">${s.p}%</td>
+      <td style="padding:3px 6px;text-align:right;">${arcFmt(s.kina/10000)}萬</td>
+      <td style="padding:3px 6px;text-align:right;">${s.mark}</td>
+      <td style="padding:3px 6px;text-align:right;">+${s.eff}${dual?" (每項)":""}</td>
+      <td style="padding:3px 6px;text-align:center;color:${s.loss?"#e07a7a":"var(--dim)"};">${s.loss||"—"}</td>
+      <td style="padding:3px 6px;text-align:right;">+${s.hum}${dual?" (每項)":""}</td>
+      <td class="poolcell" style="padding:3px 6px;font-size:11px;color:var(--dim);">${pool}</td></tr>`;
+  }).join("");
+  el.innerHTML = `<div style="overflow-x:auto;"><table class="arctbl" style="width:100%;border-collapse:collapse;font-size:12px;">
+    <tr style="color:var(--dim);font-size:11px;border-bottom:1px solid var(--line);">
+      <th style="padding:4px 6px;text-align:left;">寵愛</th><th style="padding:4px 6px;text-align:right;">懇切成功率</th>
+      <th style="padding:4px 6px;text-align:right;">懇切基納</th><th style="padding:4px 6px;text-align:right;">聖痕</th>
+      <th style="padding:4px 6px;text-align:right;">回應效果</th><th style="padding:4px 6px;text-align:center;">沉默失去</th>
+      <th style="padding:4px 6px;text-align:right;">謙卑效果</th><th style="padding:4px 6px;text-align:left;">加護池</th></tr>
+    ${rows}</table></div>`;
+}
+function openArc(keep){
+  const card = (k, nm, sub)=>`<div id="arcard_${k}" onclick="arcSel('${k}')" style="flex:1;cursor:pointer;border:2px solid ${ARC_SEL===k?"#f6bd60":"var(--line)"};background:${ARC_SEL===k?"rgba(246,189,96,.10)":"transparent"};border-radius:10px;padding:8px 4px;text-align:center;transition:border-color .15s;">
+      <img src="${ARC_IMG[k]}" alt="${nm}" style="width:54px;height:54px;object-fit:contain;" onerror="this.style.visibility='hidden'">
+      <div style="font-size:12.5px;font-weight:700;margin-top:2px;">${nm}</div>
+      <div style="font-size:10.5px;color:var(--dim);margin-top:1px;">${sub}</div></div>`;
+  modal(`<h3><img class="tico" src="/ui_icons/star.png" alt=""> 主神祈願模擬器 <small style="color:var(--dim);font-size:11px;font-weight:400;">阿爾卡那 · 手動試祈願 · 娛樂向</small></h3>
+    <div id="arccard">
+    <div style="display:flex;gap:8px;margin:8px 0 4px;">
+      ${card("cup","聖杯","額外防禦力 +50/件")}
+      ${card("parch","羊皮紙","額外攻擊力 +5/件")}
+      ${card("comp","指南針","暴擊 +3 / 暴擊抵抗 +3")}
+    </div>
+    <div id="arcplay"></div>
+    <details style="margin:8px 0;"><summary style="cursor:pointer;font-size:12.5px;color:#f6bd60;">⚙ 設定 (區服匯率)</summary>
+      <div class="bk-row"><div class="bk-lab">區服匯率</div><div class="bk-vals"><input id="arc_rate" type="text" inputmode="decimal" onchange="arcRender()"><span class="bk-unit">萬/元</span></div></div>
+      <div class="bk-note">祈願香爐固定 +10% 懇切成功率, 用懇切祈願旁的 ✓ 開關切換; 沉默固定重置寵愛, 掉加護按機率 (1~3:50%/4:75%/5:90%/6+:100%)</div>
+    </details>
+    <details style="margin:6px 0;"><summary style="cursor:pointer;font-size:12.5px;color:#f6bd60;">▸ 玩法說明</summary>
+      <div style="font-size:12.5px;margin-top:6px;">
+        <div style="overflow:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <tr style="border-bottom:1px solid var(--line);">
+            <td style="padding:5px 8px;"></td>
+            <td style="padding:5px 8px;color:#7ee0a6;font-weight:700;">🟢 謙卑祈願</td>
+            <td style="padding:5px 8px;color:#f6bd60;font-weight:700;">🟡 懇切祈願</td>
+          </tr>
+          <tr><td style="padding:4px 8px;color:var(--dim);white-space:nowrap;">成功率</td><td style="padding:4px 8px;">100%，且每按一次讓下發懇切 +15%p（最多 3 層）</td><td style="padding:4px 8px;">10%~45% + 謙卑累積（見上方階段條）</td></tr>
+          <tr><td style="padding:4px 8px;color:var(--dim);white-space:nowrap;">成功</td><td style="padding:4px 8px;">效果提升，無加護</td><td style="padding:4px 8px;">效果提升 + 隨機 1 個加護</td></tr>
+          <tr><td style="padding:4px 8px;color:var(--dim);white-space:nowrap;">失敗</td><td style="padding:4px 8px;">—</td><td style="padding:4px 8px;color:#e07a7a;">按機率掉 0~3 個加護（寵愛1~3:50% / 4:75% / 5:90% / 6+:100%），寵愛歸零</td></tr>
+          <tr><td style="padding:4px 8px;color:var(--dim);white-space:nowrap;">寵愛</td><td style="padding:4px 8px;">+1，只到階段 3，滿後再點歸零</td><td style="padding:4px 8px;">成功 +1，可達階段 10</td></tr>
+          <tr><td style="padding:4px 8px;color:var(--dim);white-space:nowrap;">費用</td><td style="padding:4px 8px;">便宜</td><td style="padding:4px 8px;">較貴，隨階段上漲</td></tr>
+        </table></div>
+        <div style="margin-top:8px;font-size:12px;color:var(--dim);line-height:2;">
+          · 每件器物最多祈願 <b style="color:var(--txt);">20 次</b>；寵愛階段 5 解鎖<b style="color:var(--txt);">器物權能</b>、階段 7 解鎖<b style="color:var(--txt);">主神加護</b>（Lv+1），主神加護會按同類词条數量換算額外屬性（例: 每 1 正義 → 額外攻擊力 +0.5，上限 250）<br>
+          · 花費 = 基納 + <img src="/ui_icons/arc_mark.png" alt="聖痕" style="width:15px;height:15px;vertical-align:-3px;object-fit:contain;"> <b style="color:var(--txt);">聖痕</b>（超時空 / 物質轉換產出）<br>
+          · <b style="color:var(--txt);">祈願香爐</b>固定 +10% 懇切成功率，用懇切祈願旁的 <b style="color:#7ee0a6;">✓</b> 開關切換（預設開）；謙卑每按一次下發懇切 +15%p（上限 3 層，懇切出手即清空）；沉默固定重置寵愛，掉加護按機率（寵愛 1~3:50% / 4:75% / 5:90% / 6+:100%）<br>
+          · <b style="color:var(--txt);">阿爾卡那重設</b>道具可清空重刷，已投入材料不退
+        </div>
+      </div>
+    </details>
+    <details open style="margin:6px 0;"><summary style="cursor:pointer;font-size:12.5px;color:#f6bd60;">▾ 官方數值表 (隨器物切換)</summary><div id="arctable" style="margin-top:6px;"></div></details>
+    <details style="margin:6px 0;" ontoggle="if(this.open)arcRecRefresh()"><summary style="cursor:pointer;font-size:12.5px;color:#7fb3ff;">▸ 📜 我的祈願紀錄 (賬號保存)</summary><div id="arcmyrecs" style="margin-top:6px;"></div></details>
+    </div>`, "780px");
+  const rEl = $("arc_rate");
+  if (rEl && !rEl.value) rEl.value = (JIDX && JIDX.v) ? JIDX.v.toFixed(1) : "115.1";
+  if (!keep || !ARC_ST) arcFresh(ARC_SEL);
+  arcStageTable();
+  arcRender();
 }
 /* ================= 打賞 (afdian open API -> /api/tips) ================= */
 function tipsEsc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}

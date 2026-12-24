@@ -60,6 +60,11 @@ def ql_listings(sid):
     """拉取 questlog.gg 上該區服的完整掛單列表 (外網代理+緩存)"""
     return []
 
+# 外殼版fallback定義 (合成完整版時會被上方核心塊的實現替換)
+_QL_CACHE = {}
+_QL_LOCK = threading.Lock()
+QL_TTL = 300
+
 def log(msg):
     print(time.strftime("[%H:%M:%S] ") + msg, flush=True)
 
@@ -185,6 +190,25 @@ def auth_logout(token):
     with _users_lock:
         USERDB["tokens"].pop((token or "").strip()[:64], None)
         _save_users()
+
+# ── 祈願紀錄 (阿爾卡那模擬器完成卡, 保存到賬號, 僅記錄) ──
+def _arc_rec_clean(r):
+    if not isinstance(r, dict):
+        return None
+    def num(k):
+        try:
+            return max(0, min(10**9, int(float(r.get(k, 0) or 0))))
+        except Exception:
+            return 0
+    out = {"vk": str(r.get("vk", "") or "")[:12], "name": str(r.get("name", "") or "")[:40],
+           "eff": num("eff"), "blessN": num("blessN"), "n": num("n"), "nHum": num("nHum"),
+           "nEarn": num("nEarn"), "nSil": num("nSil"), "nInc": num("nInc"),
+           "kina": num("kina"), "marks": num("marks"), "ts": num("ts")}
+    try:
+        out["rmb"] = round(max(0.0, float(r.get("rmb", 0) or 0)), 1)
+    except Exception:
+        out["rmb"] = 0.0
+    return out
 
 # ── 管理后台: 站点配置 (系統公告/QQ群) + 管理員判定 ──
 SITE_PATH = os.path.join(DST, "site_config.json")
@@ -653,6 +677,7 @@ def cat_map():
 def parse_ts(s):
     return time.mktime(time.strptime(s, "%Y-%m-%d %H:%M:%S"))
 
+
 class Index:
     """price_history_all.csv 增量索引: (key,server) -> 時間升序價格序列 [核心未開源]
 
@@ -703,11 +728,6 @@ AFD_UID = os.environ.get("AFD_UID", "")
 AFD_TOKEN = os.environ.get("AFD_TOKEN", "")
 _afd = {"ts": 0.0, "data": None}
 _afd_lock = threading.Lock()
-
-# questlog 對照緩存 (配合上方 ql_* 存根)
-_QL_CACHE = {}
-_QL_LOCK = threading.Lock()
-QL_TTL = 300
 
 # ---- per-IP 限流 (防爬蟲): 滑動60秒視窗, API嚴格/靜寬 ----
 _RL_LOCK = threading.Lock()
@@ -849,6 +869,7 @@ def api_sales(key, sid):
 _FB_TTL, _FB_NEG_TTL, _FB_MIN_INTERVAL, _FB_MAXPAGES = 1800, 120, 1 / 3, 5
 _fb = {"cache": {}, "neg": {}, "inflight": {}, "next": 0.0, "glob": 0.0, "tmpl": None, "names": None}
 _fb_clock = threading.Lock()
+
 
 class _FBBLOCK(Exception):
     """上游返回驗證失敗時拋出, 觸發冷卻"""
@@ -1133,6 +1154,23 @@ class H(BaseHTTPRequestHandler):
                         USERDB["users"][usr]["watch"] = items
                         _save_users()
                     self._json({"ok": 1})
+            elif u.path == "/api/records/save":
+                n = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(n) or b"{}")
+                usr = auth_user(str(body.get("token", "")))
+                if not usr:
+                    self._json({"ok": 0, "error": "auth"})
+                else:
+                    rec = _arc_rec_clean(body.get("rec"))
+                    if not rec:
+                        self._json({"ok": 0, "error": "bad_rec"})
+                    else:
+                        with _users_lock:
+                            lst = USERDB["users"][usr].setdefault("records", [])
+                            lst.insert(0, rec)
+                            del lst[100:]
+                            _save_users()
+                        self._json({"ok": 1})
             elif u.path.startswith("/api/admin/"):
                 n = int(self.headers.get("Content-Length") or 0)
                 body = json.loads(self.rfile.read(n) or b"{}")
@@ -1559,6 +1597,13 @@ class H(BaseHTTPRequestHandler):
                 else:
                     w = USERDB["users"].get(usr, {}).get("watch")
                     self._json({"ok": 1, "items": [str(x) for x in w] if isinstance(w, list) else None})
+            elif u.path == "/api/records/get":
+                usr = auth_user((q.get("token") or [""])[0])
+                if not usr:
+                    self._json({"ok": 0, "error": "auth"})
+                else:
+                    lst = USERDB["users"].get(usr, {}).get("records")
+                    self._json({"ok": 1, "records": lst if isinstance(lst, list) else []})
             elif u.path == "/api/indexseries":
                 self._json(IDX.index_series(
                     int(q.get("server", ["70"])[0]),
