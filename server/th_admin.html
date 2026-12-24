@@ -556,6 +556,7 @@ async function loadOverview(){
     row("主服务 th-dashboard", o["th-dashboard"]==="active" ? dot(1)+(o["th-dashboard"]) : '<span class="dot r"></span>'+esc(o["th-dashboard"])) +
     row("采集服务 th-live", o["th-live"]==="active" ? dot(1)+(o["th-live"]) : '<span class="dot r"></span>'+esc(o["th-live"])) +
     row("交易行采集心跳", o.feed ? dot(1)+"正常 · 心跳 "+fmtAgo(o.feed_hb) : dot(0)+"失联 · "+esc(o.feed_err||"")) +
+    row("直连抓取链路", '<span style="color:'+(o.net_mode==="direct"?"var(--grn)":"#e6a23c")+'">'+(o.net_mode==="direct"?"直连":"Clash 代理")+'</span>'+(o.net_since?(' · 切于 '+fmtAgo(o.net_since)):'')+' · 隧道 '+(o.net_proxy_ok?"在线":"离线")+(o.net_probe_t?(' · 直连探针 '+fmtAgo(o.net_probe_t)+(o.net_probe_ok?" 通过":" 未通过")):'')) +
     row("挂单(兑换所)通道", o.sales ? dot(1)+"在线 · "+esc(o.sales_info) : dot(0)+"离线 · "+esc(o.sales_info||"等待探测"));
   $("ovdata").innerHTML =
     row("价格历史 CSV", fmtSize(o.csv_size)+" · "+fmtAgo(o.csv_mtime)+" · 索引 "+o.rows+" 行 · 最新数据 "+esc(o.last_ts||"—")) +
