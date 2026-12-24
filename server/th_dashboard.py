@@ -203,11 +203,30 @@ def _arc_rec_clean(r):
     out = {"vk": str(r.get("vk", "") or "")[:12], "name": str(r.get("name", "") or "")[:40],
            "eff": num("eff"), "blessN": num("blessN"), "n": num("n"), "nHum": num("nHum"),
            "nEarn": num("nEarn"), "nSil": num("nSil"), "nInc": num("nInc"),
-           "kina": num("kina"), "marks": num("marks"), "ts": num("ts")}
+           "kina": num("kina"), "marks": num("marks")}
+    # ts 是毫秒時間戳 (~1.8e12), 不能用 num() 的 10^9 上限 (會被截平, 所有卡變同一 ts)
+    try:
+        out["ts"] = max(0, min(10**13, int(float(r.get("ts", 0) or 0))))
+    except Exception:
+        out["ts"] = 0
     try:
         out["rmb"] = round(max(0.0, float(r.get("rmb", 0) or 0)), 1)
     except Exception:
         out["rmb"] = 0.0
+    # 加護明細 {加護名: 疊加次數} 與覺醒語 (新紀錄才有, 舊紀錄缺省)
+    bl = r.get("bless")
+    if isinstance(bl, dict):
+        b2 = {}
+        for k, v in list(bl.items())[:40]:
+            try:
+                b2[str(k)[:16]] = max(0, min(999, int(float(v))))
+            except Exception:
+                continue
+        if b2:
+            out["bless"] = b2
+    cv = r.get("conv")
+    if isinstance(cv, str) and cv.strip():
+        out["conv"] = cv.strip()[:300]
     return out
 
 # ── 管理后台: 站点配置 (系統公告/QQ群) + 管理員判定 ──
@@ -1171,6 +1190,24 @@ class H(BaseHTTPRequestHandler):
                             del lst[100:]
                             _save_users()
                         self._json({"ok": 1})
+            elif u.path == "/api/records/del":
+                n = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(n) or b"{}")
+                usr = auth_user(str(body.get("token", "")))
+                if not usr:
+                    self._json({"ok": 0, "error": "auth"})
+                else:
+                    try:
+                        ts = int(float(body.get("ts", 0) or 0))
+                    except Exception:
+                        ts = -1
+                    with _users_lock:
+                        lst = USERDB["users"][usr].get("records", [])
+                        before = len(lst)
+                        lst[:] = [r for r in lst if int(r.get("ts") or 0) != ts]
+                        if len(lst) != before:
+                            _save_users()
+                    self._json({"ok": 1})
             elif u.path.startswith("/api/admin/"):
                 n = int(self.headers.get("Content-Length") or 0)
                 body = json.loads(self.rfile.read(n) or b"{}")
