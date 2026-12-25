@@ -563,12 +563,16 @@ async function loadOverview(){
     row("价格行情抓取链路", '<span style="color:'+(o.net_mode==="direct"?"var(--grn)":"#e6a23c")+'">'+(o.net_mode==="direct"?"直连":"Clash 代理")+'</span>'+(o.net_since?(' · 切于 '+fmtAgo(o.net_since)):'')+' · 隧道 '+(o.net_proxy_ok?"在线":"离线")+(o.net_probe_t?(' · 直连探针 '+fmtAgo(o.net_probe_t)+(o.net_probe_ok?" 通过":" 未通过")):'')) +
     row("直连探针统计", (o.probe_n? ('共 '+o.probe_n+' 次 · 通过 '+o.probe_ok_n+' · 未通过 '+(o.probe_n-o.probe_ok_n)+' · 通过率 '+Math.round(o.probe_ok_n*100/o.probe_n)+'%') : '暂无记录') + ((o.probe_hist||[]).length? ' · 最近: '+o.probe_hist.map(function(p){return fmtTime(p.t)+(p.ok?' ✓':' ✗');}).join(' / ') : '')) +
     row("挂单(兑换所)通道", (o.sales? dot(1)+"在线" : dot(0)+"离线")+' · 出口 '+(o.fb_via==="direct"?'<span style="color:var(--grn)">直连</span>':'<span style="color:#e6a23c">Clash 隧道</span>')+(o.sales_t?(' · 最近成功 '+fmtAgo(o.sales_t)):'')+(!o.sales && o.sales_info? ' · '+esc(o.sales_info):''));
-  const nbtn = (m, lb) => '<button onclick="netMode(\''+m+'\')"'+(o.net_ctrl===m?' class="pri"':'')+'>'+lb+'</button>';
+  const curname = {auto:"自动",direct:"强制直连",proxy:"强制Clash"};
+  const nc = o.net_ctrl || {price:"auto",sales:"auto"};
+  const nbtn = (lk, m, lb) => '<button onclick="netMode(\''+lk+'\',\''+m+'\')"'+(nc[lk]===m?' class="pri"':'')+'>'+lb+'</button>';
+  const curP = o.net_mode==="direct"?'<span style="color:var(--grn)">直连</span>':'<span style="color:#e6a23c">Clash</span>';
+  const curS = o.fb_via==="direct"?'<span style="color:var(--grn)">直连</span>':'<span style="color:#e6a23c">Clash</span>';
   $("ovnet").innerHTML =
-    row("当前出口", '价格: <span style="color:'+(o.net_mode==="direct"?"var(--grn)":"#e6a23c")+'">'+(o.net_mode==="direct"?"直连":"Clash")+'</span> · 挂单: '+(o.fb_via==="direct"?'<span style="color:var(--grn)">直连</span>':'<span style="color:#e6a23c">Clash</span>')+' · 手动模式: '+({auto:"自动",direct:"强制直连",proxy:"强制Clash"}[o.net_ctrl]||o.net_ctrl)) +
-    row("IP 选择", nbtn("auto","自动")+nbtn("direct","强制直连")+nbtn("proxy","强制Clash")+' <span class="mut">（同时作用于价格与挂单两条链路）</span>') +
-    row("链路测试", '<button onclick="netTest()">测试链路</button> <span class="mut">价格/挂单 × 直连/Clash 四种组合</span>') +
-    '<div class="row"><span class="lb">测试结果</span><span class="vl" id="ntres" style="white-space:normal;flex:1">'+(NT||'<span class="mut">未测试</span>')+'</span></div>' +
+    row("价格链路 IP", nbtn("price","auto","自动")+nbtn("price","direct","强制直连")+nbtn("price","proxy","强制Clash")+' <button onclick="netTest(\'price\')">测试价格</button> <span class="mut">当前 '+curP+' · 手动 '+curname[nc.price]+'</span>') +
+    '<div class="row"><span class="lb">价格测试结果</span><span class="vl" id="ntres_price" style="white-space:normal;flex:1">'+((NT&&NT.price)||'<span class="mut">未测试</span>')+'</span></div>' +
+    row("挂单链路 IP", nbtn("sales","auto","自动")+nbtn("sales","direct","强制直连")+nbtn("sales","proxy","强制Clash")+' <button onclick="netTest(\'sales\')">测试挂单</button> <span class="mut">当前 '+curS+' · 手动 '+curname[nc.sales]+'</span>') +
+    '<div class="row"><span class="lb">挂单测试结果</span><span class="vl" id="ntres_sales" style="white-space:normal;flex:1">'+((NT&&NT.sales)||'<span class="mut">未测试</span>')+'</span></div>' +
     row("重启服务", '<button onclick="doRestart(\'th-live\')">重启 th-live</button> <button onclick="doRestart(\'th-dashboard\')">重启 th-dashboard</button>');
   $("ovdata").innerHTML =
     row("价格历史 CSV", fmtSize(o.csv_size)+" · "+fmtAgo(o.csv_mtime)+" · 索引 "+o.rows+" 行 · 最新数据 "+esc(o.last_ts||"—")) +
@@ -584,21 +588,21 @@ async function loadOverview(){
   function row(lb, vl){ return '<div class="row"><span class="lb">'+lb+'</span><span class="vl">'+vl+'</span></div>'; }
 }
 
-/* ── 网络控制 ── */
-let NT = null;
-async function netTest(){
-  const el = $("ntres");
-  if (el) el.innerHTML = '<span class="mut">正在测试，约 5–15 秒…</span>';
-  const r = await ap("/api/admin/nettest", {});
-  if (!r.ok){ NT = '<span style="color:#f56c6c">测试失败: '+esc(r.error||"?")+'</span>'; if (el) el.innerHTML = NT; return; }
-  const f = x => x.ok ? '<span style="color:var(--grn)">✓ '+x.ms+'ms</span>' : '<span style="color:#f56c6c">✗ '+esc(x.err||("HTTP "+x.code))+'</span>';
-  NT = '价格·直连 '+f(r.price_direct)+' · 价格·Clash '+f(r.price_proxy)+' · 挂单·直连 '+f(r.sales_direct)+' · 挂单·Clash '+f(r.sales_proxy);
-  if (el) el.innerHTML = NT;
+/* ── 网络控制 (价格/挂单 按链路独立) ── */
+let NT = {price: null, sales: null};
+async function netTest(link){
+  const el = $("ntres_"+link);
+  if (el) el.innerHTML = '<span class="mut">正在测试，约 2–10 秒…</span>';
+  const r = await ap("/api/admin/nettest", {link: link});
+  if (!r.ok){ NT[link] = '<span style="color:#f56c6c">测试失败: '+esc(r.error||"?")+'</span>'; if (el) el.innerHTML = NT[link]; return; }
+  const f = x => x ? (x.ok ? '<span style="color:var(--grn)">✓ '+x.ms+'ms</span>' : '<span style="color:#f56c6c">✗ '+esc(x.err||("HTTP "+x.code))+'</span>') : '<span class="mut">—</span>';
+  NT[link] = '直连 '+f(link==="price"?r.price_direct:r.sales_direct)+' · Clash '+f(link==="price"?r.price_proxy:r.sales_proxy);
+  if (el) el.innerHTML = NT[link];
 }
-async function netMode(m){
-  const r = await ap("/api/admin/netmode", {mode: m});
+async function netMode(link, m){
+  const r = await ap("/api/admin/netmode", {mode: m, link: link});
   if (!r.ok){ toast("切换失败: "+(r.error||"?"), false); return; }
-  toast("已切换: "+({auto:"自动",direct:"强制直连",proxy:"强制Clash"}[m]||m), true);
+  toast("已切换 ("+(link==="price"?"价格":"挂单")+"): "+({auto:"自动",direct:"强制直连",proxy:"强制Clash"}[m]||m), true);
   loadOverview();
 }
 
