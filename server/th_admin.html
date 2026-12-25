@@ -569,10 +569,10 @@ async function loadOverview(){
   const curP = o.net_mode==="direct"?'<span style="color:var(--grn)">直连</span>':'<span style="color:#e6a23c">Clash</span>';
   const curS = o.fb_via==="direct"?'<span style="color:var(--grn)">直连</span>':'<span style="color:#e6a23c">Clash</span>';
   $("ovnet").innerHTML =
-    row("价格链路 IP", nbtn("price","auto","自动")+nbtn("price","direct","强制直连")+nbtn("price","proxy","强制Clash")+' <button onclick="netTest(\'price\')">测试价格</button> <span class="mut">当前 '+curP+' · 手动 '+curname[nc.price]+'</span>') +
-    '<div class="row"><span class="lb">价格测试结果</span><span class="vl" id="ntres_price" style="white-space:normal;flex:1">'+((NT&&NT.price)||'<span class="mut">未测试</span>')+'</span></div>' +
-    row("挂单链路 IP", nbtn("sales","auto","自动")+nbtn("sales","direct","强制直连")+nbtn("sales","proxy","强制Clash")+' <button onclick="netTest(\'sales\')">测试挂单</button> <span class="mut">当前 '+curS+' · 手动 '+curname[nc.sales]+'</span>') +
-    '<div class="row"><span class="lb">挂单测试结果</span><span class="vl" id="ntres_sales" style="white-space:normal;flex:1">'+((NT&&NT.sales)||'<span class="mut">未测试</span>')+'</span></div>' +
+    row("价格链路 IP", nbtn("price","auto","自动")+nbtn("price","direct","强制直连")+nbtn("price","proxy","强制Clash")+' <button onclick="netTest(\'price\',\'direct\')">测直连</button><button onclick="netTest(\'price\',\'proxy\')">测Clash</button> <span class="mut">当前 '+curP+' · 手动 '+curname[nc.price]+'</span>') +
+    '<div class="row"><span class="lb">价格测试结果</span><span class="vl" id="ntres_price" style="white-space:normal;flex:1">'+ntRow("price")+'</span></div>' +
+    row("挂单链路 IP", nbtn("sales","auto","自动")+nbtn("sales","direct","强制直连")+nbtn("sales","proxy","强制Clash")+' <button onclick="netTest(\'sales\',\'direct\')">测直连</button><button onclick="netTest(\'sales\',\'proxy\')">测Clash</button> <span class="mut">当前 '+curS+' · 手动 '+curname[nc.sales]+'</span>') +
+    '<div class="row"><span class="lb">挂单测试结果</span><span class="vl" id="ntres_sales" style="white-space:normal;flex:1">'+ntRow("sales")+'</span></div>' +
     row("重启服务", '<button onclick="doRestart(\'th-live\')">重启 th-live</button> <button onclick="doRestart(\'th-dashboard\')">重启 th-dashboard</button>');
   $("ovdata").innerHTML =
     row("价格历史 CSV", fmtSize(o.csv_size)+" · "+fmtAgo(o.csv_mtime)+" · 索引 "+o.rows+" 行 · 最新数据 "+esc(o.last_ts||"—")) +
@@ -588,16 +588,25 @@ async function loadOverview(){
   function row(lb, vl){ return '<div class="row"><span class="lb">'+lb+'</span><span class="vl">'+vl+'</span></div>'; }
 }
 
-/* ── 网络控制 (价格/挂单 按链路独立) ── */
-let NT = {price: null, sales: null};
-async function netTest(link){
+/* ── 网络控制 (价格/挂单 按链路独立, 出口可单独测) ── */
+let NT = {price: {}, sales: {}};
+function ntOne(x){
+  if (!x) return '<span class="mut">未测试</span>';
+  if (x === "loading") return '<span class="mut">测试中…</span>';
+  return x.ok ? '<span style="color:var(--grn)">✓ '+x.ms+'ms</span>' : '<span style="color:#f56c6c">✗ '+esc(x.err||("HTTP "+x.code))+'</span>';
+}
+function ntRow(link){
+  const t = NT[link] || {};
+  return '直连 '+ntOne(t.direct)+' · Clash '+ntOne(t.proxy);
+}
+async function netTest(link, via){
+  (NT[link] = NT[link] || {})[via] = "loading";
   const el = $("ntres_"+link);
-  if (el) el.innerHTML = '<span class="mut">正在测试，约 2–10 秒…</span>';
-  const r = await ap("/api/admin/nettest", {link: link});
-  if (!r.ok){ NT[link] = '<span style="color:#f56c6c">测试失败: '+esc(r.error||"?")+'</span>'; if (el) el.innerHTML = NT[link]; return; }
-  const f = x => x ? (x.ok ? '<span style="color:var(--grn)">✓ '+x.ms+'ms</span>' : '<span style="color:#f56c6c">✗ '+esc(x.err||("HTTP "+x.code))+'</span>') : '<span class="mut">—</span>';
-  NT[link] = '直连 '+f(link==="price"?r.price_direct:r.sales_direct)+' · Clash '+f(link==="price"?r.price_proxy:r.sales_proxy);
-  if (el) el.innerHTML = NT[link];
+  if (el) el.innerHTML = ntRow(link);
+  const r = await ap("/api/admin/nettest", {link: link, via: via});
+  const key = link+"_"+via;
+  NT[link][via] = (r.ok && r[key] !== undefined) ? r[key] : {ok: false, code: 0, ms: 0, err: r.error || "无结果"};
+  if (el) el.innerHTML = ntRow(link);
 }
 async function netMode(link, m){
   const r = await ap("/api/admin/netmode", {mode: m, link: link});
