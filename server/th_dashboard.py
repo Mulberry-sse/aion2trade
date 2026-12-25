@@ -1021,6 +1021,348 @@ class Index:
 
 IDX = Index(os.path.join(DST, "price_history_all.csv"))
 
+# ==================== SEO 二級頁面 (服務端渲染, 給搜索引擎收錄) ====================
+# 物品百科 /item/<key> · 物品索引 /item · 價格榜單 /rank · 攻略 /guide
+# 全部讀本地索引 (IDX), 不請求 NC; 頁面級內存緩存, 爬蟲再兇也只渲染一次
+SITE_HOST = "https://aion2trade.asia"
+_SSR_LOCK = threading.Lock()
+_SSR_CACHE = {}          # path -> (ts, bytes)
+_SSID_NAME = {}
+try:
+    _SSID_NAME = {int(s): n for s, n in SERVERS}
+except Exception:
+    pass
+
+def _ssr_get(path, ttl):
+    with _SSR_LOCK:
+        h = _SSR_CACHE.get(path)
+        if h and time.time() - h[0] < ttl:
+            return h[1]
+    return None
+
+def _ssr_put(path, data):
+    with _SSR_LOCK:
+        if len(_SSR_CACHE) > 800:
+            _SSR_CACHE.clear()
+        _SSR_CACHE[path] = (time.time(), data)
+
+def _esc(s):
+    return (str(s if s is not None else "")
+            .replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;"))
+
+def _fmt_kinah(p):
+    return "{:,}".format(int(round(p)))
+
+def _ssr_page(title, desc, canonical, body, extra_js=""):
+    nav = ('<nav class="nav"><a class="brand" href="/"><img src="/logo_icon.png" alt="logo">Aion2交易行行情</a>'
+           '<span class="links"><a href="/">行情主頁</a><a href="/rank">價格榜單</a>'
+           '<a href="/item">物品百科</a><a href="/guide">攻略說明</a></span></nav>')
+    foot = ('<footer>© 2026 aion2trade.asia · '
+            '<a href="/item">物品百科</a> · <a href="/rank">價格榜單</a> · <a href="/guide">攻略說明</a> · '
+            '<a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">京ICP备2025111925号-3</a></footer>')
+    css = """
+:root{color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#dfe6f5;font:14px/1.7 "Microsoft YaHei",system-ui,sans-serif}
+a{color:#7fb0ff;text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+.nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 16px;max-width:960px;margin:0 auto;border-bottom:1px solid #1d2742}
+.nav .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;color:#fff}
+.nav .brand img{width:26px;height:26px}
+.nav .links a{margin-left:18px;color:#aab8d8}
+h1{font-size:22px;margin:18px 0 6px}h2{font-size:17px;margin:26px 0 8px}
+.card{background:#121a30;border:1px solid #1d2742;border-radius:10px;padding:16px;margin:14px 0}
+.price{font-size:30px;font-weight:700;color:#ffd479}
+.up{color:#5ad17f}.dn{color:#ff7a7a}.mut{color:#8494b5;font-size:12px}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 8px;border-bottom:1px solid #1d2742;text-align:left}
+.pag{margin:18px 0}.pag a{display:inline-block;padding:4px 10px;margin-right:6px;border:1px solid #2a3558;border-radius:6px}
+.itemgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.itemgrid a{display:block;padding:8px 10px;background:#121a30;border:1px solid #1d2742;border-radius:8px;color:#dfe6f5}
+.itemgrid a:hover{border-color:#3b5998;text-decoration:none}
+footer{color:#8494b5;font-size:12px;text-align:center;padding:26px 16px 30px;border-top:1px solid #1d2742;margin-top:30px}
+.crumb{font-size:12px;color:#8494b5;margin-top:14px}
+@media(max-width:600px){.nav .links a{margin-left:12px}}
+"""
+    return ('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1">'
+            '<title>%s</title><meta name="description" content="%s">'
+            '<link rel="canonical" href="%s">'
+            '<meta property="og:type" content="website"><meta property="og:title" content="%s">'
+            '<meta property="og:description" content="%s"><meta property="og:url" content="%s">'
+            '<meta property="og:image" content="%s/logo_icon.png">'
+            '<style>%s</style></head><body>%s<div class="wrap">%s</div>%s</body></html>'
+            % (_esc(title), _esc(desc), _esc(canonical), _esc(title), _esc(desc), _esc(canonical),
+               _esc(SITE_HOST), css, nav, body, foot + ('<script src="/echarts.min.js"></script><script>%s</script>' % extra_js if extra_js else "")))
+
+def _snap_all():
+    """全場快照: 每個物品取近7天有更新市場中挂單價最低者 -> {key: (sid, price, count, chg24%|None)}"""
+    now = time.time()
+    cutoff = now - 86400
+    with IDX.lock:
+        IDX._tail()
+        best = {}
+        for (key, sid), d in IDX.data.items():
+            if not d["ts"] or now - d["ts"][-1] > 86400 * 7:
+                continue
+            p = d["p"][-1]
+            cur = best.get(key)
+            if cur is not None and p >= cur[1]:
+                continue
+            i = bisect.bisect_left(d["ts"], cutoff)
+            base = d["p"][i] if i < len(d["ts"]) else None
+            chg = (p - base) / base * 100.0 if base else None
+            best[key] = (sid, p, (d["c"][-1] if d["c"] else 0), chg)
+        return best
+
+def _item_index_list():
+    """有行情的物品列表 (10分鐘緩存): [[key, name, c1, c2, price, count], ...] 按分類+名排序"""
+    hit = _ssr_get("/__itemlist", 600)
+    if hit is not None:
+        return json.loads(hit)
+    cm = cat_map()
+    snap = _snap_all()
+    lst = []
+    for key, (sid, p, c, chg) in snap.items():
+        v = cm.get(key) or {}
+        lst.append([key, v.get("n") or NAMES.get(key, key), v.get("c1") or "其他", v.get("c2") or "未分類", p, c])
+    lst.sort(key=lambda x: (x[2], x[3], x[1]))
+    data = json.dumps(lst, ensure_ascii=False).encode("utf-8")
+    _ssr_put("/__itemlist", data)
+    return lst
+
+def _item_detail(key):
+    """單物品明細 (全在 IDX.lock 內算): None=無任何價格數據"""
+    now = time.time()
+    with IDX.lock:
+        IDX._tail()
+        cands = [(s, d) for (k, s), d in IDX.data.items() if k == key and d["ts"]]
+        if not cands:
+            return None
+        fresh = [x for x in cands if now - x[1]["ts"][-1] <= 86400 * 7] or cands
+        sid, d = min(fresh, key=lambda x: x[1]["p"][-1])
+        i0 = bisect.bisect_left(d["ts"], now - 86400 * 30)
+        i24 = bisect.bisect_left(d["ts"], now - 86400)
+        base = d["p"][i24] if i24 < len(d["ts"]) else None
+        lastp = d["p"][-1]
+        win = list(zip(d["ts"][i0:], d["p"][i0:], d["c"][i0:]))
+        step = max(1, (len(win) + 399) // 400)
+        chart = [[int(t) * 1000, round(p), c] for t, p, c in win[::step]]
+        if win and chart[-1][0] != int(win[-1][0]) * 1000:
+            chart.append([int(win[-1][0]) * 1000, round(win[-1][1]), win[-1][2]])
+        return {
+            "sid": sid, "srv": _SSID_NAME.get(sid, "服務器%d" % sid),
+            "last_p": lastp, "last_c": (d["c"][-1] if d["c"] else 0),
+            "last_ts": time.strftime("%Y-%m-%d %H:%M", time.localtime(d["ts"][-1])),
+            "chg": (lastp - base) / base * 100.0 if base else None,
+            "lo": min(p for _, p, _ in win) if win else None,
+            "hi": max(p for _, p, _ in win) if win else None,
+            "chart": chart,
+        }
+
+def _ssr_item_page(key):
+    """物品百科詳情頁: (status, html)"""
+    ck = "/item/" + key
+    hit = _ssr_get(ck, 300)
+    if hit is not None:
+        return 200, hit
+    cm = cat_map().get(key) or {}
+    name = cm.get("n") or NAMES.get(key, "")
+    det = _item_detail(key)
+    if not name and not det:
+        return 404, b"item not found"
+    if not name:
+        name = key
+    js = ""
+    if det:
+        chg_s = ""
+        if det["chg"] is not None:
+            cls = "up" if det["chg"] >= 0 else "dn"
+            arrow = "↑" if det["chg"] >= 0 else "↓"
+            chg_s = ' <span class="%s">%s%.2f%%</span>' % (cls, arrow, abs(det["chg"]))
+        intro = ('<div class="card"><span class="price">%s 基納</span>%s'
+                 '<div class="mut">%s · 当前挂单 %d 笔 · 数据更新 %s</div>'
+                 '<div class="mut">30天最低 %s · 30天最高 %s</div></div>'
+                 % (_fmt_kinah(det["last_p"]), chg_s, _esc(det["srv"]), det["last_c"],
+                    det["last_ts"], _fmt_kinah(det["lo"]), _fmt_kinah(det["hi"])))
+        para = ('<p>%s 是《Aion 2》(永恆之塔2) 交易行中的物品。当前<b>%s</b>有全场最低挂单单价 '
+                '<b>%s 基纳</b>, 共 %d 笔挂单。'
+                % (name, _esc(det["srv"]), _fmt_kinah(det["last_p"]), det["last_c"]))
+        if det["chg"] is not None:
+            para += '与24小时前相比, 最低单价%s了 %.2f%%。' % ("上涨" if det["chg"] >= 0 else "下跌", abs(det["chg"]))
+        para += ('过去30天最低价 %s 基纳, 最高价 %s 基纳。本页提供 %s 的历史价格走势图与实时行情, '
+                 '数据由采集程序定时从 NC 官方交易行 API 抓取, 覆盖世界市场与各区域兑换所。</p>'
+                 % (_fmt_kinah(det["lo"]), _fmt_kinah(det["hi"]), name))
+        chart_html = '<div class="card" id="ichart" style="height:320px"></div>'
+        js = ('var el=document.getElementById("ichart");'
+              'if(el&&window.echarts){var ch=echarts.init(el);'
+              'ch.setOption({backgroundColor:"transparent",grid:{left:60,right:16,top:24,bottom:30},'
+              'xAxis:{type:"time"},yAxis:{type:"value",scale:true},'
+              'tooltip:{trigger:"axis"},'
+              'series:[{type:"line",showSymbol:false,data:%s,lineStyle:{width:2},areaStyle:{opacity:.15}}]});'
+              'window.addEventListener("resize",function(){ch.resize()});}' % json.dumps(det["chart"]))
+        body = intro + chart_html + para
+    else:
+        body = '<div class="card mut">该物品暂无价格数据 (可能近期交易行没有挂单)。</div>'
+    # 同類相關物品 (最多12個, 鏈接內鏈)
+    rel = ""
+    c2 = cm.get("c2")
+    if c2:
+        try:
+            lst = [x for x in _item_index_list() if x[3] == c2 and x[0] != key][:12]
+            if lst:
+                rel = '<h2>同類物品</h2><div class="itemgrid">' + "".join(
+                    '<a href="/item/%s">%s<span class="mut"> · %s基納</span></a>' % (_esc(x[0]), _esc(x[1]), _fmt_kinah(x[4]))
+                    for x in lst) + "</div>"
+        except Exception:
+            pass
+    meta_line = " · ".join(x for x in (cm.get("c1"), cm.get("c2"), cm.get("g")) if x)
+    head = ('<div class="crumb"><a href="/">首页</a> &raquo; <a href="/item">物品百科</a> &raquo; %s</div>'
+            '<h1><img src="/icon/%s" width="28" height="28" style="vertical-align:-6px" alt="%s"> %s</h1>'
+            '<div class="mut">%s</div>'
+            % (_esc(name), key, _esc(name), _esc(name), _esc(meta_line)))
+    full = _ssr_page(
+        "%s价格 - Aion2交易行行情" % name,
+        ("%s 当前最低挂单价 %s 基纳%s, 挂单 %d 笔 - 30天价格走势图"
+         % (name, _fmt_kinah(det["last_p"]),
+            (", 24小时%s%.1f%%" % ("上涨" if det["chg"] >= 0 else "下跌", abs(det["chg"]))) if det["chg"] is not None else "",
+            det["last_c"])) if det else ("%s 的物品资料与价格行情 - Aion2交易行行情" % name),
+        SITE_HOST + "/item/" + key,
+        head + body + rel, extra_js=js)
+    data = full.encode("utf-8")
+    _ssr_put(ck, data)
+    return 200, data
+
+def _ssr_item_index(page):
+    """物品百科索引 (分頁, 每頁200個)"""
+    page = max(1, page)
+    ck = "/item?p=%d" % page
+    hit = _ssr_get(ck, 600)
+    if hit is not None:
+        return 200, hit
+    lst = _item_index_list()
+    per = 200
+    npages = max(1, (len(lst) + per - 1) // per)
+    page = min(page, npages)
+    seg = lst[(page - 1) * per: page * per]
+    rows = "".join(
+        '<a href="/item/%s">%s<div class="mut">%s · %s · %s基納 · %d笔</div></a>'
+        % (_esc(x[0]), _esc(x[1]), _esc(x[2]), _esc(x[3]), _fmt_kinah(x[4]), x[5]) for x in seg)
+    pag = '<div class="pag">'
+    if page > 1:
+        pag += '<a href="/item%s">← 上一页</a>' % ("" if page - 1 == 1 else "?p=%d" % (page - 1))
+    pag += '<span class="mut">第 %d / %d 页 · 共 %d 个有行情的物品</span>' % (page, npages, len(lst))
+    if page < npages:
+        pag += ' <a href="/item?p=%d">下一页 →</a>' % (page + 1)
+    pag += "</div>"
+    full = _ssr_page(
+        "物品百科 - Aion2交易行行情",
+        "Aion2 全物品价格百科: %d 个有行情物品的当前最低挂单价、挂单数量与30天价格走势。" % len(lst),
+        SITE_HOST + "/item",
+        '<h1>物品百科</h1><div class="mut">收录当前交易行有挂单的全部物品, 按分类排列; 点进物品页看价格走势图。</div>'
+        + '<div class="itemgrid" style="margin-top:14px">%s</div>%s' % (rows, pag))
+    data = full.encode("utf-8")
+    _ssr_put(ck, data)
+    return 200, data
+
+def _ssr_rank():
+    """價格榜單: 漲幅榜/跌幅榜/挂单量榜"""
+    hit = _ssr_get("/rank", 600)
+    if hit is not None:
+        return 200, hit
+    snap = _snap_all()
+    cm = cat_map()
+    rows = []
+    for key, (sid, p, c, chg) in snap.items():
+        v = cm.get(key) or {}
+        rows.append((key, v.get("n") or NAMES.get(key, key), v.get("c1") or "其他", p, c, chg))
+    with_chg = [x for x in rows if x[5] is not None]
+    up = sorted(with_chg, key=lambda x: -x[5])[:50]
+    dn = sorted(with_chg, key=lambda x: x[5])[:50]
+    vol = sorted(rows, key=lambda x: -x[4])[:50]
+    def table(lst, chg_col):
+        out = ['<table><tr><th>#</th><th>物品</th><th>分类</th><th>最低价(基纳)</th>'
+               + ('<th>24小时</th>' if chg_col else '<th>挂单数</th>') + '<th>挂单数</th></tr>']
+        for i, (key, name, c1, p, c, chg) in enumerate(lst, 1):
+            mid = ('<span class="%s">%s%.2f%%</span>' % ("up" if chg >= 0 else "dn", "↑" if chg >= 0 else "↓", abs(chg))) if chg_col else str(c)
+            out.append('<tr><td>%d</td><td><a href="/item/%s">%s</a></td><td class="mut">%s</td>'
+                       '<td>%s</td><td>%s</td><td>%d</td></tr>' % (i, key, _esc(name), _esc(c1), _fmt_kinah(p), mid, c))
+        out.append("</table>")
+        return "".join(out)
+    full = _ssr_page(
+        "价格榜单 - Aion2交易行行情",
+        "Aion2 交易行价格榜单: 24小时涨幅榜、跌幅榜与挂单量榜, 全场最低价一览。",
+        SITE_HOST + "/rank",
+        '<h1>价格榜单</h1><div class="mut">每10分钟更新 · 价格为近7天有更新市场中的全场最低挂单单价</div>'
+        '<h2>📈 24小时涨幅榜</h2>%s<h2>📉 24小时跌幅榜</h2>%s<h2>📦 挂单量榜</h2>%s'
+        % (table(up, 1), table(dn, 1), table(vol, 0)))
+    data = full.encode("utf-8")
+    _ssr_put("/rank", data)
+    return 200, data
+
+_GUIDE_HTML = """<h1>攻略与说明</h1>
+<h2>这个站是什么</h2><p>aion2trade.asia 是《Aion 2》(永恆之塔2) 的交易行行情站: 采集程序定时抓取 NC 官方交易行 API,
+统计世界市场与各区域兑换所每个物品的最低挂单价、挂单数量, 提供实时行情、价格指数、打造成本计算与物品百科。</p>
+<h2>交易行买卖指引</h2><p>买家: 在交易行按名称或分类搜索, 按单价排序, 注意区分物品品质与是否可交易 (绑定物品无法上架)。
+卖家: 挂单价低于当前最低价才有竞争力; 成交后收取少量手续费, 定价时可参考本站的30天走势图避开高峰。</p>
+<h2>行情工具用法</h2><p>主页可选择市场 (世界市场/各区域兑换所), 搜索物品看价格曲线; 注册账号可加自选监控价格;
+「打造计算」页输入配方一键算出当前备齐材料所需基纳; 价格指数反映全场均价的24小时涨跌。</p>
+<h2>基纳汇率</h2><p>基纳汇率页汇总各货币与基纳的比价数据, 供跨服交易与搬砖参考, 数据定期更新。</p>
+<h2>抽奖规则</h2><p>注册用户可以参加站内抽奖: 按周期 (每日/每周) 开奖, 奖品有库存限制, 抽完即止;
+中奖名单公布在抽奖面板, 每个周期内每个账号限抽一次。</p>
+<h2>常见问题</h2><p>Q: 数据多久更新? A: 世界市场每分钟一批, 兑换所每6分钟一批; 页面30秒自动刷新。
+Q: 价格为什么和游戏里不一样? A: 本站统计的是「最低挂单单价」, 与交易行默认排序可能略有时间差。
+Q: 可以转载数据吗? A: 保留来源链接即可自由使用。</p>"""
+
+def _ssr_guide():
+    hit = _ssr_get("/guide", 3600)
+    if hit is not None:
+        return 200, hit
+    full = _ssr_page(
+        "攻略与说明 - Aion2交易行行情",
+        "Aion2 交易行行情站使用说明: 买卖指引、行情工具、基纳汇率、抽奖规则与常见问题。",
+        SITE_HOST + "/guide", _GUIDE_HTML)
+    data = full.encode("utf-8")
+    _ssr_put("/guide", data)
+    return 200, data
+
+def _ssr_route(u, q):
+    """SEO 二級頁面總路由: 回傳 (status, html_bytes); 不匹配回 404"""
+    if u.path == "/rank":
+        return _ssr_rank()
+    if u.path == "/guide":
+        return _ssr_guide()
+    if u.path == "/item":
+        try:
+            page = int((q.get("p") or ["1"])[0])
+        except ValueError:
+            page = 1
+        return _ssr_item_index(page)
+    m = re.fullmatch(r"/item/(\d{5,12})", u.path)
+    if m:
+        return _ssr_item_page(m.group(1))
+    return 404, b"not found"
+
+def _sitemap_xml():
+    """動態 sitemap: 靜態頁 + 全部物品頁 (6小時緩存)"""
+    hit = _ssr_get("/sitemap.xml", 21600)
+    if hit is not None:
+        return hit
+    try:
+        lst = _item_index_list()
+    except Exception:
+        lst = []
+    urls = ["/", "/rank", "/item", "/guide"]
+    npages = max(1, (len(lst) + 199) // 200)
+    urls += ["/item?p=%d" % i for i in range(2, npages + 1)]
+    urls += ["/item/%s" % x[0] for x in lst]
+    lm = time.strftime("%Y-%m-%d")
+    body = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + "".join("<url><loc>%s%s</loc><lastmod>%s</lastmod></url>\n" % (SITE_HOST, x, lm) for x in urls)
+            + "</urlset>\n")
+    data = body.encode("utf-8")
+    _ssr_put("/sitemap.xml", data)
+    return data
+
 # ---- 基纳比价: jina_scrape.py 定期抓取写入 jina_data.json, 这里按 mtime 缓存 ----
 JINA_PATH = os.path.join(WS, "jina_data.json")
 # ---- 愛發電打賞 (Open API, 5分鐘緩存, 只讀; 令牌用環境變量注入, 不開源到庫裡) ----
@@ -2116,15 +2458,17 @@ class H(BaseHTTPRequestHandler):
                 self._send(200, "text/plain; charset=utf-8",
                            b"User-agent: *\nAllow: /\nDisallow: /api/\n"
                            b"Sitemap: https://aion2trade.asia/sitemap.xml\n")
+            elif u.path == "/rank" or u.path == "/guide" or u.path == "/item" or u.path.startswith("/item/"):
+                _st, _bd = _ssr_route(u, q)
+                self.send_response(_st)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(_bd)))
+                self.send_header("Cache-Control", "public, max-age=120")
+                self.end_headers()
+                self.wfile.write(_bd)
             elif u.path == "/sitemap.xml":
-                # 2026-12-24: SEO 收錄入口; 2026-12-25: 加 lastmod 當日日期作新鮮度信號
-                _lm = time.strftime("%Y-%m-%d")
-                self._send(200, "application/xml; charset=utf-8",
-                           ('<?xml version="1.0" encoding="UTF-8"?>\n'
-                            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                            '  <url><loc>https://aion2trade.asia/</loc>'
-                            '<lastmod>%s</lastmod></url>\n'
-                            '</urlset>\n' % _lm).encode("utf-8"))
+                # 2026-12-24: SEO 收錄入口; 2026-12-25: 加 lastmod; 2026-12-26: 動態收錄全部二級頁/物品頁
+                self._send(200, "application/xml; charset=utf-8", _sitemap_xml())
             elif u.path == "/favicon.ico":
                 self._send(200, "image/x-icon", b"")
             elif u.path == "/admin":
