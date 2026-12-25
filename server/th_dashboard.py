@@ -386,6 +386,20 @@ def _arc_rec_clean(r):
                 continue
         if b2:
             out["bless"] = b2
+    # 加護具體數值 {加護名: 數值 或 "Lv+1"} (新紀錄才有)
+    bv = r.get("blessV")
+    if isinstance(bv, dict):
+        b3 = {}
+        for k, v in list(bv.items())[:40]:
+            if isinstance(v, str) and v.strip():
+                b3[str(k)[:16]] = v.strip()[:8]
+            else:
+                try:
+                    b3[str(k)[:16]] = max(0, min(10**6, int(float(v))))
+                except Exception:
+                    pass
+        if b3:
+            out["blessV"] = b3
     cv = r.get("conv")
     if isinstance(cv, str) and cv.strip():
         out["conv"] = cv.strip()[:300]
@@ -569,6 +583,88 @@ def _log_files():
         except Exception:
             pass
     return out
+NET_CTRL_PATH = os.path.join(DST, "net_mode_ctrl.json")
+
+def _net_ctrl():
+    """后台手动网络模式(按链路独立): {"price":…, "sales":…}, 值 auto/direct/proxy, 由管理面板写入;
+    兼容旧格式(单 mode 键=同时作用于两条链路)"""
+    try:
+        d = json.load(open(NET_CTRL_PATH, encoding="utf-8"))
+    except Exception:
+        d = {}
+    if not isinstance(d, dict):
+        d = {}
+    legacy = str(d.get("mode") or "auto")
+    def one(k):
+        m = str(d.get(k) or legacy)
+        return m if m in ("auto", "direct", "proxy") else "auto"
+    return {"price": one("price"), "sales": one("sales")}
+
+def _nc_tpl(marker):
+    """从抓包模板里取指定请求块的 ( headers, body )"""
+    t = open(os.path.join(WS, "decrypt_out", "conn946.requests.txt"), encoding="utf-8").read()
+    idx = [m.start() for m in re.finditer(r"^(?:GET|POST) ", t, re.M)]
+    for i, s in enumerate(idx):
+        b = t[s:(idx[i + 1] if i + 1 < len(idx) else len(t))]
+        if marker in b.splitlines()[0]:
+            head, _, bodypart = b.partition("BODY_JSON:")
+            hdrs = {}
+            for line in head.splitlines()[1:]:
+                if line.startswith("  ") and ":" in line:
+                    k, v = line.strip().split(":", 1)
+                    hdrs[k.strip().lower()] = v.strip()
+            return {k: v for k, v in hdrs.items() if k in
+                    ("content-type", "accept", "accept-language", "authorization",
+                     "user-agent", "client-context", "client-game-context")}, json.loads(bodypart)
+    return None, None
+
+def _net_one(opener, path, body, hdrs, timeout=20):
+    """单次NC请求测试, 返回 ok/code/ms/err"""
+    t0 = time.time()
+    try:
+        req = urllib.request.Request("https://api.g.nc.com" + path,
+                                     data=json.dumps(body).encode(), headers=hdrs, method="POST")
+        with opener.open(req, timeout=timeout) as r:
+            r.read()
+            return {"ok": True, "code": r.status, "ms": int((time.time() - t0) * 1000), "err": ""}
+    except Exception as e:
+        return {"ok": False, "code": getattr(e, "code", 0),
+                "ms": int((time.time() - t0) * 1000), "err": "%s: %s" % (type(e).__name__, str(e)[:60])}
+
+def _admin_nettest(link=None, via=None):
+    """管理面板链路测试: 价格/挂单 两个接口 × 直连/Clash隧道 四种组合;
+    link 限定单链路(price/sales), via 限定单出口(direct/proxy), 都可单独只测某一组合"""
+    hdrs, body_sum = _nc_tpl("min_unit_price")
+    hdrs2, body_pg = _nc_tpl("valid/pages")
+    tok = os.path.join(WS, "jwt_pages.txt")
+    if not (os.path.exists(tok) and os.path.getsize(tok) > 10):
+        tok = os.path.join(WS, "jwt.txt")
+    try:
+        v = open(tok, encoding="utf-8").read().strip()
+        if v:
+            hdrs = dict(hdrs or {}); hdrs["authorization"] = v
+            hdrs2 = dict(hdrs2 or {}); hdrs2["authorization"] = v
+    except OSError:
+        pass
+    direct = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    p7897 = urllib.request.build_opener(urllib.request.ProxyHandler(
+        {"https": "http://127.0.0.1:7897", "http": "http://127.0.0.1:7897"}))
+    p17897 = urllib.request.build_opener(urllib.request.ProxyHandler(
+        {"https": "http://127.0.0.1:17897", "http": "http://127.0.0.1:17897"}))
+    out = {}
+    if body_sum is not None and link in (None, "price"):
+        if via in (None, "direct"):
+            out["price_direct"] = _net_one(direct, "/trade/v1.0/sales/valid/summary/min_unit_price", body_sum, hdrs)
+        if via in (None, "proxy"):
+            out["price_proxy"] = _net_one(p7897, "/trade/v1.0/sales/valid/summary/min_unit_price", body_sum, hdrs)
+    if body_pg is not None and link in (None, "sales"):
+        body_pg = dict(body_pg); body_pg["game_server_id"] = 70; body_pg["page_no"] = 1
+        if via in (None, "direct"):
+            out["sales_direct"] = _net_one(direct, "/trade/v1.0/sales/valid/pages", body_pg, hdrs2)
+        if via in (None, "proxy"):
+            out["sales_proxy"] = _net_one(p17897, "/trade/v1.0/sales/valid/pages", body_pg, hdrs2)
+    return out
+
 def _admin_overview():
     now = time.time()
     o = {"ok": 1, "now": int(now)}
@@ -583,10 +679,33 @@ def _admin_overview():
         o["feed"] = 1 if (st.get("ok") and now - float(st.get("hb", 0)) < 300) else 0
         o["feed_hb"] = int(float(st.get("hb", 0)))
         o["feed_err"] = str(st.get("err") or "")
+        o["net_mode"] = str(st.get("net_mode") or "direct")
+        o["net_since"] = int(float(st.get("net_since") or 0))
+        o["net_proxy_ok"] = 1 if st.get("net_proxy_ok") else 0
+        o["net_probe_t"] = int(float(st.get("net_probe_t") or 0))
+        o["net_probe_ok"] = st.get("net_probe_ok")
     except Exception:
         o["feed"] = 0; o["feed_hb"] = 0; o["feed_err"] = "無 live_status.json"
+        o["net_mode"] = "direct"; o["net_since"] = 0; o["net_proxy_ok"] = 0
+        o["net_probe_t"] = 0; o["net_probe_ok"] = None
+    try:  # 直连探针历史统计 (th_live 落盘)
+        ph = json.load(open(os.path.join(DST, "probe_history.json"), encoding="utf-8"))
+        if isinstance(ph, list):
+            o["probe_n"] = len(ph)
+            o["probe_ok_n"] = sum(1 for x in ph if x.get("ok"))
+            o["probe_hist"] = ph[-6:][::-1]
+    except Exception:
+        pass
+    o.setdefault("probe_n", 0); o.setdefault("probe_ok_n", 0); o.setdefault("probe_hist", [])
     o["sales"] = 1 if (_fb.get("st_ok") and not _fb.get("st_bad") and now >= _fb.get("glob", 0)) else 0
     o["sales_info"] = str(_fb.get("st_err") or _fb.get("st_via") or "")
+    try:
+        _fb_opener()  # 按当前控制模式即时刷新挂单出口(手动模式无需等下次请求)
+    except Exception:
+        pass
+    o["fb_via"] = "proxy" if _fb.get("via") == "proxy" else "direct"  # 挂单出口: direct/Clash隧道
+    o["sales_t"] = int(_fb.get("st_ok") or 0)
+    o["net_ctrl"] = _net_ctrl()  # 后台手动网络模式
     with IDX.lock:  # 價格索引
         o["rows"] = IDX.total_rows; o["last_ts"] = IDX.last_ts
         o["items_n"] = len({k for (k, s) in IDX.data})
@@ -715,7 +834,7 @@ def send_code(email, ip=""):
     except Exception as e:
         with _email_lock:
             EMAIL_CODES.pop(email, None)
-        print("[smtp_fail] %s -> %s: %r" % (email, host, e), flush=True)
+        print("[smtp_fail] %s -> %s: %r" % (email, (_smtp_cfg().get("host") or "smtp.qq.com"), e), flush=True)
         return False, "smtp_fail"
     return True, None
 def verify_code(email, code):
@@ -1671,6 +1790,33 @@ class H(BaseHTTPRequestHandler):
                                 log("restart %s fail: %r" % (svc, e))
                         threading.Timer(0.5, _do_restart).start()
                         self._json({"ok": 1, "msg": "正在重啟 %s, 幾秒後自動恢復" % svc})
+                elif u.path == "/api/admin/netmode":
+                    m = str(body.get("mode", ""))
+                    link = str(body.get("link", "both"))
+                    if m not in ("auto", "direct", "proxy") or link not in ("price", "sales", "both"):
+                        self._json({"ok": 0, "error": "bad_mode"})
+                    else:
+                        try:
+                            d = json.load(open(NET_CTRL_PATH, encoding="utf-8"))
+                            if not isinstance(d, dict):
+                                d = {}
+                        except Exception:
+                            d = {}
+                        for k in (("price", "sales") if link == "both" else (link,)):
+                            d[k] = m
+                        d["ts"] = time.time()
+                        tmp = NET_CTRL_PATH + ".tmp"
+                        with open(tmp, "w", encoding="utf-8") as f:
+                            json.dump(d, f)
+                        os.replace(tmp, NET_CTRL_PATH)
+                        self._json({"ok": 1, "mode": m, "link": link, "ctrl": _net_ctrl()})
+                elif u.path == "/api/admin/nettest":
+                    link = str(body.get("link", "") or "") or None
+                    via = str(body.get("via", "") or "") or None
+                    if link not in (None, "price", "sales") or via not in (None, "direct", "proxy"):
+                        self._json({"ok": 0, "error": "bad_link"})
+                    else:
+                        self._json(dict({"ok": 1}, **_admin_nettest(link, via)))
                 else:
                     self._send(404, "text/plain; charset=utf-8", "not found".encode())
             else:
@@ -1741,6 +1887,12 @@ class H(BaseHTTPRequestHandler):
                 self._json({"ok": 1, "hist": hist[-1500:]})
             elif u.path == "/echarts.min.js":
                 self._send(200, "application/javascript; charset=utf-8", open(os.path.join(WS, "echarts.min.js"), "rb").read())
+            elif u.path == "/ads.txt":
+                try:
+                    _at = open(os.path.join(WS, "ads.txt"), "rb").read()
+                except OSError:
+                    _at = b"google.com, pub-3747733934885204, DIRECT, f08c47fec0942fa0\n"
+                self._send(200, "text/plain; charset=utf-8", _at)
             elif u.path in ("/manifest.webmanifest", "/manifest.json"):
                 _mf = json.dumps({
                     "name": "Aion2 交易行行情",
@@ -1945,7 +2097,7 @@ class H(BaseHTTPRequestHandler):
                                 "admin": 1 if rec.get("admin") else 0})
                 else:
                     self._json({"user": None})
-            elif u.path == "/api/auth/_peek":
+            elif u.path == "/api/auth/_peek" and os.environ.get("TH_DEBUG") == "1":
                 if (q.get("k") or [""])[0] != "avdebug":
                     self._json({"ok": 0})
                 else:
@@ -1962,7 +2114,17 @@ class H(BaseHTTPRequestHandler):
             elif u.path == "/robots.txt":
                 # 對善意爬蟲表明態度: 頁面可收錄, API 資料別扒
                 self._send(200, "text/plain; charset=utf-8",
-                           b"User-agent: *\nAllow: /\nDisallow: /api/\n")
+                           b"User-agent: *\nAllow: /\nDisallow: /api/\n"
+                           b"Sitemap: https://aion2trade.asia/sitemap.xml\n")
+            elif u.path == "/sitemap.xml":
+                # 2026-12-24: SEO 收錄入口; 2026-12-25: 加 lastmod 當日日期作新鮮度信號
+                _lm = time.strftime("%Y-%m-%d")
+                self._send(200, "application/xml; charset=utf-8",
+                           ('<?xml version="1.0" encoding="UTF-8"?>\n'
+                            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                            '  <url><loc>https://aion2trade.asia/</loc>'
+                            '<lastmod>%s</lastmod></url>\n'
+                            '</urlset>\n' % _lm).encode("utf-8"))
             elif u.path == "/favicon.ico":
                 self._send(200, "image/x-icon", b"")
             elif u.path == "/admin":
