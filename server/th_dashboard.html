@@ -327,9 +327,11 @@
   footer a:hover{text-decoration:underline}
   #adsp{display:none; width:100%; flex:none;}
   /* SEO 介紹區: 全寬置於 footer 之上, 給爬蟲(尤其百度, 唔執行 JS)可抓取嘅靜態文字內容 */
-  #seotext{width:100%; flex:none; padding:16px 18px 4px; margin-top:6px; border-top:1px solid var(--line); color:var(--dim);}
+  #seotext{width:100%; flex:none; padding:16px 18px 4px; margin-top:6px; border-top:1px solid var(--line); color:var(--dim); text-align:center;}
   #seotext h2{color:var(--txt); font-size:14px; font-weight:600; margin:0 0 8px;}
-  #seotext p{font-size:12px; line-height:1.9; margin:0 0 6px; max-width:960px;}
+  #seotext p{font-size:12px; line-height:1.9; margin:0 auto 6px; max-width:960px;}
+  /* 桌面版 SEO 文字: maxWidth 隨視口收縮, 置中後左緣(恆為x≈320)避開 sticky 左欄(右緣x≈286), 任何桌面寬度都不被遮 */
+  @media (min-width:901px){ #seotext p{max-width:min(960px, calc(100vw - 640px));} }
 
   /* ===== 手機/窄螢幕適配 ===== */
   @media (max-width:900px){
