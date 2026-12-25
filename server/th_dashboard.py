@@ -5,7 +5,7 @@
 資料來源: th_out/price_history_all.csv (增量跟讀), th_out/sales_latest.csv (每次請求讀)
 用法: python th_dashboard.py  -> 自動開啟 http://127.0.0.1:8787
 """
-import base64, bisect, csv, gzip, hashlib, ipaddress, json, os, re, secrets, shutil, socket, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request, webbrowser
+import base64, bisect, csv, datetime, gzip, hashlib, ipaddress, json, os, random, re, secrets, shutil, socket, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request, webbrowser
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
 WS = os.path.dirname(os.path.abspath(__file__))
@@ -190,6 +190,168 @@ def auth_logout(token):
     with _users_lock:
         USERDB["tokens"].pop((token or "").strip()[:64], None)
         _save_users()
+
+# ── 幸運抽獎 (lottery.json: 獎品配置 + 抽獎周期 + 中獎名單) ──
+LOTTERY_PATH = os.path.join(DST, "lottery.json")
+_lot_lock = threading.Lock()
+_TZ8 = 8 * 3600   # 網站統一用北京時間計算周期
+LOT_CFG_DEFAULT = {"enabled": 0, "cycle": "weekly", "fixed_start": "", "fixed_end": "", "limit": 1, "prizes": []}
+def _lot_load():
+    try:
+        d = json.load(open(LOTTERY_PATH, encoding="utf-8-sig"))
+        if isinstance(d, dict) and isinstance(d.get("cfg"), dict):
+            cfg = dict(LOT_CFG_DEFAULT)
+            cfg.update(d["cfg"])
+            if not isinstance(cfg.get("prizes"), list): cfg["prizes"] = []
+            d["cfg"] = cfg
+            if not isinstance(d.get("periods"), dict): d["periods"] = {}
+            return d
+    except Exception:
+        pass
+    return {"cfg": dict(LOT_CFG_DEFAULT), "periods": {}}
+LOTDB = _lot_load()
+def _lot_save():
+    try:
+        ps = LOTDB["periods"]   # 只保留最近 10 期, 防止檔案無限膨脹
+        if len(ps) > 10:
+            for k in sorted(ps.keys())[:-10]:
+                ps.pop(k, None)
+        json.dump(LOTDB, open(LOTTERY_PATH, "w", encoding="utf-8"))
+    except Exception:
+        pass
+def _lot_parse_dt(s):
+    """"YYYY-MM-DD HH:MM" (北京時間) -> epoch; 失敗回 0"""
+    try:
+        d = datetime.datetime.strptime(str(s).strip().replace("T", " "), "%Y-%m-%d %H:%M")
+        return int(d.replace(tzinfo=datetime.timezone(datetime.timedelta(hours=8))).timestamp())
+    except Exception:
+        return 0
+def _lot_period(now=None):
+    """當前抽獎周期 -> (period_id, 下期開始ts, 錯誤碼)。cycle: daily/weekly/fixed/none"""
+    now = now or time.time()
+    c = LOTDB["cfg"]
+    cyc = str(c.get("cycle", "weekly"))
+    if cyc == "none":
+        return "all", 0, ""
+    if cyc == "daily":
+        lt = now + _TZ8
+        day0 = int(lt // 86400) * 86400 - _TZ8
+        return time.strftime("%Y-%m-%d", time.gmtime(lt)), day0 + 86400, ""
+    if cyc == "weekly":
+        d = datetime.datetime.fromtimestamp(now + _TZ8, datetime.timezone.utc).date()
+        mon = d - datetime.timedelta(days=d.weekday())
+        mon_ts = int(datetime.datetime(mon.year, mon.month, mon.day, tzinfo=datetime.timezone.utc).timestamp()) - _TZ8
+        iy, iw, _ = mon.isocalendar()
+        return "%04d-W%02d" % (iy, iw), mon_ts + 7 * 86400, ""
+    st, en = _lot_parse_dt(c.get("fixed_start", "")), _lot_parse_dt(c.get("fixed_end", ""))
+    if not st or not en or st >= en:
+        return "", 0, "bad_period"
+    if now < st or now >= en:
+        return "", en, "no_period"
+    return "%d_%d" % (st, en), en, ""
+def _lot_cfg_clean(prizes):
+    """後台傳入的獎品列表 -> 清洗後列表 (最多 20 個)"""
+    out = []
+    for p in (prizes if isinstance(prizes, list) else [])[:20]:
+        if not isinstance(p, dict):
+            continue
+        name = re.sub(r"\s+", " ", str(p.get("name", "") or "")).strip()[:24]
+        if not name:
+            continue
+        try: w = max(0, min(1000000, int(float(p.get("weight", 0)))))
+        except Exception: w = 0
+        try: st = int(p.get("stock", -1))
+        except Exception: st = -1
+        st = -1 if st < 0 else min(1000000, st)
+        note = str(p.get("note", "") or "").strip()[:40]
+        out.append({"name": name, "weight": w, "stock": st, "note": note})
+    return out
+def _lot_draw(usr):
+    """用戶 usr 抽一次 -> (ok, payload_or_errcode)。加權隨機; 庫存(-1=不限)扣減; 全空則謝謝參與"""
+    with _lot_lock:
+        c = LOTDB["cfg"]
+        if not c.get("enabled"):
+            return False, "disabled"
+        pid, nxt, err = _lot_period()
+        if err:
+            return False, err
+        per = LOTDB["periods"].setdefault(pid, {"total": 0, "used": {}, "wins": []})
+        lim = max(1, min(100, int(c.get("limit", 1) or 1)))
+        used = int(per.get("used", {}).get(usr, 0))
+        if used >= lim:
+            return False, "used"
+        prizes = c.get("prizes") or []
+        pool = [(i, p) for i, p in enumerate(prizes) if int(p.get("stock", -1)) != 0]
+        tot_w = sum(max(0, int(p.get("weight", 0))) for _, p in pool)
+        res_i, prize = -1, None
+        if tot_w > 0:
+            r = random.randrange(tot_w)
+            acc = 0
+            for i, p in pool:
+                acc += max(0, int(p.get("weight", 0)))
+                if r < acc:
+                    res_i = i
+                    break
+        per["total"] = int(per.get("total", 0)) + 1
+        per["used"][usr] = used + 1
+        if res_i >= 0:
+            p = prizes[res_i]
+            if int(p.get("stock", -1)) > 0:
+                p["stock"] = int(p["stock"]) - 1
+            prize = {"name": str(p.get("name", ""))[:24], "note": str(p.get("note", ""))[:40]}
+            wins = per.setdefault("wins", [])
+            wins.append({"u": usr, "prize": prize["name"], "ts": int(time.time())})
+            if len(wins) > 500:
+                del wins[:-500]
+        _lot_save()
+        return True, {"win": 1 if prize else 0, "prize": prize, "period": pid,
+                      "left": max(0, lim - used - 1), "next": nxt}
+def _lot_status(usr=None):
+    """前台狀態: 獎品+中獎率+周期内最新中獎+個人剩餘次數 (usr 可選)"""
+    with _lot_lock:
+        c = LOTDB["cfg"]
+        pid, nxt, err = _lot_period()
+        prizes, tot_w = [], 0
+        for p in (c.get("prizes") or []):
+            try: w = max(0, int(p.get("weight", 0)))
+            except Exception: w = 0
+            try: st = int(p.get("stock", -1))
+            except Exception: st = -1
+            tot_w += w
+            prizes.append({"name": str(p.get("name", ""))[:24], "note": str(p.get("note", ""))[:40],
+                           "weight": w, "stock": st})
+        for p in prizes:
+            p["pct"] = round(p["weight"] * 100.0 / tot_w, 2) if tot_w else 0.0
+        per = LOTDB["periods"].get(pid) or {}
+        wins = [{"u": w.get("u", ""), "prize": w.get("prize", ""), "ts": w.get("ts", 0)}
+                for w in list(per.get("wins") or [])[-10:]]
+        wins.reverse()
+        out = {"ok": 1, "enabled": 1 if c.get("enabled") else 0, "cycle": str(c.get("cycle", "weekly")),
+               "limit": max(1, min(100, int(c.get("limit", 1) or 1))),
+               "prizes": prizes, "period": pid, "next": nxt, "error": err,
+               "total": int(per.get("total", 0)), "wins": wins,
+               "logged": 1 if usr else 0}
+        if usr:
+            used = int((per.get("used") or {}).get(usr, 0))
+            out["left"] = max(0, out["limit"] - used)
+            out["my_total"] = used
+        return out
+def _admin_lottery():
+    """後台全量: 配置+本期統計+跨期中獎名單 (最新 200 條)"""
+    with _lot_lock:
+        pid, nxt, err = _lot_period()
+        allw, all_total = [], 0
+        for k, per in LOTDB["periods"].items():
+            all_total += int(per.get("total", 0))
+            for w in (per.get("wins") or []):
+                allw.append({"u": w.get("u", ""), "prize": w.get("prize", ""),
+                             "ts": w.get("ts", 0), "period": k})
+        allw.sort(key=lambda x: -int(x.get("ts", 0)))
+        per = LOTDB["periods"].get(pid) or {}
+        return {"ok": 1, "cfg": json.loads(json.dumps(LOTDB["cfg"])), "period": pid,
+                "next": nxt, "error": err, "period_total": int(per.get("total", 0)),
+                "period_users": len(per.get("used") or {}), "all_total": all_total,
+                "wins": allw[:200]}
 
 # ── 祈願紀錄 (阿爾卡那模擬器完成卡, 保存到賬號, 僅記錄) ──
 def _arc_rec_clean(r):
@@ -1208,6 +1370,15 @@ class H(BaseHTTPRequestHandler):
                         if len(lst) != before:
                             _save_users()
                     self._json({"ok": 1})
+            elif u.path == "/api/lottery/draw":
+                n = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(n) or b"{}")
+                usr = auth_user(str(body.get("token", "")))
+                if not usr:
+                    self._json({"ok": 0, "error": "auth"})
+                else:
+                    ok, res = _lot_draw(usr)
+                    self._json(dict(res, ok=1) if ok else {"ok": 0, "error": res})
             elif u.path.startswith("/api/admin/"):
                 n = int(self.headers.get("Content-Length") or 0)
                 body = json.loads(self.rfile.read(n) or b"{}")
@@ -1283,6 +1454,39 @@ class H(BaseHTTPRequestHandler):
                             USERDB["tokens"].pop(t, None); n2 += 1
                         _save_users()
                         self._json({"ok": 1, "revoked": n2})
+                elif u.path == "/api/admin/lottery":
+                    op = str(body.get("op", "cfg"))
+                    if op == "clear":
+                        with _lot_lock:
+                            LOTDB["periods"] = {}
+                            _lot_save()
+                        self._json({"ok": 1})
+                    else:
+                        c = LOTDB["cfg"]
+                        cyc = str(body.get("cycle", c.get("cycle", "weekly")))
+                        if cyc not in ("daily", "weekly", "fixed", "none"):
+                            cyc = "weekly"
+                        fs = str(body.get("fixed_start", "") or "").strip().replace("T", " ")[:16]
+                        fe = str(body.get("fixed_end", "") or "").strip().replace("T", " ")[:16]
+                        if cyc == "fixed":
+                            st, en = _lot_parse_dt(fs), _lot_parse_dt(fe)
+                            if not st or not en or st >= en:
+                                self._json({"ok": 0, "error": "bad_period"})
+                                return
+                        try:
+                            lim = max(1, min(100, int(body.get("limit", c.get("limit", 1)))))
+                        except Exception:
+                            lim = 1
+                        with _lot_lock:
+                            c["enabled"] = 1 if body.get("enabled") else 0
+                            c["cycle"] = cyc
+                            c["fixed_start"] = fs if cyc == "fixed" else ""
+                            c["fixed_end"] = fe if cyc == "fixed" else ""
+                            c["limit"] = lim
+                            if "prizes" in body:
+                                c["prizes"] = _lot_cfg_clean(body.get("prizes"))
+                            _lot_save()
+                            self._json({"ok": 1, "cfg": json.loads(json.dumps(c))})
                 elif u.path == "/api/admin/site":
                     with _site_lock:
                         if "notice" in body:
@@ -1767,6 +1971,8 @@ class H(BaseHTTPRequestHandler):
             elif u.path == "/api/site":
                 with _site_lock:
                     self._json(dict(SITE))
+            elif u.path == "/api/lottery/status":
+                self._json(_lot_status(auth_user((q.get("token") or [""])[0])))
             elif u.path == "/api/ads":
                 with _ads_lock:
                     self._json({"ok": 1, "ads": [{k: x[k] for k in ("id", "type", "pos", "title", "url", "media")}
@@ -1790,6 +1996,8 @@ class H(BaseHTTPRequestHandler):
                     self._json(_admin_overview())
                 elif u.path == "/api/admin/users":
                     self._json({"ok": 1, "users": _admin_users()})
+                elif u.path == "/api/admin/lottery":
+                    self._json(_admin_lottery())
                 elif u.path == "/api/admin/ads":
                     with _ads_lock:
                         self._json({"ok": 1, "ads": [dict(x) for x in ADS]})

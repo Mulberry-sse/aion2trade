@@ -125,6 +125,7 @@ tr:hover td{background:rgba(247,183,49,.03)}
     <button data-p="p7" onclick="sw(this)">外观设置</button>
     <button data-p="p8" onclick="sw(this)">广告管理</button>
     <button data-p="p9" onclick="sw(this)">在线客服</button>
+    <button data-p="p10" onclick="sw(this)">抽奖管理</button>
   </div>
 
   <!-- ── 总览 ── -->
@@ -364,6 +365,54 @@ tr:hover td{background:rgba(247,183,49,.03)}
       </div>
     </div>
   </div>
+
+  <!-- ── 抽奖管理 ── -->
+  <div class="pane" id="p10">
+    <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
+      <div class="panel" style="flex:0 0 350px;min-width:320px">
+        <h3>抽奖设置</h3>
+        <label class="ck" style="display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer"><input type="checkbox" id="lot_on" style="width:16px;height:16px;accent-color:var(--acc)"> 开启抽奖(前台侧栏 🎁 入口)</label>
+        <label class="mut" style="display:block;margin:10px 0 4px">抽奖周期</label>
+        <select id="lot_cycle" onchange="lotCycleUi()">
+          <option value="daily">每日一期(每天 0 点重置)</option>
+          <option value="weekly">每周一期(每周一 0 点重置)</option>
+          <option value="fixed">固定区间(活动期)</option>
+          <option value="none">长期一期(不重置)</option>
+        </select>
+        <div id="lot_fixed" style="display:none">
+          <label class="mut" style="display:block;margin:8px 0 4px">开始(北京时间, 格式 2026-01-01 00:00)</label>
+          <input id="lot_fs" type="text" placeholder="2026-01-01 00:00">
+          <label class="mut" style="display:block;margin:8px 0 4px">结束</label>
+          <input id="lot_fe" type="text" placeholder="2026-02-01 00:00">
+        </div>
+        <label class="mut" style="display:block;margin:10px 0 4px">每人每期可抽次数(1–100)</label>
+        <input id="lot_limit" type="number" min="1" max="100" value="1" style="width:110px">
+        <div class="tb-actions" style="margin-top:14px"><button class="pri" onclick="lotSaveCfg()">保存设置</button><span class="mut" id="lotcfgmsg"></span></div>
+      </div>
+      <div class="panel" style="flex:1;min-width:400px">
+        <h3>奖品设置</h3>
+        <div class="mut" style="margin-bottom:8px">中奖率 = 权重 ÷ 权重总和; 库存 -1=不限、0=已抽完(不再被抽中); 全部抽完或权重全 0 时抽到「谢谢参与」。库存为剩余数量, 抽奖实时扣减, 重新保存会按所填值覆盖。最多 20 个奖品。</div>
+        <table>
+          <thead><tr><th>奖品名(≤24字)</th><th style="width:90px">权重</th><th style="width:130px">库存</th><th>备注(≤40字)</th><th style="width:46px"></th></tr></thead>
+          <tbody id="lotpbody"></tbody>
+        </table>
+        <div class="tb-actions" style="margin-top:10px">
+          <button onclick="lotAddPrize()">+ 添加奖品</button>
+          <button class="pri" onclick="lotSavePrizes()">保存奖品</button>
+          <span class="mut" id="lotpmsg"></span>
+        </div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h3>中奖名单<button style="float:right" onclick="lotClear()">清空记录</button></h3>
+      <div class="mut" id="lotstat" style="margin-bottom:8px"></div>
+      <div class="mut" style="margin-bottom:8px">清空 = 重置所有历史期的抽奖次数与中奖记录(配置、奖品库存不受影响)。名单最多保留最近 10 期、最新 200 条。</div>
+      <table>
+        <thead><tr><th style="width:130px">期次</th><th>用户</th><th>奖品</th><th style="width:170px">时间</th></tr></thead>
+        <tbody id="lotwbody"><tr><td colspan="4" class="mut">—</td></tr></tbody>
+      </table>
+    </div>
+  </div>
 </div>
 
 <!-- ══ 用户编辑弹窗 ══ -->
@@ -486,6 +535,7 @@ function sw(btn){
   document.querySelectorAll(".pane").forEach(p=>p.classList.remove("on"));
   $(btn.dataset.p).classList.add("on");
   if (btn.dataset.p === "p9") csTabOn();
+  if (btn.dataset.p === "p10") lotTabOn();
 }
 
 /* ── 在线客服 ── */
@@ -1038,6 +1088,96 @@ async function saveMyPw(){
   const r = await ap("/api/admin/user_update", {user:ME, pw:p1});
   if (!r.ok) toast("修改失败: "+(r.error||"?"), false);
   else{ toast("密码已修改", true); $("s_pw1").value = $("s_pw2").value = ""; }
+}
+
+/* ── 抽奖管理 ── */
+let LOT = null;  // {cfg, wins, ...} 从 /api/admin/lottery 加载
+function lotCycleUi(){ $("lot_fixed").style.display = $("lot_cycle").value === "fixed" ? "" : "none"; }
+function lotCfgBody(){
+  return { enabled: $("lot_on").checked, cycle: $("lot_cycle").value,
+           fixed_start: $("lot_fs").value.trim(), fixed_end: $("lot_fe").value.trim(),
+           limit: parseInt($("lot_limit").value, 10) || 1 };
+}
+function lotPrizeBody(){
+  return Array.from($("lotpbody").rows).map(tr => ({
+    name: tr.querySelector(".lp_n").value.trim(),
+    weight: parseInt(tr.querySelector(".lp_w").value, 10) || 0,
+    stock: tr.querySelector(".lp_s").value.trim() === "" ? -1 : (parseInt(tr.querySelector(".lp_s").value, 10) || 0),
+    note: tr.querySelector(".lp_t").value.trim()
+  })).filter(p => p.name);
+}
+async function lotTabOn(){
+  let r;
+  try{ r = await agp("/api/admin/lottery"); }catch(e){ return; }
+  if (!r.ok){ if (r.error === "auth") doLogout(); return; }
+  LOT = r;
+  const c = r.cfg || {};
+  $("lot_on").checked = !!c.enabled;
+  $("lot_cycle").value = c.cycle || "weekly";
+  $("lot_fs").value = c.fixed_start || "";
+  $("lot_fe").value = c.fixed_end || "";
+  $("lot_limit").value = c.limit || 1;
+  lotCycleUi();
+  lotRenderPrizes(c.prizes || []);
+  lotRenderStats(r);
+  lotRenderWins(r.wins || []);
+}
+function lotRenderPrizes(ps){
+  $("lotpbody").innerHTML = ps.map(p =>
+    '<tr><td><input class="lp_n" style="width:100%" value="'+esc(p.name)+'" maxlength="24"></td>' +
+    '<td><input class="lp_w" type="number" min="0" style="width:80px" value="'+(p.weight||0)+'"></td>' +
+    '<td><input class="lp_s" type="number" min="-1" style="width:100px" value="'+(p.stock==null?-1:p.stock)+'"></td>' +
+    '<td><input class="lp_t" style="width:100%" value="'+esc(p.note||'')+'" maxlength="40"></td>' +
+    '<td><button onclick="this.closest(\'tr\').remove()">删</button></td></tr>'
+  ).join("");
+  if (!ps.length) $("lotpbody").innerHTML = '<tr><td colspan="5" class="mut">还没有奖品, 点下方「+ 添加奖品」</td></tr>';
+}
+function lotAddPrize(){
+  const tb = $("lotpbody");
+  if (tb.querySelector("input")) tb.innerHTML = "";
+  tb.insertAdjacentHTML("beforeend",
+    '<tr><td><input class="lp_n" style="width:100%" placeholder="奖品名" maxlength="24"></td>' +
+    '<td><input class="lp_w" type="number" min="0" style="width:80px" value="10"></td>' +
+    '<td><input class="lp_s" type="number" min="-1" style="width:100px" value="-1"></td>' +
+    '<td><input class="lp_t" style="width:100%" placeholder="备注(可选)" maxlength="40"></td>' +
+    '<td><button onclick="this.closest(\'tr\').remove()">删</button></td></tr>');
+  tb.rows[tb.rows.length-1].querySelector(".lp_n").focus();
+}
+function lotRenderStats(r){
+  $("lotstat").textContent = " · 当前期 " + (r.period || "—") +
+    (r.period_total ? "(已抽 "+r.period_total+" 次 / "+r.period_users+" 人)" : "(暂未有人抽奖)") +
+    " · 累计 "+(r.all_total||0)+" 次";
+}
+function lotRenderWins(ws){
+  $("lotwbody").innerHTML = ws.length ? ws.map(w =>
+    "<tr><td class='mut'>"+esc(w.period)+"</td><td>"+esc(w.u)+"</td><td>"+esc(w.prize)+"</td><td class='mut'>"+fmtTime(w.ts)+"</td></tr>"
+  ).join("") : '<tr><td colspan="4" class="mut">暂无中奖记录</td></tr>';
+}
+async function lotSaveCfg(){
+  const body = lotCfgBody();
+  body.token = TOKEN;
+  if (body.cycle === "fixed" && (!body.fixed_start || !body.fixed_end)){ toast("固定区间需填写开始与结束时间", false); return; }
+  const r = await ap("/api/admin/lottery", body);
+  if (!r.ok){ toast(r.error === "bad_period" ? "时间格式错误, 或结束时间需晚于开始时间" : "保存失败", false); return; }
+  LOT = LOT || {}; LOT.cfg = r.cfg;
+  toast("设置已保存", true);
+  lotTabOn();
+}
+async function lotSavePrizes(){
+  const body = lotCfgBody();
+  body.prizes = lotPrizeBody();
+  const r = await ap("/api/admin/lottery", body);
+  if (!r.ok){ toast(r.error === "bad_period" ? "时间格式错误, 或结束时间需晚于开始时间" : "保存失败", false); return; }
+  LOT = LOT || {}; LOT.cfg = r.cfg;
+  lotRenderPrizes(r.cfg.prizes || []);
+  toast("奖品已保存(库存按所填值生效)", true);
+}
+async function lotClear(){
+  if (!confirm("确定清空所有历史抽奖记录? 配置与奖品库存不受影响。")) return;
+  const r = await ap("/api/admin/lottery", {op:"clear"});
+  if (!r.ok){ toast("清空失败", false); return; }
+  toast("已清空", true);
+  lotTabOn();
 }
 
 boot();

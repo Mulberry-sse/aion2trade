@@ -84,8 +84,8 @@
   #craftbtn:hover{border-color:#2b6cb0;}
   #jinabtn{width:100%; background:var(--panel); color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:8px 12px; cursor:pointer; font-size:13px; text-align:left;}
   #jinabtn:hover{border-color:#2b6cb0;}
-  #brkbtn,#arcbtn{width:100%; background:var(--panel); color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:8px 12px; cursor:pointer; font-size:13px; text-align:left;}
-  #brkbtn:hover,#arcbtn:hover{border-color:#2b6cb0;}
+  #brkbtn,#arcbtn,#lotbtn{width:100%; background:var(--panel); color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:8px 12px; cursor:pointer; font-size:13px; text-align:left;}
+  #brkbtn:hover,#arcbtn:hover,#lotbtn:hover{border-color:#2b6cb0;}
   #brkcard .bk-intro{background:rgba(126,224,166,.06); border:1px solid rgba(126,224,166,.30); border-radius:8px; padding:8px 12px; font-size:12px; color:var(--dim); line-height:1.8; margin-bottom:14px;}
   #brkcard .bk-intro b{color:var(--txt);}
   #brkcard .bk-row{display:grid; grid-template-columns:86px 1fr; gap:10px; align-items:center; margin-bottom:10px;}
@@ -378,6 +378,8 @@
     #brkbtn,#arcbtn{display:block; grid-area:6/2/7/3; width:100%; min-width:0; background:var(--panel); color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:8px; font-size:14px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
     #brkbtn .gdim,#arcbtn .gdim{display:none;}
     #arcbtn{display:block; grid-area:7/1/8/3; width:100%; min-width:0;}
+    #lotbtn{display:block; grid-area:8/1/9/3; width:100%; min-width:0; background:var(--panel); color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:8px; font-size:14px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+    #lotbtn .gdim{display:none;}
     .chk{grid-area:1/2; justify-self:end; align-self:center;}
     #mkttype{grid-area:3/1/4/3; justify-self:stretch; width:100%; display:grid; grid-template-columns:1fr 1fr; gap:0;}
     #mkttype button{min-width:0; padding:8px 4px; white-space:nowrap;}
@@ -496,24 +498,24 @@
 /* ===== 左欄按鈕：懸停漸變光暈描邊 ===== */
 /* From Uiverse.io by ParasSalunke - https://uiverse.io/ParasSalunke/selfish-dolphin-96 */
 /* MIT License, Copyright (c) ParasSalunke (Paras Nitin Salunke) */
-#craftbtn,#jinabtn,#feebtn,#brkbtn,#arcbtn,#qqbar,#dlbar,#tipbar{position:relative;z-index:0;background:#030712 !important;border:none !important;border-radius:12px !important;box-shadow:0 25px 50px -12px rgba(24,24,27,.55);transition:transform .3s ease-in-out;}
+#craftbtn,#jinabtn,#feebtn,#brkbtn,#arcbtn,#lotbtn,#qqbar,#dlbar,#tipbar{position:relative;z-index:0;background:#030712 !important;border:none !important;border-radius:12px !important;box-shadow:0 25px 50px -12px rgba(24,24,27,.55);transition:transform .3s ease-in-out;}
 #craftbtn:hover,#jinabtn:hover,#feebtn:hover,#brkbtn:hover,#arcbtn:hover,#qqbar:hover,#dlbar:hover,#tipbar:hover{transform:scale(1.05);}
 #craftbtn:active,#jinabtn:active,#feebtn:active,#brkbtn:active,#arcbtn:active,#qqbar:active,#dlbar:active,#tipbar:active{transform:scale(.95);}
-#craftbtn::before,#jinabtn::before,#feebtn::before,#brkbtn::before,#arcbtn::before,#qqbar::before,#dlbar::before,#tipbar::before{content:"";position:absolute;inset:0;border-radius:12px;background:linear-gradient(90deg,#2dd4bf,#3b82f6,#a855f7);opacity:1;z-index:-2;}
+#craftbtn::before,#jinabtn::before,#feebtn::before,#brkbtn::before,#arcbtn::before,#lotbtn::before,#qqbar::before,#dlbar::before,#tipbar::before{content:"";position:absolute;inset:0;border-radius:12px;background:linear-gradient(90deg,#2dd4bf,#3b82f6,#a855f7);opacity:1;z-index:-2;}
 
-#craftbtn::after,#jinabtn::after,#feebtn::after,#brkbtn::after,#arcbtn::after,#qqbar::after,#dlbar::after,#tipbar::after{content:"";position:absolute;inset:1px;border-radius:11px;background:#030712;z-index:-1;}
+#craftbtn::after,#jinabtn::after,#feebtn::after,#brkbtn::after,#arcbtn::after,#lotbtn::after,#qqbar::after,#dlbar::after,#tipbar::after{content:"";position:absolute;inset:1px;border-radius:11px;background:#030712;z-index:-1;}
 .gbwrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap;transition:transform .5s;}
-#craftbtn:hover .gbwrap,#jinabtn:hover .gbwrap,#feebtn:hover .gbwrap,#brkbtn:hover .gbwrap,#arcbtn:hover .gbwrap,#qqbar:hover .gbwrap,#dlbar:hover .gbwrap,#tipbar:hover .gbwrap{transform:translateX(4px);}
+#craftbtn:hover .gbwrap,#jinabtn:hover .gbwrap,#feebtn:hover .gbwrap,#brkbtn:hover .gbwrap,#arcbtn:hover .gbwrap,#lotbtn:hover .gbwrap,#qqbar:hover .gbwrap,#dlbar:hover .gbwrap,#tipbar:hover .gbwrap{transform:translateX(4px);}
 .glabel{min-width:0;}
 @media (max-width:900px){.gbwrap{flex-wrap:nowrap;justify-content:center;}.gbwrap .glabel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}}
 /* 實驗: 卡片底色與按鈕統一 (#030712) */
 .card,.chartcard,.chip,.adcar,.adsidecard{background:#030712;}
 /* 行動版: 去掉按鈕動效, 彩色描邊恆亮 */
 @media (max-width:900px){
-  #craftbtn,#jinabtn,#feebtn,#brkbtn,#arcbtn,#qqbar,#dlbar,#tipbar{transition:none;transform:none;}
+  #craftbtn,#jinabtn,#feebtn,#brkbtn,#arcbtn,#lotbtn,#qqbar,#dlbar,#tipbar{transition:none;transform:none;}
   #craftbtn:hover,#jinabtn:hover,#feebtn:hover,#brkbtn:hover,#arcbtn:hover,#qqbar:hover,#dlbar:hover,#tipbar:hover{transform:none;}
   #craftbtn:active,#jinabtn:active,#feebtn:active,#brkbtn:active,#arcbtn:active,#qqbar:active,#dlbar:active,#tipbar:active{transform:none;}
-  #craftbtn::before,#jinabtn::before,#feebtn::before,#brkbtn::before,#arcbtn::before,#qqbar::before,#dlbar::before,#tipbar::before{opacity:1;transition:none;}
+  #craftbtn::before,#jinabtn::before,#feebtn::before,#brkbtn::before,#arcbtn::before,#lotbtn::before,#qqbar::before,#dlbar::before,#tipbar::before{opacity:1;transition:none;}
   .gbwrap{transition:none;}
   #craftbtn:hover .gbwrap,#jinabtn:hover .gbwrap,#feebtn:hover .gbwrap,#brkbtn:hover .gbwrap,#arcbtn:hover .gbwrap,#qqbar:hover .gbwrap,#dlbar:hover .gbwrap,#tipbar:hover .gbwrap{transform:none;}
 }
@@ -543,7 +545,7 @@
 </header>
 <main>
   <aside>
-    <div id="craftbar"><button id="craftbtn" onclick="openCraft()"><span class="gbwrap"><img class="tico" src="/ui_icons/calculator.png" alt=""><span class="glabel">打造計算機</span><span class="gdim" style="color:var(--dim);font-size:11px;">材料最低價加總</span></span></button><button id="jinabtn" onclick="openJina()"><span class="gbwrap"><img class="tico" src="/ui_icons/money_bag.png" alt=""><span class="glabel">基納比價</span><span class="gdim" style="color:var(--dim);font-size:11px;">多平台換算比價</span></span></button><button id="feebtn" onclick="openFee()"><span class="gbwrap"><img class="tico" src="/ui_icons/coins.png" alt=""><span class="glabel">手續費計算機</span><span class="gdim" style="color:var(--dim);font-size:11px;">上架2% + 世界20% / 本地10%</span></span></button><button id="brkbtn" onclick="openBrk()"><span class="gbwrap"><img class="tico" src="/ui_icons/weapon.png" alt=""><span class="glabel">突7模擬器</span><span class="gdim" style="color:var(--dim);font-size:11px;">5→7 造價模擬·娛樂向</span></span></button><button id="arcbtn" onclick="openArc()"><span class="gbwrap"><img class="tico" src="/ui_icons/arc_inc.png?v=3" alt=""><span class="glabel">主神祈願模擬器</span><span class="gdim" style="color:var(--dim);font-size:11px;">阿爾卡那祈願·娛樂向</span></span></button></div>
+    <div id="craftbar"><button id="craftbtn" onclick="openCraft()"><span class="gbwrap"><img class="tico" src="/ui_icons/calculator.png" alt=""><span class="glabel">打造計算機</span><span class="gdim" style="color:var(--dim);font-size:11px;">材料最低價加總</span></span></button><button id="jinabtn" onclick="openJina()"><span class="gbwrap"><img class="tico" src="/ui_icons/money_bag.png" alt=""><span class="glabel">基納比價</span><span class="gdim" style="color:var(--dim);font-size:11px;">多平台換算比價</span></span></button><button id="feebtn" onclick="openFee()"><span class="gbwrap"><img class="tico" src="/ui_icons/coins.png" alt=""><span class="glabel">手續費計算機</span><span class="gdim" style="color:var(--dim);font-size:11px;">上架2% + 世界20% / 本地10%</span></span></button><button id="brkbtn" onclick="openBrk()"><span class="gbwrap"><img class="tico" src="/ui_icons/weapon.png" alt=""><span class="glabel">突7模擬器</span><span class="gdim" style="color:var(--dim);font-size:11px;">5→7 造價模擬·娛樂向</span></span></button><button id="arcbtn" onclick="openArc()"><span class="gbwrap"><img class="tico" src="/ui_icons/arc_inc.png?v=3" alt=""><span class="glabel">主神祈願模擬器</span><span class="gdim" style="color:var(--dim);font-size:11px;">阿爾卡那祈願·娛樂向</span></span></button><button id="lotbtn" onclick="openLottery()"><span class="gbwrap"><span style="font-size:15px;line-height:1;">🎁</span><span class="glabel">幸運抽獎</span><span class="gdim" style="color:var(--dim);font-size:11px;">定期抽獎·中好禮</span></span></button></div>
     <div id="qqbar" onclick="qqCopy(this)" title="點擊複製群號, 到 QQ 群搜索加入"><span class="gbwrap"><span>🐧 QQ交流群</span><b class="qqnum">1138195531</b><span class="qqhint" style="color:var(--dim);">點擊複製</span></span></div>
     <a id="tipbar" href="https://ifdian.net/a/aion2trade" target="_blank" rel="noopener" onclick="return openTips(event)" title="查看最近打賞 / 到愛發電打賞本站"><span class="gbwrap"><span>☕ 打賞本站</span><span style="color:var(--dim);">愛發電</span></span></a>
     <a id="dlbar" href="/update/Aion2trade-setup.exe" download title="下載 Windows 桌面版（自動在線升級）"><span class="gbwrap"><span>🖥️ 下載 Aion2trade 桌面版</span><b id="dlver"></b><span class="qqhint" style="color:var(--dim);">約2MB</span></span></a>
@@ -1869,6 +1871,7 @@ window.doLogout = async function(){
   AUTH_USER = null; AUTH_NICK = ""; AUTH_AVATAR = ""; AUTH_BDAY = ""; AUTH_EMAIL = ""; renderAuth(); closeModal();
 };
 async function restoreAuth(){
+  try{ const _lt = new URLSearchParams(location.search).get("ltok"); if(_lt) localStorage.setItem("th_token", _lt); }catch(e){}
   const tok = localStorage.getItem("th_token");
   if (!tok) return;
   AUTH_NICK = localStorage.getItem("th_nick")||""; AUTH_AVATAR = localStorage.getItem("th_avatar")||"";
@@ -2542,8 +2545,8 @@ async function init(){
   $("search").oninput = e=>renderItems(e.target.value);
   window.addEventListener("resize", ()=>chart&&chart.resize());
   // 手機版: 打造計算機/基納比價/打賞/手續費按鈕移到頂部控件區並排; 還原桌面版時移回原位
-  const _cbtn = $("craftbtn"), _jbtn = $("jinabtn"), _fbtn = $("feebtn"), _xbtn = $("brkbtn"), _abtn = $("arcbtn"), _tbtn = $("tipbar"), _chome = $("craftbar"), _mqm = window.matchMedia("(max-width:900px)");
-  const placeCraft = ()=>{ if (_mqm.matches){ const dest = document.querySelector("header .controls"); dest.appendChild(_cbtn); dest.appendChild(_jbtn); dest.appendChild(_fbtn); dest.appendChild(_xbtn); dest.appendChild(_abtn); dest.appendChild(_tbtn); } else { _chome.appendChild(_cbtn); _chome.appendChild(_jbtn); _chome.appendChild(_fbtn); _chome.appendChild(_xbtn); _chome.appendChild(_abtn); $("dlbar").before(_tbtn); } };
+  const _cbtn = $("craftbtn"), _jbtn = $("jinabtn"), _fbtn = $("feebtn"), _xbtn = $("brkbtn"), _abtn = $("arcbtn"), _lbtn = $("lotbtn"), _tbtn = $("tipbar"), _chome = $("craftbar"), _mqm = window.matchMedia("(max-width:900px)");
+  const placeCraft = ()=>{ if (_mqm.matches){ const dest = document.querySelector("header .controls"); dest.appendChild(_cbtn); dest.appendChild(_jbtn); dest.appendChild(_fbtn); dest.appendChild(_xbtn); dest.appendChild(_abtn); dest.appendChild(_lbtn); dest.appendChild(_tbtn); } else { _chome.appendChild(_cbtn); _chome.appendChild(_jbtn); _chome.appendChild(_fbtn); _chome.appendChild(_xbtn); _chome.appendChild(_abtn); _chome.appendChild(_lbtn); $("dlbar").before(_tbtn); } };
   _mqm.addEventListener("change", placeCraft); placeCraft();
   feeCalc($("feecardbody"), "d_");
   renderWatch();
@@ -3752,6 +3755,130 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();_installEvt
     ov.querySelector("#dlhomeok").onclick=()=>ov.remove();
   });
 })();
+</script>
+<script>
+/* ================= 幸運抽獎 ================= */
+let LOT_ST = null, LOT_RES = undefined, LOT_BUSY = 0;
+const _lotEsc = s=>String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const _lotCM0 = window.closeModal;
+window.closeModal = function(){ if (window._lotTick){ clearInterval(window._lotTick); window._lotTick = 0; } _lotCM0(); };
+function lotCdStr(next){
+  if (!next) return "";
+  let s = Math.max(0, Math.floor(next - Date.now()/1000));
+  const d = Math.floor(s/86400); s -= d*86400;
+  const h = Math.floor(s/3600); s -= h*3600;
+  const m = Math.floor(s/60); s -= m*60;
+  return (d ? d+"天 " : "") + String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+function lotCycleName(c){ return ({daily:"每日", weekly:"每週", fixed:"自訂區間", none:"長期"})[c] || "每週"; }
+function lotTime(ts){ const d = new Date(ts*1000); return String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
+window.openLottery = async function(){
+  LOT_RES = undefined;
+  try{ LOT_ST = await j("/api/lottery/status?token=" + encodeURIComponent(localStorage.getItem("th_token")||"")); }
+  catch(e){ LOT_ST = {ok:0}; }
+  lotRender();
+};
+function lotRender(){
+  const st = LOT_ST || {};
+  if (!st.ok){ modal(`<h3>🎁 幸運抽獎</h3><div class="empty">載入失敗, 請稍後再試</div>`); return; }
+  const pk = st.prizes || [];
+  const cells = pk.map((p,i)=>`<div class="lotcell" id="lotc${i}">
+      <div class="lotname">${_lotEsc(p.name)}</div>
+      <div class="lotpct">${p.pct}%</div>
+      <div class="lotstock">${p.stock<0?"庫存 ∞":"剩 "+p.stock}${p.note?" · "+_lotEsc(p.note):""}</div>
+    </div>`).join("");
+  const wins = (st.wins||[]).map(w=>`<div class="lotwinrow"><span>${_lotEsc(w.u)}</span><span style="color:var(--accent)">${_lotEsc(w.prize)}</span><span class="lotmut">${lotTime(w.ts)}</span></div>`).join("") || `<div class="lotmut" style="padding:6px 2px">本期暫時無人中獎, 快來開第一槍!</div>`;
+  let banner = "", btn = "";
+  if (!st.enabled){ banner = `<div class="lotbanner">🚧 抽獎活動尚未開啟, 敬請期待</div>`; btn = `<button disabled>暂未開放</button>`; }
+  else if (st.error === "no_period"){ banner = `<div class="lotbanner">本期抽獎不在進行中${st.next?" · 下期開始倒計時 "+lotCdStr(st.next):""}</div>`; btn = `<button disabled>未開放</button>`; }
+  else if (st.error === "bad_period"){ banner = `<div class="lotbanner">⚠️ 管理員尚未設定有效的抽獎區間</div>`; btn = `<button disabled>未開放</button>`; }
+  else if (!AUTH_USER || !st.logged){ btn = `<button class="primary" onclick="showAuthModal()">登入後抽獎</button>`; }
+  else if (st.left > 0){ btn = `<button class="primary" id="lotgo" onclick="lotDraw()">🎲 開始抽獎 (本期剩 ${st.left} 次)</button>`; }
+  else { btn = `<button disabled>本期次數已用完${st.next?" · "+lotCdStr(st.next)+"後重置":""}</button>`; }
+  let reshtml = "";
+  if (LOT_RES !== undefined){
+    reshtml = LOT_RES.ok
+      ? (LOT_RES.win ? `<div class="lotres win">🎉 恭喜獲得 「${_lotEsc(LOT_RES.prize.name)}」${LOT_RES.prize.note?" · "+_lotEsc(LOT_RES.prize.note):""}!</div>`
+                     : `<div class="lotres lose">💨 謝謝參與, 好運正在路上…</div>`)
+      : `<div class="lotres lose">${({auth:"請先登入", used:"本期抽獎次數已用完", disabled:"抽獎活動尚未開啟", no_period:"本期抽獎不在進行中", bad_period:"管理員尚未設定有效的抽獎區間"}[LOT_RES.error] || "抽獎失敗, 請稍後再試")}</div>`;
+  }
+  modal(`<style>
+    .lotgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:10px 0;}
+    .lotcell{background:#0d1117;border:1px solid var(--line);border-radius:10px;padding:10px 8px;text-align:center;transition:all .12s;}
+    .lotcell.loton{border-color:var(--accent);background:rgba(247,183,49,.12);transform:scale(1.06);box-shadow:0 0 12px rgba(247,183,49,.35);}
+    .lotcell.lotwin{border-color:#7bed9f;background:rgba(123,237,159,.12);box-shadow:0 0 12px rgba(123,237,159,.35);}
+    .lotname{font-size:13px;font-weight:700;color:var(--txt);word-break:break-all;}
+    .lotpct{font-size:15px;font-weight:800;color:var(--accent);margin-top:2px;}
+    .lotstock{font-size:11px;color:var(--dim);margin-top:2px;}
+    .lotbanner{background:rgba(247,183,49,.10);border:1px solid rgba(247,183,49,.4);border-radius:8px;padding:8px 12px;font-size:12.5px;margin:8px 0;color:var(--txt);}
+    .lotmeta{font-size:12px;color:var(--dim);margin:4px 0;}
+    .lotmeta b{color:var(--txt);}
+    .lotres{text-align:center;font-size:15px;font-weight:700;padding:10px;border-radius:10px;margin:8px 0;}
+    .lotres.win{background:rgba(123,237,159,.10);border:1px solid rgba(123,237,159,.45);color:#7bed9f;}
+    .lotres.lose{background:#0d1117;border:1px solid var(--line);color:var(--dim);}
+    .lotwins{max-height:180px;overflow-y:auto;margin-top:6px;}
+    .lotwinrow{display:flex;gap:10px;align-items:center;font-size:12.5px;padding:5px 8px;border-bottom:1px solid var(--line);}
+    .lotwinrow span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--txt);}
+    .lotmut{color:var(--dim);font-size:11.5px;white-space:nowrap;}
+    .lotbtns{display:flex;justify-content:center;margin-top:10px;}
+    .lotbtns button{padding:9px 26px;font-size:14px;}
+  </style>
+  <h3>🎁 幸運抽獎</h3>
+  <div class="lotmeta">${lotCycleName(st.cycle)}一輪 · 每期可抽 <b>${st.limit}</b> 次 · 本期已抽 <b>${st.total}</b> 次${st.next?` · <span id="lotcd">距下期 ${lotCdStr(st.next)}</span>`:""}</div>
+  ${banner}${reshtml}
+  <div class="lotgrid">${cells || `<div class="lotmut">獎品準備中…</div>`}</div>
+  <div class="lotbtns">${btn}</div>
+  <div style="font-size:12.5px;font-weight:700;color:var(--txt);margin-top:12px;">🏆 本期中獎名單</div>
+  <div class="lotwins">${wins}</div>
+  <div class="lotmut" style="margin-top:8px;">中獎率按奖品權重計算; 獎品全部抽完後將抽到「謝謝參與」。活動規則與獎品由站長在後台配置。</div>`);
+  if (window._lotTick) clearInterval(window._lotTick);
+  if (st.next){ window._lotTick = setInterval(()=>{ const el = $("lotcd"); if (el) el.textContent = "距下期 " + lotCdStr(st.next); else { clearInterval(window._lotTick); window._lotTick = 0; } }, 1000); }
+  if (LOT_RES !== undefined && LOT_RES.ok && LOT_RES.win && pk.length){
+    const wi = pk.findIndex(x=>x.name === (LOT_RES.prize||{}).name);
+    if (wi >= 0){ const c = $("lotc"+wi); if (c) c.classList.add("lotwin"); }
+  }
+}
+function lotSpin(n, target){
+  return new Promise(res=>{
+    const cells = Array.from(document.querySelectorAll(".lotcell"));
+    if (!cells.length || n <= 0) return res();
+    let steps = n * 3;
+    if (target >= 0) steps += ((target + 1 - steps % n) % n + n) % n;
+    let k = 0, prev = -1;
+    const run = ()=>{
+      if (prev >= 0 && cells[prev]) cells[prev].classList.remove("loton");
+      const idx = k % n;
+      if (cells[idx]) cells[idx].classList.add("loton");
+      prev = idx; k++;
+      if (k >= steps) return setTimeout(res, 300);
+      const prog = k / steps;
+      setTimeout(run, 55 + prog * prog * 300);
+    };
+    run();
+  });
+}
+window.lotDraw = async function(){
+  if (LOT_BUSY || !LOT_ST || !LOT_ST.ok) return;
+  if (!AUTH_USER){ showAuthModal(); return; }
+  LOT_BUSY = 1;
+  const btn = $("lotgo");
+  if (btn){ btn.disabled = true; btn.textContent = "抽獎中…"; }
+  const pk = LOT_ST.prizes || [];
+  const req = authPost("/api/lottery/draw", {token: localStorage.getItem("th_token")||""})
+    .then(r=>r).catch(()=>({ok:0, error:"net"}));
+  // 先發請求再跑動畫, 動畫結束直接揭曉 (動畫落點 = 中獎格)
+  const first = await req;
+  const winIdx = (first.ok && first.win) ? pk.findIndex(x=>x.name === (first.prize||{}).name) : -1;
+  await lotSpin(pk.length, winIdx);
+  LOT_RES = first;
+  if (first.ok){
+    LOT_ST.left = Math.max(0, (LOT_ST.left||1) - 1);
+    LOT_ST.total = (LOT_ST.total||0) + 1;
+    if (first.win) (LOT_ST.wins = LOT_ST.wins || []).unshift({u: AUTH_USER, prize: first.prize.name, ts: Math.floor(Date.now()/1000)});
+  }
+  LOT_BUSY = 0;
+  lotRender();
+};
 </script>
 <div class="modalov" id="modalov" onclick="if(event.target===this)closeModal()"><div class="modal" id="modalbox"></div></div>
 <!-- ===== 首頁介绍弹窗 ===== -->
