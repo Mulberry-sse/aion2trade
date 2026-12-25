@@ -10,6 +10,7 @@
      crossorigin="anonymous"></script>
 <title>Aion2trade - Aion2 交易行行情與比價工具</title>
 <meta name="description" content="Aion2trade 提供 Aion2 交易行實時行情、跨市場查價比價、突7 模擬器與桌面浮窗小工具，行情約每 15 分鐘更新。">
+<link rel="canonical" href="https://aion2trade.asia/">
 <link rel="icon" type="image/png" href="/favicon.png?v=4">
 <link rel="apple-touch-icon" href="/favicon.png?v=4">
 <script src="/echarts.min.js"></script>
@@ -325,6 +326,10 @@
   footer a{color:inherit; text-decoration:none}
   footer a:hover{text-decoration:underline}
   #adsp{display:none; width:100%; flex:none;}
+  /* SEO 介紹區: 全寬置於 footer 之上, 給爬蟲(尤其百度, 唔執行 JS)可抓取嘅靜態文字內容 */
+  #seotext{width:100%; flex:none; padding:16px 18px 4px; margin-top:6px; border-top:1px solid var(--line); color:var(--dim);}
+  #seotext h2{color:var(--txt); font-size:14px; font-weight:600; margin:0 0 8px;}
+  #seotext p{font-size:12px; line-height:1.9; margin:0 0 6px; max-width:960px;}
 
   /* ===== 手機/窄螢幕適配 ===== */
   @media (max-width:900px){
@@ -387,7 +392,7 @@
     main{display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:8px; align-items:start;
       grid-template-areas:"chips chips" "jhk jhk" "watch watch" "chart chart" "sales sales" "qq dl";}
     aside, section{display:contents;}
-    footer,#adsp{grid-column:1/-1;}
+    footer,#adsp,#seotext{grid-column:1/-1;}
     #qqbar{grid-area:qq;}
     #dlbar{grid-area:dl;}
     #chips{grid-area:chips; gap:4px; grid-template-columns:repeat(3,minmax(0,1fr));}
@@ -618,6 +623,11 @@
       </div>
     </div>
   </section>
+  <div id="seotext">
+    <h2>Aion2 交易行行情與比價工具</h2>
+    <p>Aion2trade 是專為《Aion 2》（永恆之塔2）玩家打造的交易行行情網站，提供即時交易行物價、跨市場查價與比價功能，協助玩家在拍賣場以合適的價格買入與賣出物品。</p>
+    <p>網站功能包括：交易行即時行情（約每 15 分鐘更新）、跨區服跨市場比價、打造計算機（自動加總材料最低價）、突 7 強化模擬器、基納看板，以及桌面浮窗小工具，支援魔族與天族各區服。</p>
+  </div>
   <footer id="footline"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">京ICP备2025111925号-3</a></footer>
   <div id="adsp"></div>
 </main>
