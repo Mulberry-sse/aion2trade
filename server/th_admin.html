@@ -135,6 +135,10 @@ tr:hover td{background:rgba(247,183,49,.03)}
       <div id="ovsvc"></div>
     </div>
     <div class="panel">
+      <h3>网络控制（出口 / 链路测试）</h3>
+      <div id="ovnet"></div>
+    </div>
+    <div class="panel">
       <h3>数据新鲜度</h3>
       <div id="ovdata"></div>
     </div>
@@ -559,6 +563,13 @@ async function loadOverview(){
     row("价格行情抓取链路", '<span style="color:'+(o.net_mode==="direct"?"var(--grn)":"#e6a23c")+'">'+(o.net_mode==="direct"?"直连":"Clash 代理")+'</span>'+(o.net_since?(' · 切于 '+fmtAgo(o.net_since)):'')+' · 隧道 '+(o.net_proxy_ok?"在线":"离线")+(o.net_probe_t?(' · 直连探针 '+fmtAgo(o.net_probe_t)+(o.net_probe_ok?" 通过":" 未通过")):'')) +
     row("直连探针统计", (o.probe_n? ('共 '+o.probe_n+' 次 · 通过 '+o.probe_ok_n+' · 未通过 '+(o.probe_n-o.probe_ok_n)+' · 通过率 '+Math.round(o.probe_ok_n*100/o.probe_n)+'%') : '暂无记录') + ((o.probe_hist||[]).length? ' · 最近: '+o.probe_hist.map(function(p){return fmtTime(p.t)+(p.ok?' ✓':' ✗');}).join(' / ') : '')) +
     row("挂单(兑换所)通道", (o.sales? dot(1)+"在线" : dot(0)+"离线")+' · 出口 '+(o.fb_via==="direct"?'<span style="color:var(--grn)">直连</span>':'<span style="color:#e6a23c">Clash 隧道</span>')+(o.sales_t?(' · 最近成功 '+fmtAgo(o.sales_t)):'')+(!o.sales && o.sales_info? ' · '+esc(o.sales_info):''));
+  const nbtn = (m, lb) => '<button onclick="netMode(\''+m+'\')"'+(o.net_ctrl===m?' class="pri"':'')+'>'+lb+'</button>';
+  $("ovnet").innerHTML =
+    row("当前出口", '价格: <span style="color:'+(o.net_mode==="direct"?"var(--grn)":"#e6a23c")+'">'+(o.net_mode==="direct"?"直连":"Clash")+'</span> · 挂单: '+(o.fb_via==="direct"?'<span style="color:var(--grn)">直连</span>':'<span style="color:#e6a23c">Clash</span>')+' · 手动模式: '+({auto:"自动",direct:"强制直连",proxy:"强制Clash"}[o.net_ctrl]||o.net_ctrl)) +
+    row("IP 选择", nbtn("auto","自动")+nbtn("direct","强制直连")+nbtn("proxy","强制Clash")+' <span class="mut">（同时作用于价格与挂单两条链路）</span>') +
+    row("链路测试", '<button onclick="netTest()">测试链路</button> <span class="mut">价格/挂单 × 直连/Clash 四种组合</span>') +
+    '<div class="row"><span class="lb">测试结果</span><span class="vl" id="ntres" style="white-space:normal;flex:1">'+(NT||'<span class="mut">未测试</span>')+'</span></div>' +
+    row("重启服务", '<button onclick="doRestart(\'th-live\')">重启 th-live</button> <button onclick="doRestart(\'th-dashboard\')">重启 th-dashboard</button>');
   $("ovdata").innerHTML =
     row("价格历史 CSV", fmtSize(o.csv_size)+" · "+fmtAgo(o.csv_mtime)+" · 索引 "+o.rows+" 行 · 最新数据 "+esc(o.last_ts||"—")) +
     row("基纳汇率数据", fmtAgo(o.jina_mtime)+(o.jina_n?" · "+o.jina_n+" 条挂单":"")) +
@@ -571,6 +582,24 @@ async function loadOverview(){
     row("磁盘使用", (o.disk_total? '<div style="display:flex;align-items:center;gap:10px;flex:1"><div class="bar" style="flex:1"><i style="width:'+dp+'%"></i></div><span>'+dp+'% · 剩余 '+fmtSize(o.disk_free)+' / 共 '+fmtSize(o.disk_total)+'</span></div>' : "—")) +
     row("服务器时间", fmtTime(o.now));
   function row(lb, vl){ return '<div class="row"><span class="lb">'+lb+'</span><span class="vl">'+vl+'</span></div>'; }
+}
+
+/* ── 网络控制 ── */
+let NT = null;
+async function netTest(){
+  const el = $("ntres");
+  if (el) el.innerHTML = '<span class="mut">正在测试，约 5–15 秒…</span>';
+  const r = await ap("/api/admin/nettest", {});
+  if (!r.ok){ NT = '<span style="color:#f56c6c">测试失败: '+esc(r.error||"?")+'</span>'; if (el) el.innerHTML = NT; return; }
+  const f = x => x.ok ? '<span style="color:var(--grn)">✓ '+x.ms+'ms</span>' : '<span style="color:#f56c6c">✗ '+esc(x.err||("HTTP "+x.code))+'</span>';
+  NT = '价格·直连 '+f(r.price_direct)+' · 价格·Clash '+f(r.price_proxy)+' · 挂单·直连 '+f(r.sales_direct)+' · 挂单·Clash '+f(r.sales_proxy);
+  if (el) el.innerHTML = NT;
+}
+async function netMode(m){
+  const r = await ap("/api/admin/netmode", {mode: m});
+  if (!r.ok){ toast("切换失败: "+(r.error||"?"), false); return; }
+  toast("已切换: "+({auto:"自动",direct:"强制直连",proxy:"强制Clash"}[m]||m), true);
+  loadOverview();
 }
 
 /* ── 用户管理 ── */
