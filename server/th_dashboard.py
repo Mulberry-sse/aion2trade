@@ -1103,9 +1103,9 @@ KOOK_W_HTML = (
 def _ssr_page(title, desc, canonical, body, extra_js=""):
     nav = ('<nav class="nav"><a class="brand" href="/"><img src="/logo_icon.png" alt="logo">Aion2交易行行情</a>'
            '<span class="links"><a href="/">行情主頁</a><a href="/rank">價格榜單</a>'
-           '<a href="/item">物品百科</a><a href="/guide">攻略說明</a></span></nav>')
+           '<a href="/item">物品百科</a><a href="/news">游戏资讯</a><a href="/guide">攻略說明</a></span></nav>')
     foot = ('<footer>© 2026 aion2trade.asia · '
-            '<a href="/item">物品百科</a> · <a href="/rank">價格榜單</a> · <a href="/guide">攻略說明</a> · '
+            '<a href="/item">物品百科</a> · <a href="/rank">價格榜單</a> · <a href="/news">游戏资讯</a> · <a href="/guide">攻略說明</a> · '
             '<a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">京ICP备2025111925号-3</a></footer>')
     css = """
 :root{color-scheme:dark}
@@ -1801,10 +1801,169 @@ def _ssr_guide():
     _ssr_put("/guide", data)
     return 200, data
 
+# ---- 游戏资讯聚合 (/news): 抓取 RSS 源 (游戏媒体 + wewe-rss 公众号), 15分钟内存缓存 ----
+NEWS_FEEDS_PATH = os.path.join(WS, "news_feeds.json")
+NEWS_DEFAULT_FEEDS = [
+    ["机核网", "https://www.gcores.com/rss"],
+    ["触乐", "https://www.chuapp.com/feed"],
+    ["17173", "https://news.17173.com/rss/news.xml"],
+    ["Eurogamer", "https://www.eurogamer.net/feed"],
+    ["MMORPG.com", "https://mmorpg.com/rss"],
+    ["Massively OP", "https://massivelyop.com/feed/"],
+]
+_news_cache = {"ts": 0.0, "items": []}
+_news_lock = threading.Lock()
+
+def _news_load_feeds():
+    """源列表: /opt/th/news_feeds.json 存在则用之 (可加公众号 wewe-rss 源), 否则默认媒体源"""
+    try:
+        with open(NEWS_FEEDS_PATH, "r", encoding="utf-8") as f:
+            d = json.load(f)
+        lst = [[str(x[0]), str(x[1])] for x in d.get("feeds", []) if isinstance(x, (list, tuple)) and len(x) >= 2]
+        if lst:
+            return lst
+    except Exception:
+        pass
+    return list(NEWS_DEFAULT_FEEDS)
+
+def _news_parse_date(s):
+    if not s:
+        return 0
+    s = s.strip()
+    try:
+        from email.utils import parsedate_to_datetime
+        return int(parsedate_to_datetime(s).timestamp())
+    except Exception:
+        pass
+    try:
+        return int(datetime.datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp())
+    except Exception:
+        return 0
+
+def _news_strip_html(s):
+    s = re.sub(r"<[^>]+>", " ", s or "")
+    return re.sub(r"\s+", " ", s).strip()
+
+def _news_fetch_one(name, url):
+    import xml.etree.ElementTree as ET
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; Aion2TradeBot/1.0)"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        raw = r.read(3000000)
+    root = ET.fromstring(raw)
+    items = []
+    nodes = []
+    ch = root.find("channel")
+    if ch is not None:
+        nodes = ch.findall("item")
+    else:
+        nodes = [x for x in root.iter() if x.tag.split("}")[-1] == "entry"]
+    for it in nodes:
+        g = lambda *tags: next((it.findtext(t) or "" for t in tags if it.findtext(t)), "")
+        t = (it.findtext("title") or "").strip()
+        l = (it.findtext("link") or "").strip()
+        if not l:
+            lk = it.find("{http://www.w3.org/2005/Atom}link")
+            if lk is not None:
+                l = lk.get("href") or ""
+        d = it.findtext("description") or it.findtext("{http://purl.org/rss/1.0/modules/content/}encoded") \
+            or it.findtext("{http://www.w3.org/2005/Atom}summary") or it.findtext("{http://www.w3.org/2005/Atom}content") or ""
+        ts = _news_parse_date(it.findtext("pubDate") or it.findtext("{http://purl.org/dc/elements/1.1/}date")
+                              or it.findtext("{http://www.w3.org/2005/Atom}published")
+                              or it.findtext("{http://www.w3.org/2005/Atom}updated"))
+        img = ""
+        enc = it.find("enclosure")
+        if enc is not None and (enc.get("type") or "").startswith("image"):
+            img = enc.get("url") or ""
+        if not img:
+            for e in it.iter():
+                if e.tag.split("}")[-1] in ("thumbnail", "content") and e.get("url"):
+                    img = e.get("url")
+                    break
+        if not img:
+            mm = re.search(r'<img[^>]+src="(https?://[^"]+)"', d)
+            img = mm.group(1) if mm else ""
+        if t and l:
+            items.append({"title": t, "link": l, "desc": _news_strip_html(d)[:160], "img": img, "ts": ts, "src": name})
+    return items
+
+def _news_items():
+    with _news_lock:
+        if _news_cache["items"] and time.time() - _news_cache["ts"] < 900:
+            return _news_cache["items"]
+    out = []
+    feeds = _news_load_feeds()
+    try:
+        import concurrent.futures as _cf
+        with _cf.ThreadPoolExecutor(max_workers=min(8, len(feeds) or 1)) as ex:
+            futs = [ex.submit(_news_fetch_one, n, u) for n, u in feeds]
+            for fu in _cf.as_completed(futs):
+                try:
+                    out += fu.result()
+                except Exception:
+                    pass
+    except Exception:
+        for n, u in feeds:
+            try:
+                out += _news_fetch_one(n, u)
+            except Exception:
+                pass
+    out = [x for x in out if x["ts"] >= time.time() - 86400 * 30]
+    out.sort(key=lambda x: -x["ts"])
+    out = out[:60]
+    with _news_lock:
+        _news_cache["ts"] = time.time()
+        _news_cache["items"] = out
+    return out
+
+def _ssr_news():
+    hit = _ssr_get("/news", 600)
+    if hit is not None:
+        return 200, hit
+    items = _news_items()
+    cards = []
+    for it in items:
+        ts_s = time.strftime("%Y-%m-%d %H:%M", time.localtime(it["ts"])) if it["ts"] else ""
+        if it["img"]:
+            thumb = '<img src="%s" loading="lazy" alt="" referrerpolicy="no-referrer">' % _esc(it["img"])
+        else:
+            thumb = '<div class="noidx">📰</div>'
+        desc = ('<div class="nd">%s</div>' % _esc(it["desc"])) if it["desc"] else ""
+        cards.append('<a class="ncard" href="%s" target="_blank" rel="noopener">%s<div class="ncbody">'
+                     '<div class="nt">%s</div>%s'
+                     '<div class="nm"><span class="nsrc">%s</span>%s</div></div></a>'
+                     % (_esc(it["link"]), thumb, _esc(it["title"]), desc, _esc(it["src"]), _esc(ts_s)))
+    body = ('<div class="crumb"><a href="/">首页</a> &raquo; 游戏资讯</div>'
+            '<h1>游戏资讯</h1><div class="mut">聚合游戏媒体与微信公众号文章 · 每15分钟更新 · 点击文章查看原文</div>')
+    if cards:
+        body += ('<style>'
+                 '.nlist{display:flex;flex-direction:column;gap:10px;margin-top:14px}'
+                 '.ncard{display:flex;gap:12px;background:#121a30;border:1px solid #1d2742;border-radius:10px;padding:10px;color:#dfe6f5}'
+                 '.ncard:hover{border-color:#3b5998;text-decoration:none}'
+                 '.ncard img{width:120px;height:76px;object-fit:cover;border-radius:8px;flex:none;background:#0b1020}'
+                 '.ncbody{min-width:0}'
+                 '.ncard .nt{font-weight:600;color:#fff;line-height:1.5}'
+                 '.ncard .nd{color:#8494b5;font-size:12px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}'
+                 '.ncard .nm{color:#5d6c8c;font-size:11px;margin-top:6px}'
+                 '.nsrc{display:inline-block;padding:1px 8px;border:1px solid #2a3558;border-radius:10px;color:#7fb0ff;font-size:11px;margin-right:8px}'
+                 '.noidx{width:120px;height:76px;flex:none;display:flex;align-items:center;justify-content:center;background:#0b1020;border-radius:8px;font-size:26px}'
+                 '@media(max-width:640px){.ncard img,.noidx{width:84px;height:60px}}'
+                 '</style><div class="nlist">%s</div>' % "".join(cards))
+    else:
+        body += '<div class="card mut">暂时没抓到资讯 (源可能都在冷却), 请稍后再来。</div>'
+    full = _ssr_page(
+        "游戏资讯 - Aion2交易行行情",
+        "游戏资讯聚合: 机核、触乐、17173、Eurogamer、MMORPG.com 等媒体与微信公众号最新文章, 每15分钟更新。",
+        SITE_HOST + "/news", body)
+    data = full.encode("utf-8")
+    _ssr_put("/news", data)
+    return 200, data
+
 def _ssr_route(u, q):
     """SEO 二級頁面總路由: 回傳 (status, html_bytes); 不匹配回 404"""
     if u.path == "/rank":
         return _ssr_rank()
+    if u.path == "/news":
+        return _ssr_news()
     if u.path == "/guide":
         return _ssr_guide()
     if u.path == "/item":
@@ -1828,7 +1987,7 @@ def _sitemap_xml():
         lst = _item_index_list()
     except Exception:
         lst = []
-    urls = ["/", "/rank", "/item", "/guide"]
+    urls = ["/", "/rank", "/item", "/news", "/guide"]
     npages = max(1, (len(lst) + 199) // 200)
     urls += ["/item?p=%d" % i for i in range(2, npages + 1)]
     urls += ["/item/%s" % x[0] for x in lst]
@@ -2938,7 +3097,7 @@ class H(BaseHTTPRequestHandler):
                 self._send(200, "text/plain; charset=utf-8",
                            b"User-agent: *\nAllow: /\nDisallow: /api/\n"
                            b"Sitemap: https://aion2trade.asia/sitemap.xml\n")
-            elif u.path == "/rank" or u.path == "/guide" or u.path == "/item" or u.path.startswith("/item/"):
+            elif u.path == "/rank" or u.path == "/news" or u.path == "/guide" or u.path == "/item" or u.path.startswith("/item/"):
                 _st, _bd = _ssr_route(u, q)
                 self.send_response(_st)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
