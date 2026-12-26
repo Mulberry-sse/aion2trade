@@ -1086,6 +1086,20 @@ def _esc(s):
 def _fmt_kinah(p):
     return "{:,}".format(int(round(p)))
 
+KOOK_W_HTML = (
+    '<style>'
+    '#kookw{position:fixed;right:14px;bottom:14px;z-index:2400;display:flex;flex-direction:column;align-items:flex-end}'
+    '#kookw iframe{border:0;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.45);background:#fff;display:block}'
+    '#kookx{margin-bottom:6px;width:28px;height:28px;border-radius:50%;border:1px solid #2a3a55;background:#141c2b;color:#fff;cursor:pointer;font-size:13px;line-height:1}'
+    '#kookopen{display:none;position:fixed;right:14px;bottom:14px;z-index:2400;padding:8px 14px;border-radius:20px;border:1px solid #2a3a55;background:#141c2b;color:#fff;cursor:pointer;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.4)}'
+    '@media(max-width:640px){#kookw iframe{width:calc(100vw - 28px) !important;height:55vh !important}}'
+    '</style>'
+    '<div id="kookw">'
+    '<button id="kookx" title="收起" onclick="document.getElementById(\'kookw\').style.display=\'none\';document.getElementById(\'kookopen\').style.display=\'block\'">✕</button>'
+    '<iframe src="https://kookapp.cn/widget?id=6801634581658106&theme=light" width="350" height="500" allowtransparency="true" frameborder="0" loading="lazy"></iframe>'
+    '</div>'
+    '<button id="kookopen" onclick="document.getElementById(\'kookw\').style.display=\'flex\';this.style.display=\'none\'">💬 Kook 群</button>'
+)
 def _ssr_page(title, desc, canonical, body, extra_js=""):
     nav = ('<nav class="nav"><a class="brand" href="/"><img src="/logo_icon.png" alt="logo">Aion2交易行行情</a>'
            '<span class="links"><a href="/">行情主頁</a><a href="/rank">價格榜單</a>'
@@ -1507,9 +1521,9 @@ footer{color:#8494b5;font-size:12px;text-align:center;padding:26px 16px 30px;bor
             '<meta property="og:type" content="website"><meta property="og:title" content="%s">'
             '<meta property="og:description" content="%s"><meta property="og:url" content="%s">'
             '<meta property="og:image" content="%s/logo_icon.png">'
-            '<style>%s</style></head><body><div class="starbg"><div class="st1"></div><div class="st2"></div><div class="st3"></div></div>%s<div class="wrap">%s</div>%s</body></html>'
+            '<style>%s</style></head><body><div class="starbg"><div class="st1"></div><div class="st2"></div><div class="st3"></div></div>%s<div class="wrap">%s</div>%s%s</body></html>'
             % (_esc(title), _esc(desc), _esc(canonical), _esc(title), _esc(desc), _esc(canonical),
-               _esc(SITE_HOST), css, nav, body, foot + ('<script src="/echarts.min.js"></script><script>%s</script>' % extra_js if extra_js else "")))
+               _esc(SITE_HOST), css, nav, body, foot + ('<script src="/echarts.min.js"></script><script>%s</script>' % extra_js if extra_js else ""), KOOK_W_HTML))
 
 def _snap_all():
     """全場快照: 每個物品取近7天有更新市場中挂單價最低者 -> {key: (sid, price, count, chg24%|None)}"""
