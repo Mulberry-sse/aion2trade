@@ -1082,6 +1082,39 @@ footer{color:#8494b5;font-size:12px;text-align:center;padding:26px 16px 30px;bor
 .crumb{font-size:12px;color:#8494b5;margin-top:14px}
 .gr-Common{color:#ccd4e2}.gr-Rare{color:#52B35C}.gr-Legend{color:#3D94D8}
 .gr-Unique{color:#E9A43A}.gr-Epic{color:#EE6C2A}.gr-Mythic{color:#D33939}.gr-Special{color:#34B798}
+/* 搜索框 curvy-earwig-22 (同主页): 錐形漸變光環, 懸停/聚焦旋轉 */
+.earch{position:relative;margin:6px 0;max-width:480px}
+.earch-main{position:relative}
+.earch input{width:100%;background-color:#010201;border:none;height:34px;border-radius:8px;
+  color:#fff;padding-inline:40px 12px;font-size:13px;outline:none;position:relative;z-index:1;font-family:inherit}
+.earch input::placeholder{color:#c0b9c0}
+.earch-layer{position:absolute;overflow:hidden;pointer-events:none;border-radius:12px}
+.earch-layer::before{content:"";position:absolute;top:50%;left:50%;width:600px;height:600px;
+  background-repeat:no-repeat;background-position:0 0;transition:all 2s}
+.earch-glow{inset:-6px;filter:blur(20px);opacity:.35}
+.earch-glow::before{transform:translate(-50%,-50%) rotate(60deg);
+  background-image:conic-gradient(#000,#402fb5 5%,#000 38%,#000 50%,#cf30aa 60%,#000 87%)}
+.earch-dark{inset:-3px;filter:blur(2px)}
+.earch-dark::before{transform:translate(-50%,-50%) rotate(82deg);
+  background-image:conic-gradient(rgba(0,0,0,0),#18116a,rgba(0,0,0,0) 10%,rgba(0,0,0,0) 50%,#6e1b60,rgba(0,0,0,0) 60%)}
+.earch-white{inset:-2px;filter:blur(1.5px);border-radius:8px}
+.earch-white::before{transform:translate(-50%,-50%) rotate(83deg);filter:brightness(1.4);
+  background-image:conic-gradient(rgba(0,0,0,0) 0%,#a099d8,rgba(0,0,0,0) 8%,rgba(0,0,0,0) 50%,#dfa2da,rgba(0,0,0,0) 58%)}
+.earch-border{inset:-1px;filter:blur(.5px);border-radius:9px}
+.earch-border::before{transform:translate(-50%,-50%) rotate(70deg);filter:brightness(1.3);
+  background-image:conic-gradient(#1c191c,#402fb5 5%,#1c191c 14%,#1c191c 50%,#cf30aa 60%,#1c191c 64%)}
+.earch:hover .earch-glow::before{transform:translate(-50%,-50%) rotate(-120deg)}
+.earch:hover .earch-dark::before{transform:translate(-50%,-50%) rotate(-98deg)}
+.earch:hover .earch-white::before{transform:translate(-50%,-50%) rotate(-97deg)}
+.earch:hover .earch-border::before{transform:translate(-50%,-50%) rotate(-110deg)}
+.earch-main:focus-within .earch-glow::before{transform:translate(-50%,-50%) rotate(420deg);transition:all 4s}
+.earch-main:focus-within .earch-dark::before{transform:translate(-50%,-50%) rotate(442deg);transition:all 4s}
+.earch-main:focus-within .earch-white::before{transform:translate(-50%,-50%) rotate(443deg);transition:all 4s}
+.earch-main:focus-within .earch-border::before{transform:translate(-50%,-50%) rotate(430deg);transition:all 4s}
+.earch-pink{position:absolute;pointer-events:none;width:30px;height:20px;top:6px;left:5px;
+  background:#cf30aa;filter:blur(20px);opacity:.8;transition:all 2s;z-index:2}
+.earch:hover .earch-pink{opacity:0}
+.earch-sicon{position:absolute;left:12px;top:5px;z-index:2;pointer-events:none}
 @media(max-width:600px){.nav .links a{margin-left:12px}}
 """
     return ('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
@@ -1279,11 +1312,26 @@ def _ssr_item_index(page, kw=""):
     pag += "</div>"
     if kw and not lst:
         rows = '<div class="mut" style="margin:18px 0">没有找到「%s」相关的物品, 换个关键词试试。</div>' % _esc(kw)
-    form = ('<form method="get" action="/item" style="margin:14px 0;display:flex;gap:8px;max-width:480px">'
-            '<input name="q" value="%s" placeholder="搜索物品名称, 如: 封印盾碑 / 增幅石" '
-            'style="flex:1;padding:8px 12px;background:#121a30;border:1px solid #2a3558;border-radius:8px;color:#dfe6f5;font-size:14px">'
-            '<button type="submit" style="padding:8px 18px;background:#3b5998;border:0;border-radius:8px;color:#fff;font-size:14px;cursor:pointer">搜索</button></form>'
-            % _esc(kw))
+    form = ('<form method="get" action="/item">'
+            '<div class="earch">'
+            '<div class="earch-layer earch-glow"></div>'
+            '<div class="earch-layer earch-dark"></div>'
+            '<div class="earch-layer earch-dark"></div>'
+            '<div class="earch-layer earch-dark"></div>'
+            '<div class="earch-layer earch-white"></div>'
+            '<div class="earch-layer earch-border"></div>'
+            '<div class="earch-main">'
+            '<input name="q" value="%s" placeholder="搜索物品名稱或 ID…" autocomplete="off">'
+            '<div class="earch-pink"></div>'
+            '<div class="earch-sicon">'
+            '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none">'
+            '<circle stroke="url(#ssreg1)" r="8" cy="11" cx="11"></circle>'
+            '<line stroke="url(#ssreg2)" y2="16.65" y1="22" x2="16.65" x1="22"></line>'
+            '<defs>'
+            '<linearGradient gradientTransform="rotate(50)" id="ssreg1"><stop stop-color="#f8e7f8" offset="0%%"></stop><stop stop-color="#b6a9b7" offset="50%%"></stop></linearGradient>'
+            '<linearGradient id="ssreg2"><stop stop-color="#b6a9b7" offset="0%%"></stop><stop stop-color="#837484" offset="50%%"></stop></linearGradient>'
+            '</defs></svg></div>'
+            '</div></div></form>' % _esc(kw))
     full = _ssr_page(
         ("搜索「%s」 - 物品百科 - Aion2交易行行情" % kw) if kw else "物品百科 - Aion2交易行行情",
         ("Aion2 交易行物品搜索「%s」: %d 个匹配物品的价格与走势。" % (kw, len(lst))) if kw
