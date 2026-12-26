@@ -1073,7 +1073,8 @@ h1{font-size:22px;margin:18px 0 6px}h2{font-size:17px;margin:26px 0 8px}
 .card{background:#121a30;border:1px solid #1d2742;border-radius:10px;padding:16px;margin:14px 0}
 .price{font-size:30px;font-weight:700;color:#ffd479}
 .up{color:#5ad17f}.dn{color:#ff7a7a}.mut{color:#8494b5;font-size:12px}
-table{width:100%;border-collapse:collapse}td,th{padding:6px 8px;border-bottom:1px solid #1d2742;text-align:left}
+table{width:100%;border-collapse:collapse;background:rgba(18,26,48,.85);border:1px solid #1d2742;border-radius:10px}td,th{padding:6px 8px;border-bottom:1px solid #1d2742;text-align:left}
+tr:last-child td{border-bottom:none}
 .pag{margin:18px 0}.pag a{display:inline-block;padding:4px 10px;margin-right:6px;border:1px solid #2a3558;border-radius:6px}
 .itemgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
 .itemgrid a{display:block;padding:8px 10px;background:#121a30;border:1px solid #1d2742;border-radius:8px;color:#dfe6f5}
