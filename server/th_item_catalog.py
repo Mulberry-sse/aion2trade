@@ -34,6 +34,12 @@ def get(url, tries=3):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    # 讀舊目錄 (保留已抓過的 lv/elv, 支援斷點續抓)
+    old = {}
+    try:
+        old = json.load(open(os.path.join(OUT, "item_catalog.json"), encoding="utf-8")).get("items", {})
+    except Exception:
+        pass
     cats = get(f"{BASE}/aion2/v2.0/game/item/category?locale=zh-TW")
     pairs = [(c["id"], c["name"], ch["id"], ch["name"])
              for c in cats for ch in c.get("child", [])]
@@ -101,6 +107,26 @@ def main():
         if got:
             log(f"grade-fallback {g}: +{got} (total {len(items)})")
 
+    # 物品詳情 (gameconst): 物品等級 lv / 裝備等級 elv —— 已有快取則跳過
+    DET = "https://tw.ncsoft.com/aion2/api/gameconst/item"
+    got_lv, skip_lv, fail_lv = 0, 0, 0
+    for iid, d in items.items():
+        o = old.get(iid) or {}
+        if o.get("lv") is not None:
+            d["lv"], d["elv"] = o.get("lv"), o.get("elv")
+            skip_lv += 1
+            continue
+        try:
+            r = get(f"{DET}?id={iid}&enchantLevel=0&locale=zh-TW")
+            d["lv"], d["elv"] = r.get("level"), r.get("equipLevel")
+            got_lv += 1
+        except Exception:
+            fail_lv += 1
+        time.sleep(0.1)
+        if (got_lv + skip_lv) % 500 == 0:
+            log(f"detail: {got_lv} fetched, {skip_lv} cached, {fail_lv} failed")
+    log(f"detail done: +{got_lv} fetched, {skip_lv} from cache, {fail_lv} failed")
+
     with open(os.path.join(OUT, "item_catalog.json"), "w", encoding="utf-8") as f:
         json.dump({"updated": time.strftime("%Y-%m-%d %H:%M:%S"), "items": items},
                   f, ensure_ascii=False)
@@ -113,9 +139,9 @@ def main():
     rows = sorted(items.items(), key=lambda kv: (rank.get((kv[1]["c1id"], kv[1]["c2id"]), 999), int(kv[0])))
     with open(os.path.join(OUT, "item_catalog.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["大类", "子类", "物品ID", "物品名称", "等级", "可交易", "图标URL"])
+        w.writerow(["大类", "子类", "物品ID", "物品名称", "品质", "物品等级", "装备等级", "可交易", "图标URL"])
         for iid, d in rows:
-            w.writerow([d["c1"], d["c2"], iid, d["n"], d["g"], "是" if d["t"] else "否", d["img"]])
+            w.writerow([d["c1"], d["c2"], iid, d["n"], d["g"], d.get("lv", ""), d.get("elv", ""), "是" if d["t"] else "否", d["img"]])
 
     log(f"DONE: {len(items)} items, {total_req} requests")
 

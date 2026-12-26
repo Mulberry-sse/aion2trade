@@ -1123,7 +1123,7 @@ def _item_index_list():
     lst = []
     for key, (sid, p, c, chg) in snap.items():
         v = cm.get(key) or {}
-        lst.append([key, v.get("n") or NAMES.get(key, key), v.get("c1") or "其他", v.get("c2") or "未分類", p, c])
+        lst.append([key, v.get("n") or NAMES.get(key, key), v.get("c1") or "其他", v.get("c2") or "未分類", p, c, v.get("lv")])
     lst.sort(key=lambda x: (x[2], x[3], x[1]))
     data = json.dumps(lst, ensure_ascii=False).encode("utf-8")
     _ssr_put("/__itemlist", data)
@@ -1183,9 +1183,16 @@ def _ssr_item_page(key):
                  '<div class="mut">30天最低 %s · 30天最高 %s</div></div>'
                  % (_fmt_kinah(det["last_p"]), chg_s, _esc(det["srv"]), det["last_c"],
                     det["last_ts"], _fmt_kinah(det["lo"]), _fmt_kinah(det["hi"])))
-        para = ('<p>%s 是《Aion 2》(永恆之塔2) 交易行中的物品。当前<b>%s</b>有全场最低挂单单价 '
-                '<b>%s 基纳</b>, 共 %d 笔挂单。'
-                % (name, _esc(det["srv"]), _fmt_kinah(det["last_p"]), det["last_c"]))
+        para = ('<p>%s 是《Aion 2》(永恆之塔2) 交易行中的物品。'
+                % name)
+        if cm.get("lv") is not None:
+            para += '物品等级 %s' % cm["lv"]
+            if cm.get("elv") is not None:
+                para += ', 装备等级限制 %s' % cm["elv"]
+            para += '。'
+        para += ('当前<b>%s</b>有全场最低挂单单价 '
+                 '<b>%s 基纳</b>, 共 %d 笔挂单。'
+                 % (_esc(det["srv"]), _fmt_kinah(det["last_p"]), det["last_c"]))
         if det["chg"] is not None:
             para += '与24小时前相比, 最低单价%s了 %.2f%%。' % ("上涨" if det["chg"] >= 0 else "下跌", abs(det["chg"]))
         para += ('过去30天最低价 %s 基纳, 最高价 %s 基纳。本页提供 %s 的历史价格走势图与实时行情, '
@@ -1210,11 +1217,16 @@ def _ssr_item_page(key):
             lst = [x for x in _item_index_list() if x[3] == c2 and x[0] != key][:12]
             if lst:
                 rel = '<h2>同類物品</h2><div class="itemgrid">' + "".join(
-                    '<a href="/item/%s">%s<span class="mut"> · %s基納</span></a>' % (_esc(x[0]), _esc(x[1]), _fmt_kinah(x[4]))
+                    '<a href="/item/%s"><img src="/icon/%s" width="22" height="22" loading="lazy" style="vertical-align:-5px" alt=""> %s<span class="mut"> · %s基納</span></a>'
+                    % (_esc(x[0]), _esc(x[0]), _esc(x[1]), _fmt_kinah(x[4]))
                     for x in lst) + "</div>"
         except Exception:
             pass
     meta_line = " · ".join(x for x in (cm.get("c1"), cm.get("c2"), cm.get("g")) if x)
+    if cm.get("lv") is not None:
+        meta_line += " · 物品等级 %s" % cm["lv"]
+    if cm.get("elv") is not None:
+        meta_line += " · 装备等级 %s" % cm["elv"]
     head = ('<div class="crumb"><a href="/">首页</a> &raquo; <a href="/item">物品百科</a> &raquo; %s</div>'
             '<h1><img src="/icon/%s" width="28" height="28" style="vertical-align:-6px" alt="%s"> %s</h1>'
             '<div class="mut">%s</div>'
@@ -1244,8 +1256,10 @@ def _ssr_item_index(page):
     page = min(page, npages)
     seg = lst[(page - 1) * per: page * per]
     rows = "".join(
-        '<a href="/item/%s">%s<div class="mut">%s · %s · %s基納 · %d笔</div></a>'
-        % (_esc(x[0]), _esc(x[1]), _esc(x[2]), _esc(x[3]), _fmt_kinah(x[4]), x[5]) for x in seg)
+        '<a href="/item/%s"><img src="/icon/%s" width="22" height="22" loading="lazy" style="vertical-align:-5px" alt=""> %s'
+        '<div class="mut">%s · %s · %s基納 · %d笔%s</div></a>'
+        % (_esc(x[0]), _esc(x[0]), _esc(x[1]), _esc(x[2]), _esc(x[3]), _fmt_kinah(x[4]), x[5],
+           (" · 物品Lv.%s" % x[6]) if len(x) > 6 and x[6] else "") for x in seg)
     pag = '<div class="pag">'
     if page > 1:
         pag += '<a href="/item%s">← 上一页</a>' % ("" if page - 1 == 1 else "?p=%d" % (page - 1))
