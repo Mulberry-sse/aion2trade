@@ -1115,6 +1115,30 @@ footer{color:#8494b5;font-size:12px;text-align:center;padding:26px 16px 30px;bor
   background:#cf30aa;filter:blur(20px);opacity:.8;transition:all 2s;z-index:2}
 .earch:hover .earch-pink{opacity:0}
 .earch-sicon{position:absolute;left:12px;top:5px;z-index:2;pointer-events:none}
+/* From Uiverse.io by risabbir - https://uiverse.io/risabbir/giant-mole-44
+   MIT License, Copyright (c) risabbir (R. Sabbir)
+   极光渐变打底 (.container 改名 .aurora, absolute 改 fixed 作页面背层) */
+.aurora{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;
+  background:radial-gradient(ellipse at 20% 30%,rgba(138,43,226,.8) 0%,rgba(138,43,226,0) 60%),
+    radial-gradient(ellipse at 80% 50%,rgba(0,191,255,.7) 0%,rgba(0,191,255,0) 70%),
+    radial-gradient(ellipse at 50% 80%,rgba(50,205,50,.6) 0%,rgba(50,205,50,0) 65%),
+    linear-gradient(135deg,#000 0%,#0a0520 100%);
+  background-blend-mode:overlay,screen,hard-light;
+  overflow:hidden;animation:aurora-drift 25s infinite alternate ease-in-out}
+.aurora::before{content:"";position:absolute;width:200%;height:200%;top:-50%;left:-50%;
+  background:repeating-linear-gradient(45deg,rgba(255,255,255,.02) 0px,rgba(255,255,255,.02) 1px,transparent 1px,transparent 40px),
+    repeating-linear-gradient(-45deg,rgba(255,255,255,.03) 0px,rgba(255,255,255,.03) 1px,transparent 1px,transparent 60px);
+  animation:grid-shift 20s linear infinite}
+.aurora::after{content:"";position:absolute;width:100%;height:100%;
+  background:radial-gradient(circle at center,transparent 70%,rgba(10,5,32,.9) 100%);
+  animation:aurora-pulse 8s infinite alternate}
+@keyframes aurora-drift{
+  0%{background-position:0% 0%,0% 0%,0% 0%;filter:hue-rotate(0deg) brightness(1)}
+  50%{background-position:-10% -5%,5% 10%,0% 15%;filter:hue-rotate(30deg) brightness(1.2)}
+  100%{background-position:5% 10%,-10% -5%,15% 0%;filter:hue-rotate(60deg) brightness(1)}}
+@keyframes grid-shift{0%{transform:translate(0,0)}100%{transform:translate(-50%,-50%)}}
+@keyframes aurora-pulse{0%{opacity:.8;transform:scale(1)}50%{opacity:.5;transform:scale(1.05)}100%{opacity:.8;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.aurora,.aurora::before,.aurora::after{animation:none}}
 @media(max-width:600px){.nav .links a{margin-left:12px}}
 """
     return ('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
@@ -1124,7 +1148,7 @@ footer{color:#8494b5;font-size:12px;text-align:center;padding:26px 16px 30px;bor
             '<meta property="og:type" content="website"><meta property="og:title" content="%s">'
             '<meta property="og:description" content="%s"><meta property="og:url" content="%s">'
             '<meta property="og:image" content="%s/logo_icon.png">'
-            '<style>%s</style></head><body>%s<div class="wrap">%s</div>%s</body></html>'
+            '<style>%s</style></head><body><div class="aurora"></div>%s<div class="wrap">%s</div>%s</body></html>'
             % (_esc(title), _esc(desc), _esc(canonical), _esc(title), _esc(desc), _esc(canonical),
                _esc(SITE_HOST), css, nav, body, foot + ('<script src="/echarts.min.js"></script><script>%s</script>' % extra_js if extra_js else "")))
 
