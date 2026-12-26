@@ -385,15 +385,14 @@ tr:hover td{background:rgba(247,183,49,.03)}
           <label class="mut" style="display:block;margin:8px 0 4px">结束</label>
           <input id="lot_fe" type="text" placeholder="2026-02-01 00:00">
         </div>
-        <label class="mut" style="display:block;margin:10px 0 4px">每人每期可抽次数(1–100)</label>
-        <input id="lot_limit" type="number" min="1" max="100" value="1" style="width:110px">
+        <div class="mut" style="margin-top:10px">规则: 每人每期参加 1 次, 周期结束后自动开奖; 无需设置次数。</div>
         <div class="tb-actions" style="margin-top:14px"><button class="pri" onclick="lotSaveCfg()">保存设置</button><span class="mut" id="lotcfgmsg"></span></div>
       </div>
       <div class="panel" style="flex:1;min-width:400px">
         <h3>奖品设置</h3>
-        <div class="mut" style="margin-bottom:8px">中奖率按当前权重实时计算(权重 ÷ 有效权重总和, 库存 0 的不计入); 库存 -1=不限、0=已抽完(不再被抽中); 权重全 0 时抽到「谢谢参与」。库存为剩余数量, 抽奖实时扣减, 重新保存会按所填值覆盖。最多 20 个奖品。</div>
+        <div class="mut" style="margin-bottom:8px">玩法: 每人每期参加 1 次, 周期结束后自动开奖。名额规则: 库存 = 中奖名额数; 库存 -1(不限)的奖品按权重占比折算名额(名额 = 参加人数 × 该奖品权重 ÷ 全部权重之和, 向下取整); 库存 0 = 不发。同一人最多中一个奖品。中奖率 = 名额 ÷ 本期参加人数(按当前人数实时估算)。最多 20 个奖品。</div>
         <table>
-          <thead><tr><th>奖品名(≤24字)</th><th style="width:90px">权重</th><th style="width:90px">中奖率</th><th style="width:130px">库存</th><th>备注(≤40字)</th><th style="width:46px"></th></tr></thead>
+          <thead><tr><th>奖品名(≤24字)</th><th style="width:90px">权重(仅不限库存用)</th><th style="width:90px">中奖率</th><th style="width:130px">库存(=名额)</th><th>备注(≤40字)</th><th style="width:46px"></th></tr></thead>
           <tbody id="lotpbody"></tbody>
         </table>
         <div class="mut" id="lotprater" style="margin-top:8px"></div>
@@ -407,7 +406,7 @@ tr:hover td{background:rgba(247,183,49,.03)}
     <div class="panel" style="margin-top:14px">
       <h3>中奖名单<button style="float:right" onclick="lotClear()">清空记录</button></h3>
       <div class="mut" id="lotstat" style="margin-bottom:8px"></div>
-      <div class="mut" style="margin-bottom:8px">清空 = 重置所有历史期的抽奖次数与中奖记录(配置、奖品库存不受影响)。名单最多保留最近 10 期、最新 200 条。</div>
+      <div class="mut" style="margin-bottom:8px">清空 = 重置所有历史期的参加与开奖记录(配置不受影响)。名单最多保留最近 10 期、最新 200 条。</div>
       <table>
         <thead><tr><th style="width:130px">期次</th><th>用户</th><th>奖品</th><th style="width:170px">时间</th></tr></thead>
         <tbody id="lotwbody"><tr><td colspan="4" class="mut">—</td></tr></tbody>
@@ -1092,12 +1091,12 @@ async function saveMyPw(){
 }
 
 /* ── 抽奖管理 ── */
-let LOT = null;  // {cfg, wins, ...} 从 /api/admin/lottery 加载
+let LOT = null;   // {cfg, wins, ...} 从 /api/admin/lottery 加载
+let LOT_N = 0;    // 本期参加人数 (中奖率估算分母)
 function lotCycleUi(){ $("lot_fixed").style.display = $("lot_cycle").value === "fixed" ? "" : "none"; }
 function lotCfgBody(){
   return { enabled: $("lot_on").checked, cycle: $("lot_cycle").value,
-           fixed_start: $("lot_fs").value.trim(), fixed_end: $("lot_fe").value.trim(),
-           limit: parseInt($("lot_limit").value, 10) || 1 };
+           fixed_start: $("lot_fs").value.trim(), fixed_end: $("lot_fe").value.trim() };
 }
 function lotPrizeBody(){
   return Array.from($("lotpbody").rows).map(tr => ({
@@ -1112,12 +1111,12 @@ async function lotTabOn(){
   try{ r = await agp("/api/admin/lottery"); }catch(e){ return; }
   if (!r.ok){ if (r.error === "auth") doLogout(); return; }
   LOT = r;
+  LOT_N = r.join_n || 0;
   const c = r.cfg || {};
   $("lot_on").checked = !!c.enabled;
   $("lot_cycle").value = c.cycle || "weekly";
   $("lot_fs").value = c.fixed_start || "";
   $("lot_fe").value = c.fixed_end || "";
-  $("lot_limit").value = c.limit || 1;
   lotCycleUi();
   lotRenderPrizes(c.prizes || []);
   lotRenderStats(r);
@@ -1145,19 +1144,21 @@ function lotRecalc(){
     var w = Math.max(0, parseInt(tr.querySelector(".lp_w").value, 10) || 0);
     var sv = tr.querySelector(".lp_s").value.trim();
     var st = sv === "" ? -1 : (parseInt(sv, 10) || 0);
-    if (st !== 0) tot += w;
+    tot += w;
     return {tr:tr, w:w, st:st};
   });
+  var n = LOT_N || 0;
   data.forEach(function(d){
     var cell = d.tr.querySelector(".lp_p");
     if (!cell) return;
-    cell.textContent = d.st === 0 ? "已抽完" : (tot > 0 ? lotPct(d.w / tot) : "—");
+    if (d.st === 0) cell.textContent = "不发";
+    else if (d.st > 0) cell.textContent = n > 0 ? lotPct(Math.min(d.st, n) / n) : "—";
+    else cell.textContent = tot > 0 ? lotPct(d.w / tot) + "(估)" : "—";
   });
   var el = $("lotprater");
   if (!el) return;
   el.textContent = rows.length
-    ? (tot > 0 ? "按当前权重计算: 上表中奖率合计 100%, 每次必中一个奖品; 权重全部为 0 时才抽到「谢谢参与」。" :
-       "当前有效权重总和为 0, 每次抽奖都会抽到「谢谢参与」。")
+    ? ("本期已参加 " + n + " 人; 固定库存奖品的中奖率按当前人数估算, 不限库存奖品显示权重占比。开奖时按实际参加人数计算名额。")
     : "";
 }
 function lotAddPrize(){
@@ -1175,8 +1176,8 @@ function lotAddPrize(){
 }
 function lotRenderStats(r){
   $("lotstat").textContent = " · 当前期 " + (r.period || "—") +
-    (r.period_total ? "(已抽 "+r.period_total+" 次 / "+r.period_users+" 人)" : "(暂未有人抽奖)") +
-    " · 累计 "+(r.all_total||0)+" 次";
+    (r.join_n ? "(已参加 "+r.join_n+" 人, 周期结束自动开奖)" : "(暂无人参加)") +
+    " · 累计参加 "+(r.all_total||0)+" 人次";
 }
 function lotRenderWins(ws){
   $("lotwbody").innerHTML = ws.length ? ws.map(w =>
@@ -1200,10 +1201,10 @@ async function lotSavePrizes(){
   if (!r.ok){ toast(r.error === "bad_period" ? "时间格式错误, 或结束时间需晚于开始时间" : "保存失败", false); return; }
   LOT = LOT || {}; LOT.cfg = r.cfg;
   lotRenderPrizes(r.cfg.prizes || []);
-  toast("奖品已保存(库存按所填值生效)", true);
+  toast("奖品已保存(库存 = 每期名额)", true);
 }
 async function lotClear(){
-  if (!confirm("确定清空所有历史抽奖记录? 配置与奖品库存不受影响。")) return;
+  if (!confirm("确定清空所有历史参加与开奖记录? 配置不受影响。")) return;
   const r = await ap("/api/admin/lottery", {op:"clear"});
   if (!r.ok){ toast("清空失败", false); return; }
   toast("已清空", true);

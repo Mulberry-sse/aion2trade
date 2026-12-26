@@ -3809,31 +3809,30 @@ function lotRender(){
   const st = LOT_ST || {};
   if (!st.ok){ modal(`<h3>🎁 幸運抽獎</h3><div class="empty">載入失敗, 請稍後再試</div>`); return; }
   const pk = st.prizes || [];
-  const cells = pk.map((p,i)=>`<div class="lotcell" id="lotc${i}">
+  const cells = pk.map(p=>`<div class="lotcell">
       <div class="lotname">${_lotEsc(p.name)}</div>
-      <div class="lotpct">${p.pct}%</div>
-      <div class="lotstock">${p.stock<0?"庫存 ∞":"剩 "+p.stock}${p.note?" · "+_lotEsc(p.note):""}</div>
+      <div class="lotpct">${p.pct||0}%</div>
+      <div class="lotstock">${p.stock<0?"庫存 ∞":"庫存 "+p.stock}${p.note?" · "+_lotEsc(p.note):""}</div>
     </div>`).join("");
-  const wins = (st.wins||[]).map(w=>`<div class="lotwinrow"><span>${_lotEsc(w.u)}</span><span style="color:var(--accent)">${_lotEsc(w.prize)}</span><span class="lotmut">${lotTime(w.ts)}</span></div>`).join("") || `<div class="lotmut" style="padding:6px 2px">本期暫時無人中獎, 快來開第一槍!</div>`;
+  const last = st.last || null;
+  const wins = last ? ((last.winners||[]).map(w=>`<div class="lotwinrow"><span>${_lotEsc(w.u)}</span><span style="color:var(--accent)">${_lotEsc(w.prize)}</span><span class="lotmut">${lotTime(w.ts)}</span></div>`).join("") || `<div class="lotmut" style="padding:6px 2px">本輪無人中獎</div>`)
+                    : `<div class="lotmut" style="padding:6px 2px">暫無開獎記錄, 首期周期結束後的開獎結果會顯示在這裡</div>`;
   let banner = "", btn = "";
   if (!st.enabled){ banner = `<div class="lotbanner">🚧 抽獎活動尚未開啟, 敬請期待</div>`; btn = `<button disabled>暂未開放</button>`; }
   else if (st.error === "no_period"){ banner = `<div class="lotbanner">本期抽獎不在進行中${st.next?" · 下期開始倒計時 "+lotCdStr(st.next):""}</div>`; btn = `<button disabled>未開放</button>`; }
   else if (st.error === "bad_period"){ banner = `<div class="lotbanner">⚠️ 管理員尚未設定有效的抽獎區間</div>`; btn = `<button disabled>未開放</button>`; }
-  else if (!AUTH_USER || !st.logged){ btn = `<button class="primary" onclick="showAuthModal()">登入後抽獎</button>`; }
-  else if (st.left > 0){ btn = `<button class="primary" id="lotgo" onclick="lotDraw()">🎲 開始抽獎 (本期剩 ${st.left} 次)</button>`; }
-  else { btn = `<button disabled>本期次數已用完${st.next?" · "+lotCdStr(st.next)+"後重置":""}</button>`; }
+  else if (!AUTH_USER || !st.logged){ btn = `<button class="primary" onclick="showAuthModal()">登入後參加</button>`; }
+  else if (st.joined){ btn = `<button disabled>✅ 本輪已參加 · 周期結束自動開獎${st.next?" · "+lotCdStr(st.next)+"後開下一輪":""}</button>`; }
+  else { btn = `<button class="primary" id="lotgo" onclick="lotJoin()">🎟 參加抽獎 (本期 ${st.join_n||0} 人已參加)</button>`; }
   let reshtml = "";
   if (LOT_RES !== undefined){
     reshtml = LOT_RES.ok
-      ? (LOT_RES.win ? `<div class="lotres win">🎉 恭喜獲得 「${_lotEsc(LOT_RES.prize.name)}」${LOT_RES.prize.note?" · "+_lotEsc(LOT_RES.prize.note):""}!</div>`
-                     : `<div class="lotres lose">💨 謝謝參與, 好運正在路上…</div>`)
-      : `<div class="lotres lose">${({auth:"請先登入", used:"本期抽獎次數已用完", disabled:"抽獎活動尚未開啟", no_period:"本期抽獎不在進行中", bad_period:"管理員尚未設定有效的抽獎區間"}[LOT_RES.error] || "抽獎失敗, 請稍後再試")}</div>`;
+      ? `<div class="lotres win">✅ 已登記參加! 本輪周期結束時統一開獎</div>`
+      : `<div class="lotres lose">${({auth:"請先登入", used:"本輪已參加, 等待開獎", disabled:"抽獎活動尚未開啟", no_period:"本期抽獎不在進行中", bad_period:"管理員尚未設定有效的抽獎區間", net:"網絡錯誤, 請稍後再試"}[LOT_RES.error] || "參加失敗, 請稍後再試")}</div>`;
   }
   modal(`<style>
     .lotgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:10px 0;}
-    .lotcell{background:#0d1117;border:1px solid var(--line);border-radius:10px;padding:10px 8px;text-align:center;transition:all .12s;}
-    .lotcell.loton{border-color:var(--accent);background:rgba(247,183,49,.12);transform:scale(1.06);box-shadow:0 0 12px rgba(247,183,49,.35);}
-    .lotcell.lotwin{border-color:#7bed9f;background:rgba(123,237,159,.12);box-shadow:0 0 12px rgba(123,237,159,.35);}
+    .lotcell{background:#0d1117;border:1px solid var(--line);border-radius:10px;padding:10px 8px;text-align:center;}
     .lotname{font-size:13px;font-weight:700;color:var(--txt);word-break:break-all;}
     .lotpct{font-size:15px;font-weight:800;color:var(--accent);margin-top:2px;}
     .lotstock{font-size:11px;color:var(--dim);margin-top:2px;}
@@ -3851,57 +3850,29 @@ function lotRender(){
     .lotbtns button{padding:9px 26px;font-size:14px;}
   </style>
   <h3>🎁 幸運抽獎</h3>
-  <div class="lotmeta">${lotCycleName(st.cycle)}一輪 · 每期可抽 <b>${st.limit}</b> 次 · 本期已抽 <b>${st.total}</b> 次${st.next?` · <span id="lotcd">距下期 ${lotCdStr(st.next)}</span>`:""}</div>
+  <div class="lotmeta">${lotCycleName(st.cycle)}一輪 · 每人蔘加一次 · 周期結束自動開獎 · 本期已參加 <b>${st.join_n||0}</b> 人${st.next?` · <span id="lotcd">下期 ${lotCdStr(st.next)}</span>`:""}</div>
   ${banner}${reshtml}
   <div class="lotgrid">${cells || `<div class="lotmut">獎品準備中…</div>`}</div>
   <div class="lotbtns">${btn}</div>
-  <div style="font-size:12.5px;font-weight:700;color:var(--txt);margin-top:12px;">🏆 本期中獎名單</div>
+  <div style="font-size:12.5px;font-weight:700;color:var(--txt);margin-top:12px;">🏆 上期開獎${last?` (${_lotEsc(last.period)} · ${last.join_n} 人蔘加)`:""}</div>
   <div class="lotwins">${wins}</div>
-  <div class="lotmut" style="margin-top:8px;">中獎率按奖品權重計算; 獎品全部抽完後將抽到「謝謝參與」。活動規則與獎品由站長在後台配置。</div>`);
+  <div class="lotmut" style="margin-top:8px;">中獎率 = 中獎名額 ÷ 本期參加人數 (即時估算)。開獎規則: 庫存 = 名額數; 庫存 ∞ 的獎品按權重佔比折算名額; 同一人最多中一個獎品。活動規則與獎品由站長在後台配置。</div>`);
   if (window._lotTick) clearInterval(window._lotTick);
-  if (st.next){ window._lotTick = setInterval(()=>{ const el = $("lotcd"); if (el) el.textContent = "距下期 " + lotCdStr(st.next); else { clearInterval(window._lotTick); window._lotTick = 0; } }, 1000); }
-  if (LOT_RES !== undefined && LOT_RES.ok && LOT_RES.win && pk.length){
-    const wi = pk.findIndex(x=>x.name === (LOT_RES.prize||{}).name);
-    if (wi >= 0){ const c = $("lotc"+wi); if (c) c.classList.add("lotwin"); }
-  }
+  if (st.next){ window._lotTick = setInterval(()=>{ const el = $("lotcd"); if (el) el.textContent = "下期 " + lotCdStr(st.next); else { clearInterval(window._lotTick); window._lotTick = 0; } }, 1000); }
 }
-function lotSpin(n, target){
-  return new Promise(res=>{
-    const cells = Array.from(document.querySelectorAll(".lotcell"));
-    if (!cells.length || n <= 0) return res();
-    let steps = n * 3;
-    if (target >= 0) steps += ((target + 1 - steps % n) % n + n) % n;
-    let k = 0, prev = -1;
-    const run = ()=>{
-      if (prev >= 0 && cells[prev]) cells[prev].classList.remove("loton");
-      const idx = k % n;
-      if (cells[idx]) cells[idx].classList.add("loton");
-      prev = idx; k++;
-      if (k >= steps) return setTimeout(res, 300);
-      const prog = k / steps;
-      setTimeout(run, 55 + prog * prog * 300);
-    };
-    run();
-  });
-}
-window.lotDraw = async function(){
+window.lotJoin = async function(){
   if (LOT_BUSY || !LOT_ST || !LOT_ST.ok) return;
   if (!AUTH_USER){ showAuthModal(); return; }
   LOT_BUSY = 1;
   const btn = $("lotgo");
-  if (btn){ btn.disabled = true; btn.textContent = "抽獎中…"; }
-  const pk = LOT_ST.prizes || [];
-  const req = authPost("/api/lottery/draw", {token: localStorage.getItem("th_token")||""})
+  if (btn){ btn.disabled = true; btn.textContent = "登記中…"; }
+  const first = await authPost("/api/lottery/join", {token: localStorage.getItem("th_token")||""})
     .then(r=>r).catch(()=>({ok:0, error:"net"}));
-  // 先發請求再跑動畫, 動畫結束直接揭曉 (動畫落點 = 中獎格)
-  const first = await req;
-  const winIdx = (first.ok && first.win) ? pk.findIndex(x=>x.name === (first.prize||{}).name) : -1;
-  await lotSpin(pk.length, winIdx);
   LOT_RES = first;
   if (first.ok){
-    LOT_ST.left = Math.max(0, (LOT_ST.left||1) - 1);
+    LOT_ST.joined = 1;
+    LOT_ST.join_n = first.join_n || (LOT_ST.join_n||0) + 1;
     LOT_ST.total = (LOT_ST.total||0) + 1;
-    if (first.win) (LOT_ST.wins = LOT_ST.wins || []).unshift({u: AUTH_USER, prize: first.prize.name, ts: Math.floor(Date.now()/1000)});
   }
   LOT_BUSY = 0;
   lotRender();

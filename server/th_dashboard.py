@@ -266,8 +266,18 @@ def _lot_cfg_clean(prizes):
         note = str(p.get("note", "") or "").strip()[:40]
         out.append({"name": name, "weight": w, "stock": st, "note": note})
     return out
-def _lot_draw(usr):
-    """用戶 usr 抽一次 -> (ok, payload_or_errcode)。加權隨機; 庫存(-1=不限)扣減; 全空則謝謝參與"""
+def _lot_slots(p, n, wt):
+    """獎品中獎名額: 庫存>0 = 庫存數(不超過參加人數); -1(不限) 按權重佔比折算; 0 = 不發"""
+    try: st = int(p.get("stock", -1))
+    except Exception: st = -1
+    if st == 0: return 0
+    if st > 0: return max(0, min(st, n))
+    try: w = max(0, int(p.get("weight", 0)))
+    except Exception: w = 0
+    if wt <= 0 or n <= 0: return 0
+    return int(n * w / wt)
+def _lot_join(usr):
+    """用戶 usr 參加當前周期抽獎 -> (ok, payload_or_errcode)。每人每期 1 個名額, 周期結束统一開獎"""
     with _lot_lock:
         c = LOTDB["cfg"]
         if not c.get("enabled"):
@@ -275,42 +285,53 @@ def _lot_draw(usr):
         pid, nxt, err = _lot_period()
         if err:
             return False, err
-        per = LOTDB["periods"].setdefault(pid, {"total": 0, "used": {}, "wins": []})
-        lim = max(1, min(100, int(c.get("limit", 1) or 1)))
-        used = int(per.get("used", {}).get(usr, 0))
-        if used >= lim:
+        per = LOTDB["periods"].setdefault(pid, {"total": 0, "used": {}, "joined": {}, "wins": []})
+        joined = per.setdefault("joined", {})
+        if usr in joined:
             return False, "used"
-        prizes = c.get("prizes") or []
-        pool = [(i, p) for i, p in enumerate(prizes) if int(p.get("stock", -1)) != 0]
-        tot_w = sum(max(0, int(p.get("weight", 0))) for _, p in pool)
-        res_i, prize = -1, None
-        if tot_w > 0:
-            r = random.randrange(tot_w)
-            acc = 0
-            for i, p in pool:
-                acc += max(0, int(p.get("weight", 0)))
-                if r < acc:
-                    res_i = i
-                    break
+        joined[usr] = int(time.time())
         per["total"] = int(per.get("total", 0)) + 1
-        per["used"][usr] = used + 1
-        if res_i >= 0:
-            p = prizes[res_i]
-            if int(p.get("stock", -1)) > 0:
-                p["stock"] = int(p["stock"]) - 1
-            prize = {"name": str(p.get("name", ""))[:24], "note": str(p.get("note", ""))[:40]}
-            wins = per.setdefault("wins", [])
-            wins.append({"u": usr, "prize": prize["name"], "ts": int(time.time())})
-            if len(wins) > 500:
-                del wins[:-500]
         _lot_save()
-        return True, {"win": 1 if prize else 0, "prize": prize, "period": pid,
-                      "left": max(0, lim - used - 1), "next": nxt}
+        return True, {"period": pid, "next": nxt, "join_n": len(joined)}
+def _lot_closeout(pid_now):
+    """把有人參加但尚未開獎的歷史周期結算掉 (需在 _lot_lock 內呼叫)。開獎: 庫存=名額, 不限按權重折算, 每人最多中一個"""
+    done = False
+    for k in sorted(LOTDB["periods"].keys()):
+        per = LOTDB["periods"][k]
+        if k == pid_now or per.get("drawn"):
+            continue
+        users = sorted((per.get("joined") or {}).keys())
+        n = len(users)
+        prizes = LOTDB["cfg"].get("prizes") or []
+        wt = sum(max(0, int(p.get("weight", 0))) for p in prizes)
+        random.shuffle(users)
+        order = list(range(len(prizes)))
+        random.shuffle(order)   # 亂序發獎, 避免列表順序偏袒
+        winners, won = [], set()
+        now = int(time.time())
+        for i in order:
+            p = prizes[i]
+            slots = _lot_slots(p, n, wt)
+            for u in users:
+                if slots <= 0: break
+                if u in won: continue
+                won.add(u)
+                winners.append({"u": u, "prize": str(p.get("name", ""))[:24],
+                                "note": str(p.get("note", ""))[:40], "ts": now})
+                slots -= 1
+        per["winners"] = winners[-500:]
+        per["join_n"] = n
+        per["drawn"] = 1
+        per["drawn_at"] = now
+        done = True
+    if done:
+        _lot_save()
 def _lot_status(usr=None):
-    """前台狀態: 獎品+中獎率+周期内最新中獎+個人剩餘次數 (usr 可選)"""
+    """前台狀態: 獎品+本期參加人數+上期開獎結果+是否已參加 (usr 可選)"""
     with _lot_lock:
         c = LOTDB["cfg"]
         pid, nxt, err = _lot_period()
+        _lot_closeout(pid if not err else None)
         prizes, tot_w = [], 0
         for p in (c.get("prizes") or []):
             try: w = max(0, int(p.get("weight", 0)))
@@ -320,37 +341,49 @@ def _lot_status(usr=None):
             tot_w += w
             prizes.append({"name": str(p.get("name", ""))[:24], "note": str(p.get("note", ""))[:40],
                            "weight": w, "stock": st})
+        cur = LOTDB["periods"].get(pid) or {}
+        joined_map = cur.get("joined") or {}
+        n_join = len(joined_map)
+        # 中獎率 = 名額 ÷ 本期參加人數 (即時估算; 不限庫存獎品即權重佔比)
         for p in prizes:
-            p["pct"] = round(p["weight"] * 100.0 / tot_w, 2) if tot_w else 0.0
-        per = LOTDB["periods"].get(pid) or {}
-        wins = [{"u": w.get("u", ""), "prize": w.get("prize", ""), "ts": w.get("ts", 0)}
-                for w in list(per.get("wins") or [])[-10:]]
-        wins.reverse()
+            slots = _lot_slots(p, n_join, tot_w)
+            p["slots"] = slots
+            p["pct"] = round(slots * 100.0 / n_join, 2) if n_join > 0 else 0.0
+        last = None
+        for k in sorted(LOTDB["periods"].keys()):
+            per0 = LOTDB["periods"][k]
+            if k == pid or not per0.get("drawn"): continue
+            ws = per0.get("winners")
+            if ws is None: ws = per0.get("wins") or []
+            last = {"period": k, "join_n": int(per0.get("join_n", 0) or 0),
+                    "drawn_at": int(per0.get("drawn_at", 0) or 0),
+                    "winners": [{"u": w.get("u", ""), "prize": w.get("prize", ""),
+                                 "note": w.get("note", ""), "ts": w.get("ts", 0)} for w in ws[-20:]]}
         out = {"ok": 1, "enabled": 1 if c.get("enabled") else 0, "cycle": str(c.get("cycle", "weekly")),
-               "limit": max(1, min(100, int(c.get("limit", 1) or 1))),
                "prizes": prizes, "period": pid, "next": nxt, "error": err,
-               "total": int(per.get("total", 0)), "wins": wins,
+               "join_n": n_join, "total": int(cur.get("total", 0)), "last": last,
                "logged": 1 if usr else 0}
         if usr:
-            used = int((per.get("used") or {}).get(usr, 0))
-            out["left"] = max(0, out["limit"] - used)
-            out["my_total"] = used
+            out["joined"] = 1 if usr in joined_map else 0
         return out
 def _admin_lottery():
-    """後台全量: 配置+本期統計+跨期中獎名單 (最新 200 條)"""
+    """後台全量: 配置+本期統計+跨期開獎名單 (最新 200 條)"""
     with _lot_lock:
         pid, nxt, err = _lot_period()
+        _lot_closeout(pid if not err else None)
         allw, all_total = [], 0
         for k, per in LOTDB["periods"].items():
             all_total += int(per.get("total", 0))
-            for w in (per.get("wins") or []):
+            ws = per.get("winners")
+            if ws is None: ws = per.get("wins") or []
+            for w in ws:
                 allw.append({"u": w.get("u", ""), "prize": w.get("prize", ""),
                              "ts": w.get("ts", 0), "period": k})
         allw.sort(key=lambda x: -int(x.get("ts", 0)))
         per = LOTDB["periods"].get(pid) or {}
         return {"ok": 1, "cfg": json.loads(json.dumps(LOTDB["cfg"])), "period": pid,
                 "next": nxt, "error": err, "period_total": int(per.get("total", 0)),
-                "period_users": len(per.get("used") or {}), "all_total": all_total,
+                "join_n": len(per.get("joined") or {}), "all_total": all_total,
                 "wins": allw[:200]}
 
 # ── 祈願紀錄 (阿爾卡那模擬器完成卡, 保存到賬號, 僅記錄) ──
@@ -2264,14 +2297,14 @@ class H(BaseHTTPRequestHandler):
                         if len(lst) != before:
                             _save_users()
                     self._json({"ok": 1})
-            elif u.path == "/api/lottery/draw":
+            elif u.path in ("/api/lottery/draw", "/api/lottery/join"):
                 n = int(self.headers.get("Content-Length") or 0)
                 body = json.loads(self.rfile.read(n) or b"{}")
                 usr = auth_user(str(body.get("token", "")))
                 if not usr:
                     self._json({"ok": 0, "error": "auth"})
                 else:
-                    ok, res = _lot_draw(usr)
+                    ok, res = _lot_join(usr)
                     self._json(dict(res, ok=1) if ok else {"ok": 0, "error": res})
             elif u.path.startswith("/api/admin/"):
                 n = int(self.headers.get("Content-Length") or 0)
