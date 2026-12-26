@@ -191,6 +191,29 @@ def auth_logout(token):
         USERDB["tokens"].pop((token or "").strip()[:64], None)
         _save_users()
 
+# ── 站內通知 (notify.json: 管理員發送, 前台右上角鈴鐺; 最多保留 50 條) ──
+NOTIFY_PATH = os.path.join(DST, "notify.json")
+_notify_lock = threading.Lock()
+def _notify_load():
+    try:
+        d = json.load(open(NOTIFY_PATH, encoding="utf-8-sig"))
+        if isinstance(d, dict) and isinstance(d.get("items"), list):
+            return d
+    except Exception:
+        pass
+    return {"items": []}
+NOTIFY = _notify_load()
+def _notify_save():
+    try:
+        json.dump(NOTIFY, open(NOTIFY_PATH, "w", encoding="utf-8"))
+    except Exception:
+        pass
+def _notify_list_locked():
+    return [dict(x) for x in NOTIFY["items"]]
+def _notify_list():
+    with _notify_lock:
+        return _notify_list_locked()
+
 # ── 幸運抽獎 (lottery.json: 獎品配置 + 抽獎周期 + 中獎名單) ──
 LOTTERY_PATH = os.path.join(DST, "lottery.json")
 _lot_lock = threading.Lock()
@@ -1091,7 +1114,18 @@ KOOK_W_HTML = (
     '#kookw{position:fixed;right:14px;bottom:14px;z-index:2400;display:flex;flex-direction:column;align-items:flex-end}'
     '#kookw iframe{border:0;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.45);background:#fff;display:block}'
     '#kookx{margin-bottom:6px;width:28px;height:28px;border-radius:50%;border:1px solid #2a3a55;background:#141c2b;color:#fff;cursor:pointer;font-size:13px;line-height:1}'
-    '#kookopen{display:none;position:fixed;right:14px;bottom:14px;z-index:2400;padding:8px 14px;border-radius:20px;border:1px solid #2a3a55;background:#141c2b;color:#fff;cursor:pointer;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.4)}'
+    # From Uiverse.io by Spacious74 - https://uiverse.io/Spacious74/horrible-horse-4
+    # MIT License, Copyright (c) Spacious74 (VishalS)
+    '<!-- From Uiverse.io by Spacious74 - https://uiverse.io/Spacious74/horrible-horse-4 '
+    'MIT License, Copyright (c) Spacious74 (VishalS) -->'
+    '#kookopen{display:none;position:fixed;right:14px;bottom:14px;z-index:2400;'
+    'padding:0.6em 0.8em;border-radius:0.5em;border:3px solid transparent;'
+    'background:linear-gradient(#141c2b,#141c2b) padding-box,linear-gradient(90deg,#03a9f4,#f441a5) border-box;'
+    'color:#fff;cursor:pointer;font-size:13px;box-shadow:2px 2px 3px #000000b4}'
+    '#kookopen::before{content:"";position:absolute;inset:0;margin:auto;border-radius:0.9em;'
+    'z-index:-10;filter:blur(0);transition:filter 0.4s ease}'
+    '#kookopen:hover::before{background:linear-gradient(90deg,#03a9f4,#f441a5);filter:blur(1.2em)}'
+    '#kookopen:active::before{filter:blur(0.2em)}'
     '@media(max-width:640px){#kookw iframe{width:calc(100vw - 28px) !important;height:55vh !important}}'
     '</style>'
     '<div id="kookw">'
@@ -1099,6 +1133,7 @@ KOOK_W_HTML = (
     '<iframe src="https://kookapp.cn/widget?id=6801634581658106&theme=light" width="350" height="500" allowtransparency="true" frameborder="0" loading="lazy"></iframe>'
     '</div>'
     '<button id="kookopen" onclick="document.getElementById(\'kookw\').style.display=\'flex\';this.style.display=\'none\'">💬 Kook 群</button>'
+    '<script>(function(){try{if(window.matchMedia&&matchMedia("(max-width:640px)").matches){document.getElementById("kookw").style.display="none";document.getElementById("kookopen").style.display="block";}}catch(e){}})();</script>'
 )
 def _ssr_page(title, desc, canonical, body, extra_js=""):
     nav = ('<nav class="nav"><a class="brand" href="/"><img src="/logo_icon.png" alt="logo">Aion2交易行行情</a>'
@@ -1115,7 +1150,9 @@ a{color:#7fb0ff;text-decoration:none}a:hover{text-decoration:underline}
 .nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 16px;max-width:960px;margin:0 auto;border-bottom:1px solid #1d2742}
 .nav .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;color:#fff}
 .nav .brand img{width:26px;height:26px}
-.nav .links a{margin-left:18px;color:#aab8d8}
+.nav .links a{margin-left:12px;padding:3px 8px;background:#000;border:2px solid yellow;border-radius:0.8em;color:#fff;font-weight:bolder;font-size:12px;text-decoration:none;display:inline-block;transition:cubic-bezier(0.68,-0.55,0.265,1.55) 0.4s;box-shadow:-2px 2px 0 0 yellow}
+.nav .links a:hover{transform:translate(2px,-2px);text-decoration:none}
+@media(max-width:600px){.nav .links a{transition:none;transform:none}}
 h1{font-size:22px;margin:18px 0 6px}h2{font-size:17px;margin:26px 0 8px}
 .card{background:#121a30;border:1px solid #1d2742;border-radius:10px;padding:16px;margin:14px 0}
 .price{font-size:30px;font-weight:700;color:#ffd479}
@@ -1126,6 +1163,7 @@ tr:last-child td{border-bottom:none}
 .itemgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
 .itemgrid a{display:block;padding:8px 10px;background:#121a30;border:1px solid #1d2742;border-radius:8px;color:#dfe6f5}
 .itemgrid a:hover{border-color:#3b5998;text-decoration:none}
+@media(max-width:640px){.itemgrid{grid-template-columns:repeat(2,1fr)}.itemgrid a{padding:7px 8px}.itemgrid .mut{font-size:11px;word-break:break-all}}
 footer{color:#8494b5;font-size:12px;text-align:center;padding:26px 16px 30px;border-top:1px solid #1d2742;margin-top:30px}
 .crumb{font-size:12px;color:#8494b5;margin-top:14px}
 .gr-Common{color:#ccd4e2}.gr-Rare{color:#52B35C}.gr-Legend{color:#3D94D8}
@@ -1136,6 +1174,7 @@ footer{color:#8494b5;font-size:12px;text-align:center;padding:26px 16px 30px;bor
 .earch input{width:100%;background-color:#010201;border:none;height:34px;border-radius:8px;
   color:#fff;padding-inline:40px 12px;font-size:13px;outline:none;position:relative;z-index:1;font-family:inherit}
 .earch input::placeholder{color:#c0b9c0}
+@media(max-width:640px){.earch input{font-size:16px;height:38px}}
 .earch-layer{position:absolute;overflow:hidden;pointer-events:none;border-radius:12px}
 .earch-layer::before{content:"";position:absolute;top:50%;left:50%;width:600px;height:600px;
   background-repeat:no-repeat;background-position:0 0;transition:all 2s}
@@ -1521,9 +1560,9 @@ footer{color:#8494b5;font-size:12px;text-align:center;padding:26px 16px 30px;bor
             '<meta property="og:type" content="website"><meta property="og:title" content="%s">'
             '<meta property="og:description" content="%s"><meta property="og:url" content="%s">'
             '<meta property="og:image" content="%s/logo_icon.png">'
-            '<style>%s</style></head><body><div class="starbg"><div class="st1"></div><div class="st2"></div><div class="st3"></div></div>%s<div class="wrap">%s</div>%s%s</body></html>'
+            '<style>%s</style></head><body><div class="starbg"><div class="st1"></div><div class="st2"></div><div class="st3"></div></div>%s<div class="wrap">%s</div>%s</body></html>'
             % (_esc(title), _esc(desc), _esc(canonical), _esc(title), _esc(desc), _esc(canonical),
-               _esc(SITE_HOST), css, nav, body, foot + ('<script src="/echarts.min.js"></script><script>%s</script>' % extra_js if extra_js else ""), KOOK_W_HTML))
+               _esc(SITE_HOST), css, nav, body, foot + ('<script src="/echarts.min.js"></script><script>%s</script>' % extra_js if extra_js else "")))
 
 def _snap_all():
     """全場快照: 每個物品取近7天有更新市場中挂單價最低者 -> {key: (sid, price, count, chg24%|None)}"""
@@ -1882,8 +1921,11 @@ def _news_fetch_one(name, url):
         if not img:
             mm = re.search(r'<img[^>]+src="(https?://[^"]+)"', d)
             img = mm.group(1) if mm else ""
+        aid = ""
+        if t and l and "werss.aion2trade.asia" in url:
+            aid = (it.findtext("id") or "").strip()
         if t and l:
-            items.append({"title": t, "link": l, "desc": _news_strip_html(d)[:160], "img": img, "ts": ts, "src": name})
+            items.append({"title": t, "link": l, "desc": _news_strip_html(d)[:160], "img": img, "ts": ts, "src": name, "aid": aid})
     return items
 
 def _news_items():
@@ -1915,6 +1957,58 @@ def _news_items():
         _news_cache["items"] = out
     return out
 
+# ---- 遊戲資訊自動推送站內通知 (每15分鐘檢查一次; 首輪建立基準不發通知) ----
+NEWS_SEEN_PATH = os.path.join(DST, "news_seen.json")
+
+def _news_key(x):
+    return str(x.get("aid") or x.get("link") or x.get("title") or "")
+
+def _news_seen_load():
+    try:
+        with open(NEWS_SEEN_PATH, "r", encoding="utf-8") as f:
+            d = json.load(f)
+        return set(d) if isinstance(d, list) else None
+    except Exception:
+        return None   # None = 首輪, 只建基準不推送
+
+def _news_seen_save(s):
+    try:
+        json.dump(sorted(s)[-2000:], open(NEWS_SEEN_PATH, "w", encoding="utf-8"))
+    except Exception:
+        pass
+
+def _news_push_loop():
+    while True:
+        time.sleep(900)
+        try:
+            items = _news_items()
+        except Exception:
+            continue
+        seen = _news_seen_load()
+        cur = {_news_key(x) for x in items if _news_key(x)}
+        if seen is None:
+            _news_seen_save(cur)
+            continue
+        fresh = [x for x in items if _news_key(x) and _news_key(x) not in seen]
+        if not fresh:
+            continue
+        fresh.sort(key=lambda x: -x["ts"])
+        fresh = fresh[:10]   # 一輪最多推 10 條, 防暴量
+        with _notify_lock:
+            base = int(time.time() * 1000)
+            for i, x in enumerate(fresh):
+                ts_x = x.get("ts") or time.time()
+                aid = str(x.get("aid") or "")
+                NOTIFY["items"].insert(0, {"id": base + i,
+                                           "title": ("📰 " + str(x.get("title", "")))[:60],
+                                           "text": (str(x.get("desc", "")) or ("來源：" + str(x.get("src", ""))))[:300],
+                                           "ts": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(ts_x)),
+                                           "url": ("/news/a/" + aid) if aid else str(x.get("link") or "")})
+            NOTIFY["items"] = NOTIFY["items"][:50]
+            _notify_save()
+        seen |= cur
+        _news_seen_save(seen)
+
 def _ssr_news():
     hit = _ssr_get("/news", 600)
     if hit is not None:
@@ -1928,12 +2022,14 @@ def _ssr_news():
         else:
             thumb = '<div class="noidx">📰</div>'
         desc = ('<div class="nd">%s</div>' % _esc(it["desc"])) if it["desc"] else ""
-        cards.append('<a class="ncard" href="%s" target="_blank" rel="noopener">%s<div class="ncbody">'
+        href = ("/news/a/" + it["aid"]) if it.get("aid") else it["link"]
+        ext = "" if it.get("aid") else ' target="_blank" rel="noopener"'
+        cards.append('<a class="ncard" href="%s"%s>%s<div class="ncbody">'
                      '<div class="nt">%s</div>%s'
                      '<div class="nm"><span class="nsrc">%s</span>%s</div></div></a>'
-                     % (_esc(it["link"]), thumb, _esc(it["title"]), desc, _esc(it["src"]), _esc(ts_s)))
+                     % (_esc(href), ext, thumb, _esc(it["title"]), desc, _esc(it["src"]), _esc(ts_s)))
     body = ('<div class="crumb"><a href="/">首页</a> &raquo; 游戏资讯</div>'
-            '<h1>游戏资讯</h1><div class="mut">聚合游戏媒体与微信公众号文章 · 每15分钟更新 · 点击文章查看原文</div>')
+            '<h1>游戏资讯</h1><div class="mut">AION2 公众号最新文章 · 每15分钟更新 · 点击文章即可在本站阅读</div>')
     if cards:
         body += ('<style>'
                  '.nlist{display:flex;flex-direction:column;gap:10px;margin-top:14px}'
@@ -1952,10 +2048,88 @@ def _ssr_news():
         body += '<div class="card mut">暂时没抓到资讯 (源可能都在冷却), 请稍后再来。</div>'
     full = _ssr_page(
         "游戏资讯 - Aion2交易行行情",
-        "游戏资讯聚合: 机核、触乐、17173、Eurogamer、MMORPG.com 等媒体与微信公众号最新文章, 每15分钟更新。",
+        "AION2 公众号最新文章聚合, 每15分钟更新。",
         SITE_HOST + "/news", body)
     data = full.encode("utf-8")
     _ssr_put("/news", data)
+    return 200, data
+
+def _ssr_news_article(aid):
+    """微信公號文章站內閱讀頁: 從 WeRSS 取正文, 渲染成暗色主題頁面"""
+    ck = "/news/a/" + aid
+    hit = _ssr_get(ck, 600)
+    if hit is not None:
+        return 200, hit
+    art = {}
+    try:
+        req = urllib.request.Request(
+            "https://werss.aion2trade.asia/api/v1/wx/articles/%s?content=true" % urllib.parse.quote(aid, safe=""),
+            headers={"User-Agent": "Mozilla/5.0 (compatible; Aion2TradeBot/1.0)"})
+        js = json.loads(urllib.request.urlopen(req, timeout=15).read(3000000).decode("utf-8", "replace"))
+        art = js.get("data") or {}
+    except Exception:
+        art = {}
+    content = art.get("content_html") or art.get("content") or ""
+    if isinstance(content, str) and content[:1] in ("{", "["):
+        try:
+            cj = json.loads(content)
+            content = cj.get("content_html") or cj.get("content") or ""
+        except Exception:
+            content = ""
+    if not isinstance(content, str):
+        content = ""
+    title = art.get("title") or "AION2 资讯"
+    url = art.get("url") or ""
+    pt = art.get("publish_time")
+    ts_s = ""
+    try:
+        if isinstance(pt, (int, float)) and pt > 0:
+            ts_s = time.strftime("%Y-%m-%d %H:%M", time.localtime(pt))
+        elif isinstance(pt, str) and pt:
+            ts_s = pt[:16]
+    except Exception:
+        ts_s = ""
+    crumb = '<div class="crumb"><a href="/">首页</a> &raquo; <a href="/news">游戏资讯</a></div>'
+    backbtn = ('<style>#artback{position:fixed;left:14px;bottom:14px;z-index:2400;padding:9px 16px;border-radius:22px;'
+               'background:#141c2b;border:1px solid #2a3a55;color:#fff !important;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.45)}'
+               '#artback:hover{text-decoration:none;border-color:#3b5998}</style>'
+               '<a id="artback" href="/news">← 返回资讯列表</a>')
+    if art.get("title"):
+        meta = " · ".join(x for x in ("AION2 公众号", ts_s) if x)
+        body = backbtn + crumb + '<h1>%s</h1><div class="mut">%s</div>' % (_esc(title), _esc(meta))
+        if content:
+            c = content.replace("data-src=", "src=")
+            c = re.sub(r"<img\s", '<img referrerpolicy="no-referrer" ', c)
+            body += ('<style>'
+                     '.artbody{background:#121a30;border:1px solid #1d2742;border-radius:12px;padding:18px 20px;margin-top:14px;font-size:15px;line-height:1.9;color:#dfe6f5;overflow-wrap:break-word}'
+                     '.artbody img{max-width:100%%;height:auto;border-radius:6px;display:block;margin:10px auto}'
+                     '.artbody section,.artbody p,.artbody span,.artbody li,.artbody strong{color:#dfe6f5 !important}'
+                     '.artbody a{color:#7fb0ff}'
+                     '.artbody blockquote{border-left:3px solid #2a3558;margin:10px 0;padding:4px 12px;color:#aab8d8}'
+                     '</style><div class="artbody">%s</div>' % c)
+        else:
+            body += '<div class="card mut" style="margin-top:14px">正文抓取中, 请稍后刷新再看。</div>'
+        if url:
+            body += '<p style="margin-top:16px"><a href="%s" target="_blank" rel="noopener">查看原文 ↗</a>' \
+                    '&nbsp;&nbsp;·&nbsp;&nbsp;<a href="/news">← 返回资讯列表</a></p>' % _esc(url)
+        page_title = title + " - Aion2交易行行情"
+        page_desc = ((art.get("description") or "")[:110]) or (title + " - AION2 公众号最新文章")
+    else:
+        body = backbtn + crumb + '<h1>文章不存在或已下架</h1>'
+        if url:
+            body += '<p><a href="%s" target="_blank" rel="noopener">到原文查看 ↗</a></p>' % _esc(url)
+        page_title = "文章不存在 - Aion2交易行行情"
+        page_desc = "AION2 公众号文章。"
+    exitjs = ('<script>document.addEventListener("click",function(e){'
+              'if(e.ctrlKey||e.metaKey||e.shiftKey||e.button!==0)return;'
+              'var s="";try{s=String(window.getSelection()||"")}catch(x){}'
+              'if(s.trim())return;'
+              'if(e.target.closest("a,button,input,select,textarea,.artbody,h1,.crumb,.nav,footer"))return;'
+              'location.href="/news";});</script>')
+    body += exitjs
+    full = _ssr_page(page_title, page_desc, SITE_HOST + ck, body)
+    data = full.encode("utf-8")
+    _ssr_put(ck, data)
     return 200, data
 
 def _ssr_route(u, q):
@@ -1964,6 +2138,9 @@ def _ssr_route(u, q):
         return _ssr_rank()
     if u.path == "/news":
         return _ssr_news()
+    m = re.fullmatch(r"/news/a/([\w~\-]+)", u.path)
+    if m:
+        return _ssr_news_article(m.group(1))
     if u.path == "/guide":
         return _ssr_guide()
     if u.path == "/item":
@@ -2262,8 +2439,10 @@ class H(BaseHTTPRequestHandler):
         return False
 
     def _send(self, code, ctype, body):
+        # HEAD 請求: 只回標頭不寫 body (Google 抓取 sitemap 前會先 HEAD 預檢)
+        head = self.command == "HEAD"
         # 大响应 (如 /api/jina 2MB+) 启用 gzip: 中文JSON压缩率约85%, 手机加载快很多
-        if len(body) > 1024 and "gzip" in (self.headers.get("Accept-Encoding") or ""):
+        if len(body) > 1024 and not head and "gzip" in (self.headers.get("Accept-Encoding") or ""):
             body = gzip.compress(body, 6)
             self.send_response(code)
             self.send_header("Content-Type", ctype)
@@ -2279,7 +2458,11 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
-        self.wfile.write(body)
+        if not head:
+            self.wfile.write(body)
+
+    def do_HEAD(self):
+        self.do_GET()
 
     def _json(self, obj):
         self._send(200, "application/json; charset=utf-8", json.dumps(obj, ensure_ascii=False).encode("utf-8"))
@@ -2618,6 +2801,29 @@ class H(BaseHTTPRequestHandler):
                             SITE["texts"] = tx
                         _save_site()
                         self._json({"ok": 1, "site": dict(SITE)})
+                elif u.path == "/api/admin/notify":
+                    op = str(body.get("op", "send"))
+                    err = ""
+                    with _notify_lock:
+                        if op == "del":
+                            nid = int(body.get("id") or 0)
+                            NOTIFY["items"] = [x for x in NOTIFY["items"] if x.get("id") != nid]
+                            _notify_save()
+                        elif op == "clear":
+                            NOTIFY["items"] = []
+                            _notify_save()
+                        else:
+                            title = str(body.get("title", "")).strip()[:60]
+                            text = str(body.get("text", "")).strip()[:600]
+                            if not title:
+                                err = "bad_title"
+                            else:
+                                NOTIFY["items"].insert(0, {"id": int(time.time() * 1000),
+                                                           "title": title, "text": text,
+                                                           "ts": time.strftime("%Y-%m-%d %H:%M:%S")})
+                                NOTIFY["items"] = NOTIFY["items"][:50]
+                                _notify_save()
+                    self._json({"ok": 0, "error": err} if err else {"ok": 1, "items": _notify_list_locked()})
                 elif u.path == "/api/admin/reload":
                     w = str(body.get("what", "all"))
                     if w in ("idx", "all"):
@@ -3097,7 +3303,7 @@ class H(BaseHTTPRequestHandler):
                 self._send(200, "text/plain; charset=utf-8",
                            b"User-agent: *\nAllow: /\nDisallow: /api/\n"
                            b"Sitemap: https://aion2trade.asia/sitemap.xml\n")
-            elif u.path == "/rank" or u.path == "/news" or u.path == "/guide" or u.path == "/item" or u.path.startswith("/item/"):
+            elif u.path == "/rank" or u.path == "/news" or u.path.startswith("/news/") or u.path == "/guide" or u.path == "/item" or u.path.startswith("/item/"):
                 _st, _bd = _ssr_route(u, q)
                 self.send_response(_st)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -3116,6 +3322,8 @@ class H(BaseHTTPRequestHandler):
             elif u.path == "/api/site":
                 with _site_lock:
                     self._json(dict(SITE))
+            elif u.path == "/api/notifications":
+                self._json({"ok": 1, "items": _notify_list()})
             elif u.path == "/api/lottery/status":
                 self._json(_lot_status(auth_user((q.get("token") or [""])[0])))
             elif u.path == "/api/ads":
@@ -3124,6 +3332,10 @@ class H(BaseHTTPRequestHandler):
                                                  for x in ADS if x["enabled"]]})
             elif u.path == "/api/tips":
                 self._json(_tips_data())
+            elif u.path == "/api/news":
+                its = _news_items()[:15]
+                self._json({"ok": 1, "items": [{"title": x["title"], "link": x["link"], "aid": x.get("aid", ""),
+                                                "src": x["src"], "ts": int(x["ts"]), "img": x.get("img", "")} for x in its]})
             elif u.path == "/api/cs/poll":
                 key, _n, ok = cs_key((q.get("token") or [""])[0], (q.get("vid") or [""])[0])
                 if not ok:
@@ -3146,6 +3358,8 @@ class H(BaseHTTPRequestHandler):
                 elif u.path == "/api/admin/ads":
                     with _ads_lock:
                         self._json({"ok": 1, "ads": [dict(x) for x in ADS]})
+                elif u.path == "/api/admin/notify":
+                    self._json({"ok": 1, "items": _notify_list()})
                 elif u.path == "/api/admin/files":
                     self._json({"ok": 1, "files": _admin_files()})
                 elif u.path == "/api/admin/loglist":
@@ -3211,4 +3425,5 @@ if __name__ == "__main__":
         threading.Timer(0.8, lambda: webbrowser.open(f"http://127.0.0.1:{PORT}/")).start()
     log(f"儀表板: http://127.0.0.1:{PORT}/   (Ctrl+C 關閉)")
     threading.Thread(target=_fb_probe_loop, daemon=True).start()
+    threading.Thread(target=_news_push_loop, daemon=True).start()
     srv.serve_forever()

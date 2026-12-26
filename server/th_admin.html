@@ -112,6 +112,7 @@ tr:hover td{background:rgba(247,183,49,.03)}
     <span class="logo">Aion2trade · 管理后台</span>
     <span class="sp"></span>
     <span class="who" id="whoami"></span>
+    <a href="https://werss.aion2trade.asia/" target="_blank" title="WeRSS 公众号订阅管理后台 (admin / admin@123)">公众号后台 WeRSS ↗</a>
     <a href="/" target="_blank">回到首页 ↗</a>
     <button onclick="doLogout()">退出登录</button>
   </div>
@@ -126,6 +127,7 @@ tr:hover td{background:rgba(247,183,49,.03)}
     <button data-p="p8" onclick="sw(this)">广告管理</button>
     <button data-p="p9" onclick="sw(this)">在线客服</button>
     <button data-p="p10" onclick="sw(this)">抽奖管理</button>
+    <button data-p="p11" onclick="sw(this)">通知推送</button>
   </div>
 
   <!-- ── 总览 ── -->
@@ -413,6 +415,30 @@ tr:hover td{background:rgba(247,183,49,.03)}
       </table>
     </div>
   </div>
+
+  <!-- ── 通知推送 ── -->
+  <div class="pane" id="p11">
+    <div class="panel">
+      <h3>发送通知给注册用户</h3>
+      <div class="mut" style="margin-bottom:10px">发送后, 所有已登录用户首页右上角铃铛 🔔 出现红色未读角标; 打开铃铛面板即视为已读。最多保留最近 50 条, 新通知排最前。</div>
+      <label class="mut" style="display:block;margin-bottom:6px">标题(必填, 最多 60 字)</label>
+      <input id="nt_title" type="text" placeholder="例如: 系统维护通知" style="width:100%">
+      <label class="mut" style="display:block;margin:10px 0 6px">内容(可选, 最多 600 字)</label>
+      <textarea id="nt_text" rows="4" style="width:100%" placeholder="通知详情…"></textarea>
+      <div class="tb-actions" style="margin-top:12px">
+        <button class="pri" onclick="ntfSend()">发送通知</button>
+        <span class="mut" id="ntmsg"></span>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h3>已发送通知<button style="float:right" onclick="ntfClear()">清空全部</button></h3>
+      <div class="tb-actions" style="margin-bottom:8px"><button onclick="loadNotify()">刷新</button><span class="mut" id="ntcount"></span></div>
+      <table>
+        <thead><tr><th style="width:170px">时间</th><th>标题</th><th>内容</th><th style="width:60px"></th></tr></thead>
+        <tbody id="ntbody"><tr><td colspan="4" class="mut">—</td></tr></tbody>
+      </table>
+    </div>
+  </div>
 </div>
 
 <!-- ══ 用户编辑弹窗 ══ -->
@@ -536,6 +562,43 @@ function sw(btn){
   $(btn.dataset.p).classList.add("on");
   if (btn.dataset.p === "p9") csTabOn();
   if (btn.dataset.p === "p10") lotTabOn();
+  if (btn.dataset.p === "p11") loadNotify();
+}
+
+/* ── 通知推送 ── */
+async function loadNotify(){
+  let r;
+  try{ r = await agp("/api/admin/notify"); }catch(e){ return; }
+  if (!r.ok){ if(r.error==="auth") doLogout(); return; }
+  const lst = r.items || [];
+  $("ntcount").textContent = "共 " + lst.length + " 条";
+  $("ntbody").innerHTML = lst.length ? lst.map(x =>
+    '<tr><td class="mut">'+esc(x.ts||"")+'</td><td><b>'+esc(x.title||"")+'</b></td>'+
+    '<td class="mut" style="white-space:pre-wrap;word-break:break-word">'+esc(x.text||"")+'</td>'+
+    '<td><button onclick="ntfDel('+Number(x.id||0)+')">删除</button></td></tr>'
+  ).join("") : '<tr><td colspan="4" class="mut">还没有发过通知</td></tr>';
+}
+async function ntfSend(){
+  const title = $("nt_title").value.trim(), text = $("nt_text").value.trim();
+  $("ntmsg").textContent = "";
+  if (!title){ toast("请填写标题", false); return; }
+  let r;
+  try{ r = await ap("/api/admin/notify", {op:"send", title:title, text:text}); }
+  catch(e){ toast("网络错误: "+e.message, false); return; }
+  if (!r.ok){ toast(({bad_title:"标题不能为空"})[r.error] || ("发送失败: "+(r.error||"?")), false); return; }
+  $("nt_title").value = ""; $("nt_text").value = "";
+  $("ntmsg").textContent = "✓ 已发送";
+  toast("通知已发送");
+  loadNotify();
+}
+async function ntfDel(id){
+  const r = await ap("/api/admin/notify", {op:"del", id:id}).catch(()=>null);
+  if (r && r.ok) loadNotify();
+}
+async function ntfClear(){
+  if (!confirm("确定清空全部通知? 前台铃铛将不再显示任何通知。")) return;
+  const r = await ap("/api/admin/notify", {op:"clear"}).catch(()=>null);
+  if (r && r.ok){ toast("已清空"); loadNotify(); }
 }
 
 /* ── 在线客服 ── */
@@ -1219,7 +1282,16 @@ adReset();
 #kookw{position:fixed;right:14px;bottom:14px;z-index:2400;display:flex;flex-direction:column;align-items:flex-end}
 #kookw iframe{border:0;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.45);background:#fff;display:block}
 #kookx{margin-bottom:6px;width:28px;height:28px;border-radius:50%;border:1px solid #2a3a55;background:#141c2b;color:#fff;cursor:pointer;font-size:13px;line-height:1}
-#kookopen{display:none;position:fixed;right:14px;bottom:14px;z-index:2400;padding:8px 14px;border-radius:20px;border:1px solid #2a3a55;background:#141c2b;color:#fff;cursor:pointer;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+/* From Uiverse.io by Spacious74 - https://uiverse.io/Spacious74/horrible-horse-4
+   MIT License, Copyright (c) Spacious74 (VishalS) */
+#kookopen{display:none;position:fixed;right:14px;bottom:14px;z-index:2400;
+  padding:0.6em 0.8em;border-radius:0.5em;border:3px solid transparent;
+  background:linear-gradient(#141c2b,#141c2b) padding-box,linear-gradient(90deg,#03a9f4,#f441a5) border-box;
+  color:#fff;cursor:pointer;font-size:13px;box-shadow:2px 2px 3px #000000b4}
+#kookopen::before{content:"";position:absolute;inset:0;margin:auto;border-radius:0.9em;
+  z-index:-10;filter:blur(0);transition:filter 0.4s ease}
+#kookopen:hover::before{background:linear-gradient(90deg,#03a9f4,#f441a5);filter:blur(1.2em)}
+#kookopen:active::before{filter:blur(0.2em)}
 @media(max-width:640px){#kookw iframe{width:calc(100vw - 28px) !important;height:55vh !important}}
 </style>
 <div id="kookw">
@@ -1227,5 +1299,9 @@ adReset();
   <iframe src="https://kookapp.cn/widget?id=6801634581658106&theme=light" width="350" height="500" allowtransparency="true" frameborder="0" loading="lazy"></iframe>
 </div>
 <button id="kookopen" onclick="document.getElementById('kookw').style.display='flex';this.style.display='none'">💬 Kook 群</button>
+<script>
+/* 手機版: Kook 浮窗不自動展開, 預設收合為右下角按鈕 */
+(function(){try{if(window.matchMedia&&matchMedia("(max-width:640px)").matches){document.getElementById("kookw").style.display="none";document.getElementById("kookopen").style.display="block";}}catch(e){}})();
+</script>
 </body>
 </html>

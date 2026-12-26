@@ -16,13 +16,17 @@
 <script src="/echarts.min.js"></script>
 <style>
   :root{
+    color-scheme:dark; /* 原生下拉彈出列表/滾動條用深色, 避免白底 */
     --bg:#0b0f17; --panel:#131a26; --panel2:#0f1520; --line:#232d3f;
     --txt:#dfe6f1; --dim:#9aa5b8; --accent:#f7b731; --blue:#42a5f5;
   }
+  select option{background:var(--panel); color:var(--txt);}
   *{box-sizing:border-box; margin:0; padding:0;}
   body{background:var(--bg); color:var(--txt); font:14px/1.5 "Microsoft JhengHei",system-ui,sans-serif;}
   header{display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:10px 16px;
          border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5;}
+  #updhint2{display:none;} /* 更新頻率提示第二行: 僅桌面版顯示(見 min-width:901px 規則) */
+  .hdrrow{display:contents;} /* 手機版: 包一層不影響原 header flex 佈局 */
   /* 星空層用 z-index:-1 墊底(頂欄自身是堆疊上下文, 不會漏到頁面背景),
    這様 .title/.controls 不需要定位, 避免改寫 #topright(absolute) 的 Containing Block */
   /* From Uiverse.io by jaykdoe - https://uiverse.io/jaykdoe/tasty-dragon-12
@@ -47,6 +51,10 @@
   #vst{margin-left:10px; font-size:12px; font-weight:400; color:var(--dim); letter-spacing:0;}
   #feedst{margin-left:10px; font-size:12px; font-weight:600; letter-spacing:0; cursor:default;}
   #salesst{margin-left:10px; font-size:12px; font-weight:600; letter-spacing:0; cursor:default;}
+  /* 狀態指示燈: 圓點帶發光暈(靜態, 不閃爍) */
+  .sdot{display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--dc,#4ade80);
+        box-shadow:0 0 3px var(--dc,#4ade80), 0 0 8px var(--dc,#4ade80), 0 0 14px var(--dc,#4ade80);
+        vertical-align:0; margin-right:3px; position:relative; top:-0.5px;}
   /* From Uiverse.io by elijahgummer - https://uiverse.io/elijahgummer/bright-chicken-11
      MIT License, Copyright (c) elijahgummer (Elijah W Gummer)
      頂欄 Star 按鈕: Tailwind 工具類轉為原生 CSS, 保留光帶掃過與 hover 反饋;
@@ -68,12 +76,30 @@
   .ghct svg{width:16px; height:16px; fill:currentColor; color:#6b7280; transition:color .3s;}
   .ghbtn:hover .ghct svg{color:#fde047;}
   .ghn{font-variant-numeric:tabular-nums; letter-spacing:.05em;}
+  /* From Uiverse.io by vaibhavchandranv - https://uiverse.io/vaibhavchandranv/serious-mule-45
+     MIT License, Copyright (c) vaibhavchandranv (vaibhav chandra)
+     頂欄 GitHub Star 按鈕: 黑底膠囊, hover 放大, 星星旋轉變黃並帶光暈 */
+  #ghstar{border-radius:100px; font-weight:700; overflow:visible; transition:all .5s ease;}
+  #ghstar:hover{background:#000; box-shadow:0 1px 2px rgba(0,0,0,.4); scale:1.1;}
+  #ghstar:active{scale:1;}
+  #ghstar .gtxt{transition:all 1s ease;}
+  #ghstar:hover .gtxt{filter:drop-shadow(0 0 5px rgba(255,255,255,.2)) drop-shadow(0 0 10px rgba(255,255,255,.4));}
+  #ghstar .gstar{display:inline-block; width:18px; height:18px; fill:currentColor; transition:all 1s ease;}
+  #ghstar:hover .gstar{fill:#ffff00; scale:1.1; rotate:360deg; filter:drop-shadow(0 0 5px rgba(255,208,0,.8)) drop-shadow(0 0 10px rgba(255,208,0,.6));}
   #craftbar{display:flex; flex-direction:column; gap:6px;}
   #qqbar{display:flex;align-items:center;justify-content:center;gap:6px;background:#141c2b;border:1px solid #2a3a55;border-radius:10px;padding:9px 10px;font-size:12.5px;color:var(--txt);cursor:pointer;user-select:none;}
   #qqbar:hover{border-color:var(--blue);}
   #qqbar b{color:var(--blue);font-family:Consolas,monospace;}
   #dlbar,#tipbar{display:flex;align-items:center;justify-content:center;gap:6px;background:#141c2b;border:1px solid #2a3a55;border-radius:10px;padding:9px 10px;font-size:12.5px;color:var(--txt);cursor:pointer;user-select:none;text-decoration:none;}
   #dlbar:hover,#tipbar:hover{border-color:var(--accent);}
+  /* 社交媒體入口: 抖音 / B站 / 小红书 一行三個 */
+  #socbar{display:flex;gap:6px;}
+  /* From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/giant-donkey-36
+     MIT License, Copyright (c) adamgiebl (Adam Giebl) */
+  #socbar .socbtn{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;background:#fbca1f;font-family:inherit;font-weight:900;font-size:13px;color:#000;padding:0.45em 0.5em;border:3px solid #000;border-radius:0.4em;box-shadow:0.1em 0.1em;text-decoration:none;user-select:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #socbar .socbtn:hover{transform:translate(-0.05em,-0.05em);box-shadow:0.15em 0.15em;}
+  #socbar .socbtn:active{transform:translate(0.05em,0.05em);box-shadow:0.05em 0.05em;}
+  #socbar .slogo{width:16px; height:16px; object-fit:contain; flex:0 0 auto;}
   #dlbar b{color:var(--accent);font-family:Consolas,monospace;}
   /* 左欄小條收緊間距+禁止換行: 自選清單變多→左欄出滾動條→內容寬少8px, 避免gbwrap換行把下載欄撑高 */
   #qqbar,#dlbar,#tipbar{font-size:12px; padding:9px 8px; gap:5px;}
@@ -137,8 +163,48 @@
   select{background:var(--panel2); color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:5px 8px;}
   /* 頂欄按鈕組/下拉: 與左欄按鈕同款漸變描邊, 不加特效, 組內無分隔線 */
   .controls .grp{border:1px solid transparent; border-radius:8px; background:linear-gradient(var(--panel2),var(--panel2)) padding-box, linear-gradient(90deg,#2dd4bf,#3b82f6,#a855f7) border-box;}
+  /* ===== 桌面版頁頭單行化: 全部 nowrap; 放不下時按寬度逐級隱藏次要資訊,
+     標題區可伸縮裁剪, 控制組與右側按鈕恆完整可見 ===== */
+  @media (min-width:901px){
+    header{display:block; overflow:hidden; overflow:clip; overflow-clip-margin:14px;}
+    .hdrrow{display:flex; align-items:center; gap:10px; flex-wrap:nowrap; min-width:0;} /* 頂欄第一行: logo+狀態+控制項 單行 */
+    .title{display:flex; align-items:center; gap:6px; flex:0 1 auto; min-width:0; overflow:hidden; overflow:clip; overflow-clip-margin:14px;}
+    .title small{white-space:nowrap;}
+    #feedst,#salesst,#vst{white-space:nowrap;}
+    #stline{display:inline-flex; align-items:center; min-width:0; white-space:nowrap; overflow:hidden; overflow:clip; overflow-clip-margin:14px;}
+    #updhint{display:none;} /* 更新頻率提示較長, 與 #lastupd 資訊重疊, 單行化後省略 */
+    #updhint2{display:block; text-align:center; font-size:12px; color:var(--dim); padding:5px 12px 0;} /* 更新頻率提示: 頁頭內第二行居中, 隨頂欄一起固定 */
+    .controls{flex-wrap:nowrap; flex:0 0 auto;}
+    #topright{flex:0 0 auto;}
+  }
+  @media (min-width:901px) and (max-width:1780px){ #ghstar .gtxt{display:none;} } /* 空間不足時 Star 按鈕只留圖標+計數 */
+  @media (min-width:901px) and (max-width:1560px){ #lastupd{display:none;} }
+  @media (min-width:901px) and (max-width:1420px){ #salesst{display:none;} }
+  @media (min-width:901px) and (max-width:1330px){ #vst{display:none;} }
   .controls .grp button{border:0; background:var(--panel2); height:28px; padding:0 12px;}
   .controls .grp button.on{background:#2a3a55;}
+  /* ── 站內通知鈴鐺 (adapted from Uiverse.io by 3bdel3ziz-T — https://uiverse.io/3bdel3ziz-T/dangerous-newt-76, MIT License, Copyright (c) 3bdel3ziz-T) ── */
+  #ntbell{display:none; align-items:center; justify-content:center; width:32px; height:28px; padding:0; border:1px solid transparent; border-radius:8px; cursor:pointer; position:relative; color:var(--dim); background:linear-gradient(var(--panel2),var(--panel2)) padding-box, linear-gradient(90deg,#2dd4bf,#3b82f6,#a855f7) border-box; transition:color .2s;}
+  #ntbell.ntf-on{display:flex;}
+  #ntbell:hover{color:#fff;}
+  #ntbell::before{content:var(--nbdg,"1"); color:#fff; font-size:10px; font-weight:700; line-height:1; min-width:14px; height:14px; padding:0 2px; border-radius:7px; background:#e5484d; position:absolute; right:0; top:-4px; display:flex; justify-content:center; align-items:center; z-index:10;}
+  #ntbell.ntf-hide::before{display:none;}
+  #ntbell .ntf-bc{display:flex; align-items:center; justify-content:center;}
+  #ntbell:hover .ntf-bc{animation:ntf-ring 650ms ease-out 0s 1 normal both;}
+  @keyframes ntf-ring{20%{transform:rotate(15deg);}40%{transform:rotate(-15deg); scale:1.1;}60%{transform:rotate(10deg); scale:1.1;}80%{transform:rotate(-10deg);}0%,100%{transform:rotate(0deg);}}
+  #ntbell .ntf-bell{border:2px solid currentColor; border-radius:9px 9px 0 0; width:11px; height:13px; background:transparent; display:block; position:relative; top:-3px;}
+  #ntbell .ntf-bell::before, #ntbell .ntf-bell::after{content:""; background:currentColor; display:block; position:absolute; left:50%; transform:translateX(-50%); height:2px;}
+  #ntbell .ntf-bell::before{top:100%; width:15px;}
+  #ntbell .ntf-bell::after{top:calc(100% + 4px); width:5px;}
+  #ntfpanel{position:fixed; width:min(340px, calc(100vw - 20px)); max-height:min(420px, 68vh); overflow:auto; background:var(--panel); border:1px solid var(--line); border-radius:10px; box-shadow:0 10px 30px rgba(0,0,0,.45); z-index:3010; display:none;}
+  #ntfpanel .ntf-ph{position:sticky; top:0; background:var(--panel); padding:10px 12px; border-bottom:1px solid var(--line); font-size:13px; font-weight:700; color:var(--txt);}
+  #ntfpanel .ntf-it{padding:10px 12px; border-bottom:1px solid var(--line);}
+  #ntfpanel .ntf-it:last-child{border-bottom:0;}
+  #ntfpanel .ntf-it.unread{border-left:3px solid #e5484d;}
+  #ntfpanel .ntf-tt{font-size:13px; font-weight:700; color:var(--txt); margin-bottom:2px;}
+  #ntfpanel .ntf-tx{font-size:12.5px; color:var(--txt); opacity:.85; white-space:pre-wrap; word-break:break-word;}
+  #ntfpanel .ntf-ts{font-size:11px; color:var(--dim); margin-top:4px;}
+  #ntfpanel .ntf-empty{padding:22px 12px; text-align:center; color:var(--dim); font-size:12.5px;}
   .controls select{border:1px solid transparent; border-radius:8px; height:28px; padding:0 8px; font-family:inherit; font-size:13px; background:linear-gradient(var(--panel2),var(--panel2)) padding-box, linear-gradient(90deg,#2dd4bf,#3b82f6,#a855f7) border-box;}
   .chk{color:var(--dim); font-size:13px; display:flex; gap:4px; align-items:center; cursor:pointer;}
   .chk input{width:16px; height:16px; accent-color:var(--blue); cursor:pointer; transform:scale(1.4); transform-origin:right center;}
@@ -246,6 +312,7 @@
   #search{width:100%; background-color:#010201; border:none; height:34px; border-radius:8px;
           color:#fff; padding-inline:40px 12px; font-size:13px; outline:none; position:relative; z-index:1; font-family:inherit;}
   #search::placeholder{color:#c0b9c0;}
+  @media(max-width:640px){#search{font-size:16px;height:38px}}
   .earch-layer{position:absolute; overflow:hidden; pointer-events:none; border-radius:12px;}
   .earch-layer::before{content:""; position:absolute; top:50%; left:50%; width:600px; height:600px;
           background-repeat:no-repeat; background-position:0 0; transition:all 2s;}
@@ -350,9 +417,8 @@
        消除按鈕独占一行左側的大片留白; 行內舊規則需 !important 覆蓋 */
     #ghstar{order:0; margin-left:6px !important; height:28px; padding:0 10px; gap:5px; font-size:12px;}
     #titlebrk{flex-basis:100%; height:0; overflow:hidden;} /* 0 高換行符: 狀態文字強制另起一行, 不與右上按鈕重疊 */
-    #ghstar .ghshine{top:-38px; height:104px;}
-    .ghmain>span{display:none;}
-    .ghico{width:14px; height:14px;}
+    #ghstar .gtxt{display:none;} /* 手機版只留星星圖標+計數 */
+    #ghstar .gstar{width:14px; height:14px;}
     .ghct{margin-left:0; gap:3px;}
     .ghct svg{width:14px; height:14px;}
     #feedst, #salesst, #stline, #vst, .title small{order:1;}
@@ -399,6 +465,7 @@
     footer,#adsp,#seotext{grid-column:1/-1;}
     #qqbar{grid-area:qq;}
     #dlbar{grid-area:dl;}
+    #socbar{grid-area:9/1/10/3; width:100%; min-width:0;} /* 手機版: 單獨一行放在最下方 */
     #chips{grid-area:chips; gap:4px; grid-template-columns:repeat(3,minmax(0,1fr));}
     #jhkcard{grid-area:jhk;}
     #jhkchart{height:240px;}
@@ -549,7 +616,8 @@
   MIT License, Copyright (c) jaykdoe
   頂欄星空背景圖層, 樣式見 <style> 內 tsky 區塊 -->
   <div class="tsky" aria-hidden="true"><div class="tsky1"></div><div class="tsky2"></div><div class="tsky3"></div></div>
-  <div class="title"><img class="hdrlogo" src="/logo_wordmark.png?v=1" alt="Aion2trade"><span id="apptitle" style="display:none">Aion2 交易行行情</span><span id="feedst"></span><span id="salesst"></span><span id="stline"><span id="vst"></span><small id="lastupd"></small><small id="updhint" data-l="upd30">約每1分鐘更新基納看板 · 每15分鐘左右更新交易行看板</small></span><a id="ghstar" class="ghbtn" href="https://github.com/Mulberry-sse/aion2trade" target="_blank" rel="noopener" title="開源項目, 給個 Star 支持一下"><span class="ghshine" aria-hidden="true"></span><span class="ghmain"><svg class="ghico" viewBox="0 0 438.549 438.549" aria-hidden="true"><path d="M409.132 114.573c-19.608-33.596-46.205-60.194-79.798-79.8-33.598-19.607-70.277-29.408-110.063-29.408-39.781 0-76.472 9.804-110.063 29.408-33.596 19.605-60.192 46.204-79.8 79.8C9.803 148.168 0 184.854 0 224.63c0 47.78 13.94 90.745 41.827 128.906 27.884 38.164 63.906 64.572 108.063 79.227 5.14.954 8.945.283 11.419-1.996 2.475-2.282 3.711-5.14 3.711-8.562 0-.571-.049-5.708-.144-15.417a2549.81 2549.81 0 01-.144-25.406l-6.567 1.136c-4.187.767-9.469 1.092-15.846 1-6.374-.089-12.991-.757-19.842-1.999-6.854-1.231-13.229-4.086-19.13-8.559-5.898-4.473-10.085-10.328-12.56-17.556l-2.855-6.57c-1.903-4.374-4.899-9.233-8.992-14.559-4.093-5.331-8.232-8.945-12.419-10.848l-1.999-1.431c-1.332-.951-2.568-2.098-3.711-3.429-1.142-1.331-1.997-2.663-2.568-3.997-.572-1.335-.098-2.43 1.427-3.289 1.525-.859 4.281-1.276 8.28-1.276l5.708.853c3.807.763 8.516 3.042 14.133 6.851 5.614 3.806 10.229 8.754 13.846 14.842 4.38 7.806 9.657 13.754 15.846 17.847 6.184 4.093 12.419 6.136 18.699 6.136 6.28 0 11.704-.476 16.274-1.423 4.565-.952 8.848-2.383 12.847-4.285 1.713-12.758 6.377-22.559 13.988-29.41-10.848-1.14-20.601-2.857-29.264-5.14-8.658-2.286-17.605-5.996-26.835-11.14-9.235-5.137-16.896-11.516-22.985-19.126-6.09-7.614-11.088-17.61-14.987-29.979-3.901-12.374-5.852-26.648-5.852-42.826 0-23.035 7.52-42.637 22.557-58.817-7.044-17.318-6.379-36.732 1.997-58.24 5.52-1.715 13.706-.428 24.554 3.853 10.85 4.283 18.794 7.952 23.84 10.994 5.046 3.041 9.089 5.618 12.135 7.708 17.705-4.947 35.976-7.421 54.818-7.421s37.117 2.474 54.823 7.421l10.849-6.849c7.419-4.57 16.18-8.758 26.262-12.565 10.088-3.805 17.802-4.853 23.134-3.138 8.562 21.509 9.325 40.922 2.279 58.24 15.036 16.18 22.559 35.787 22.559 58.817 0 16.178-1.958 30.497-5.853 42.966-3.9 12.471-8.941 22.457-15.125 29.979-6.191 7.521-13.901 13.85-23.131 18.986-9.232 5.14-18.182 8.85-26.84 11.136-8.662 2.286-18.415 4.004-29.263 5.146 9.894 8.562 14.842 22.077 14.842 40.539v60.237c0 3.422 1.19 6.279 3.572 8.562 2.379 2.279 6.136 2.95 11.276 1.995 44.163-14.653 80.185-41.062 108.068-79.226 27.88-38.161 41.825-81.126 41.825-128.906-.01-39.771-9.818-76.454-29.414-110.049z"></path></svg><span data-l="ghstar_t">在 GitHub 上 Star</span></span><span class="ghct"><svg viewBox="0 0 24 24" aria-hidden="true"><path clip-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006 5.404.434c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.434 2.082-5.005Z" fill-rule="evenodd"></path></svg><span id="ghstarn" class="ghn">6</span></span></a><a class="ghbtn" id="newsbtn" href="/news" title="遊戲媒體與公众号資訊聚合" style="padding:8px 14px;">📰 資訊</a><span id="titlebrk" aria-hidden="true"></span></div>
+  <div class="hdrrow">
+  <div class="title"><img class="hdrlogo" src="/logo_wordmark.png?v=1" alt="Aion2trade"><span id="apptitle" style="display:none">Aion2 交易行行情</span><span id="feedst"></span><span id="salesst"></span><span id="stline"><span id="vst"></span><small id="lastupd"></small><small id="updhint" data-l="upd30">約每1分鐘更新基納看板 · 每15分鐘左右更新交易行看板</small></span><a id="ghstar" class="ghbtn" href="https://github.com/Mulberry-sse/aion2trade" target="_blank" rel="noopener" title="開源項目, 給個 Star 支持一下"><span class="gtxt" data-l="ghstar_t">在 GitHub 上 Star</span><svg class="gstar" aria-hidden="true" fill="currentColor" viewBox="0 0 47.94 47.94" xmlns="http://www.w3.org/2000/svg"><path d="M26.285,2.486l5.407,10.956c0.376,0.762,1.103,1.29,1.944,1.412l12.091,1.757c2.118,0.308,2.963,2.91,1.431,4.403l-8.749,8.528c-0.608,0.593-0.886,1.448-0.742,2.285l2.065,12.042c0.362,2.109-1.852,3.717-3.746,2.722l-10.814-5.685c-0.752-0.395-1.651-0.395-2.403,0l-10.814,5.685c-1.894,0.996-4.108-0.613-3.746-2.722l2.065-12.042c0.144-0.837-0.134-1.692-0.742-2.285l-8.749-8.528c-1.532-1.494-0.687-4.096,1.431-4.403l12.091-1.757c0.841-0.122,1.568-0.65,1.944-1.412l5.407-10.956C22.602,0.567,25.338,0.567,26.285,2.486z"></path></svg><span class="ghct"><svg viewBox="0 0 24 24" aria-hidden="true"><path clip-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006 5.404.434c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.434 2.082-5.005Z" fill-rule="evenodd"></path></svg><span id="ghstarn" class="ghn">6</span></span></a><span id="titlebrk" aria-hidden="true"></span></div>
   <div class="controls">
     <div class="grp" id="wmgrp"><button id="wmbtn70" data-sid="70" data-l="mkt70"></button><button id="wmbtn60" data-sid="60" data-l="mkt60"></button><button id="wmbtn80" data-sid="80" data-l="mkt80b"></button><button id="wmbtn90" data-sid="90" data-l="mkt90b"></button></div>
     <div class="grp" id="mkttype" title="切換下方區服下拉的市場類型"><button data-m="ah" data-l="mt_ah"></button><button data-m="exch" data-l="mt_exch"></button></div>
@@ -562,20 +630,32 @@
       <option value="1800" data-l="b30" selected>30分K</option><option value="3600" data-l="b60">1時K</option>
     </select>
     <label class="chk" title="漲=紅、跌=綠 (台韓習慣)"><input type="checkbox" id="redup" checked><span id="reduptxt">紅漲綠跌</span></label>
-    <div id="topright"><div class="grp" id="authgrp"></div><div class="grp" id="langgrp"></div></div>
+    <div id="topright"><button id="ntbell" title="通知" onclick="ntfToggle(event)"><span class="ntf-bc"><span class="ntf-bell"></span></span></button><div class="grp" id="authgrp"></div><div class="grp" id="langgrp"></div></div>
   </div>
+  </div>
+  <div id="updhint2" data-l="upd30">約每1分鐘更新基納看板 · 每15分鐘左右更新交易行看板</div>
 </header>
 <main>
   <aside>
-    <div id="craftbar"><button id="craftbtn" onclick="openCraft()"><span class="gbwrap"><img class="tico" src="/ui_icons/calculator.png" alt=""><span class="glabel">打造計算機</span><span class="gdim" style="color:var(--dim);font-size:11px;">材料最低價加總</span></span></button><button id="jinabtn" onclick="openJina()"><span class="gbwrap"><img class="tico" src="/ui_icons/money_bag.png" alt=""><span class="glabel">基納比價</span><span class="gdim" style="color:var(--dim);font-size:11px;">多平台換算比價</span></span></button><button id="feebtn" onclick="openFee()"><span class="gbwrap"><img class="tico" src="/ui_icons/coins.png" alt=""><span class="glabel">手續費計算機</span><span class="gdim" style="color:var(--dim);font-size:11px;">上架2% + 世界20% / 本地10%</span></span></button><button id="brkbtn" onclick="openBrk()"><span class="gbwrap"><img class="tico" src="/ui_icons/weapon.png" alt=""><span class="glabel">突7模擬器</span><span class="gdim" style="color:var(--dim);font-size:11px;">5→7 造價模擬·娛樂向</span></span></button><button id="arcbtn" onclick="openArc()"><span class="gbwrap"><img class="tico" src="/ui_icons/arc_inc.png?v=3" alt=""><span class="glabel">主神祈願模擬器</span><span class="gdim" style="color:var(--dim);font-size:11px;">阿爾卡那祈願·娛樂向</span></span></button><button id="lotbtn" onclick="openLottery()"><span class="gbwrap"><span style="font-size:15px;line-height:1;">🎁</span><span class="glabel">幸運抽獎</span><span class="gdim" style="color:var(--dim);font-size:11px;">定期抽獎·中好禮</span></span></button></div>
+    <div id="craftbar"><button id="craftbtn" onclick="openCraft()"><span class="gbwrap"><img class="tico" src="/ui_icons/calculator.png" alt=""><span class="glabel">打造計算機</span><span class="gdim" style="color:var(--dim);font-size:11px;">材料最低價加總</span></span></button><button id="jinabtn" onclick="openJina()"><span class="gbwrap"><img class="tico" src="/ui_icons/money_bag.png" alt=""><span class="glabel">基納比價</span><span class="gdim" style="color:var(--dim);font-size:11px;">多平台換算比價</span></span></button><button id="feebtn" onclick="openFee()"><span class="gbwrap"><img class="tico" src="/ui_icons/coins.png" alt=""><span class="glabel">手續費計算機</span><span class="gdim" style="color:var(--dim);font-size:11px;">上架2% + 世界20% / 本地10%</span></span></button><button id="brkbtn" onclick="openBrk()"><span class="gbwrap"><img class="tico" src="/ui_icons/weapon.png" alt=""><span class="glabel">突7模擬器</span><span class="gdim" style="color:var(--dim);font-size:11px;">5→7 造價模擬·娛樂向</span></span></button><button id="arcbtn" onclick="openArc()"><span class="gbwrap"><img class="tico" src="/ui_icons/arc_inc.png?v=3" alt=""><span class="glabel">主神祈願模擬器</span><span class="gdim" style="color:var(--dim);font-size:11px;">阿爾卡那祈願·娛樂向</span></span></button></div>
     <div id="qqbar" onclick="qqCopy(this)" title="點擊複製群號, 到 QQ 群搜索加入"><span class="gbwrap"><span>🐧 QQ交流群</span><b class="qqnum">1138195531</b><span class="qqhint" style="color:var(--dim);">點擊複製</span></span></div>
     <a id="tipbar" href="https://ifdian.net/a/aion2trade" target="_blank" rel="noopener" onclick="return openTips(event)" title="查看最近打賞 / 到愛發電打賞本站"><span class="gbwrap"><span>☕ 打賞本站</span><span style="color:var(--dim);">愛發電</span></span></a>
     <a id="dlbar" href="/update/Aion2trade-setup.exe" download title="下載 Windows 桌面版（自動在線升級）"><span class="gbwrap"><span>🖥️ 下載 Aion2trade 桌面版</span><b id="dlver"></b><span class="qqhint" style="color:var(--dim);">約2MB</span></span></a>
-    <div id="seonav" style="display:flex;gap:10px;padding:6px 4px 2px;">
-      <a class="uiv-btn" href="/item" title="全物品價格百科" style="flex:1;">📚 物品百科</a>
-      <a class="uiv-btn" href="/rank" title="漲跌/挂單量榜單" style="flex:1;">📊 榜單</a>
-      <a class="uiv-btn" href="/guide" title="使用說明與攻略" style="flex:1;">📖 攻略</a>
+    <div id="socbar">
+      <a class="socbtn" data-soc="douyin" href="javascript:void(0)" title="抖音主頁"><img class="slogo" src="/ui_icons/douyin.svg" alt="">抖音</a>
+      <a class="socbtn" data-soc="bili" href="javascript:void(0)" title="B站空間"><img class="slogo" src="/ui_icons/bilibili.svg" alt="">B站</a>
+      <a class="socbtn" data-soc="xhs" href="javascript:void(0)" title="小红书主頁"><img class="slogo" src="/ui_icons/xiaohongshu.svg" alt="">小红书</a>
     </div>
+    <script>
+    /* 社交媒體入口連結: 主頁建好後把地址填進對應欄位即可生效 */
+    const SOC_URLS = {douyin:"https://v.douyin.com/3y94O-cj_3s/", bili:"https://space.bilibili.com/1447108572", xhs:"https://www.xiaohongshu.com/user/profile/68849521000000001d017be3"};
+    document.querySelectorAll("#socbar .socbtn").forEach(function(a){
+      a.addEventListener("click", function(){
+        const u = SOC_URLS[a.dataset.soc];
+        if (u) window.open(u, "_blank", "noopener");
+      });
+    });
+    </script>
     <div id="adside" style="display:none"></div>
     <div class="card" id="watchcard">
       <h3 id="watchtitle" onclick="watchFoldToggle()" style="cursor:pointer;user-select:none;" title="點擊摺叠/展開">自選清單 <span id="watcharr" style="color:var(--dim);font-size:12px;">▾</span></h3>
@@ -677,6 +757,10 @@ const I18N = {
   watchlist:{t:"自選清單", c:"自选清单", e:"Watchlist", k:"관심 목록"},
   allitems:{t:"全市場物品", c:"全市场物品", e:"All Market Items", k:"전체 아이템"},
   searchph:{t:"搜索物品名稱或 ID…", c:"搜索物品名称或 ID…", e:"Search item name or ID…", k:"아이템 이름 또는 ID 검색…"},
+  ntf_t:{t:"通知", c:"通知", e:"Notifications", k:"알림"},
+  ntf_center:{t:"通知中心", c:"通知中心", e:"Notification Center", k:"알림 센터"},
+  ntf_empty:{t:"暫無通知", c:"暂无通知", e:"No notifications yet", k:"알림이 없습니다"},
+  ntf_open:{t:"点击查看", c:"点击查看", e:"Click to open", k:"클릭하여 열기"},
   redup:{t:"紅漲綠跌", c:"红涨绿跌", e:"Red-up · Green-down", k:"상승 적색 · 하락 녹색"},
   redup_t:{t:"漲=紅、跌=綠 (台韓習慣)", c:"涨=红、跌=绿 (台韩习惯)", e:"Red = up, green = down", k:"상승 적색 · 하락 녹색"},
   overall:{t:"大盤", c:"大盘", e:"Overall", k:"전체"},
@@ -1055,10 +1139,10 @@ async function loadAds(){
 function renderSales(){
   const el = $("salesst"); if (!el || !SSTATE) return;
   if (SSTATE.on){
-    el.textContent = "🟢 挂单在线"; el.style.color = "#4ade80";
+    el.innerHTML = '<i class="sdot pulse"></i>挂单在线'; el.style.color = "#4ade80";
     el.title = "挂单抓取通道正常 · " + (SSTATE.info || "");
   } else {
-    el.textContent = "🔴 挂单离线"; el.style.color = "#f87171";
+    el.innerHTML = '<i class="sdot" style="--dc:#f87171"></i>挂单离线'; el.style.color = "#f87171";
     el.title = "挂单抓取异常: " + (SSTATE.err || "未知") + (/风控|7513/.test(SSTATE.err || "") ? "\n服务器IP被NC挡; 开着电脑Clash可自动走家里隧道恢复" : "\n检查电脑Clash是否开启、计划任务TunnelClash是否在跑");
   }
   const sn = $("sysnotice"); if (sn) sn.style.display = NOTICE_ON ? "flex" : "none";
@@ -1066,16 +1150,16 @@ function renderSales(){
 function renderFeed(){
   const el = $("feedst"); if (!el || !FEED) return;
   if (FEED.on){
-    el.textContent = "🟢 交易行在线"; el.style.color = "#4ade80";
+    el.innerHTML = '<i class="sdot pulse"></i>交易行在线'; el.style.color = "#4ade80";
     el.title = "抓取程序运行正常, 行情每小時更新";
   } else {
-    el.textContent = "🔴 交易行离线"; el.style.color = "#f87171";
+    el.innerHTML = '<i class="sdot" style="--dc:#f87171"></i>交易行离线'; el.style.color = "#f87171";
     el.title = "离线原因: " + (FEED.err || "未知") + (/token/i.test(FEED.err||"") ? "\n处理: 更新服务端的 authorization 令牌后重启即可" : "");
   }
 }
 function renderVisits(){
   const el = $("vst"); if (!el || !VISITS_N) return;
-  el.textContent = "🟢 " + VISITS_N.online + " " + pick({t:"在线", c:"在线", e:"online", k:"접속 중"}) + " · " + pick({t:"總訪問 ", c:"总访问 ", e:"total visits ", k:"총 방문 "}) + VISITS_N.pv;
+  el.innerHTML = '<i class="sdot pulse"></i>' + VISITS_N.online + " " + pick({t:"在线", c:"在线", e:"online", k:"접속 중"}) + " · " + pick({t:"總訪問 ", c:"总访问 ", e:"total visits ", k:"총 방문 "}) + VISITS_N.pv;
   el.title = pick({t:"當前在線 "+VISITS_N.online+" 人 · 總訪問 "+VISITS_N.pv+" 次 · 累計 "+VISITS_N.uv+" 位訪客", c:"当前在线 "+VISITS_N.online+" 人 · 总访问 "+VISITS_N.pv+" 次 · 累计 "+VISITS_N.uv+" 位访客", e:VISITS_N.online+" online · "+VISITS_N.pv+" total visits · "+VISITS_N.uv+" unique visitors", k:"현재 "+VISITS_N.online+"명 접속 중 · 총 "+VISITS_N.pv+"회 방문 · 누적 방문자 "+VISITS_N.uv+"명"});
 }
 async function loadVisits(){
@@ -1629,6 +1713,7 @@ function renderAuth(){
   $("authgrp").innerHTML = AUTH_USER
     ? `<button id="authbtn" title="${t("auth_title")}">${AUTH_AVATAR?`<img src="${AUTH_AVATAR}?v=${AUTH_AVTS}" style="width:18px;height:18px;border-radius:50%;object-fit:cover;vertical-align:-4px;margin-right:5px;border:1px solid rgba(255,255,255,.25)">`:"👤"} ${String(AUTH_NICK||AUTH_USER).replace(/</g,"&lt;")}</button>`
     : `<button id="authbtn">${t("login")}</button>`;
+  try{ const nb = $("ntbell"); if (nb){ nb.title = t("ntf_t"); nb.classList.toggle("ntf-on", !!AUTH_USER); if (AUTH_USER) ntfLoad(); } }catch(e){}
   try{ if (typeof arcRecRefresh === "function") arcRecRefresh(); }catch(e){}
 }
 function avUrl(a){ return a ? (a + "?v=" + AUTH_AVTS) : ""; }
@@ -1928,6 +2013,81 @@ async function syncAccountWatch(){
     authPost("/api/watch/save", {token:tok, items:[...WATCH]}).catch(()=>{});
   }
 }
+/* ================= 站內通知 (鈴鐺樣式 adapted from Uiverse.io by 3bdel3ziz-T, MIT License) ================= */
+let NTF_ITEMS = [], NTF_LOADED = 0;
+const NTF_SEEN_KEY = "ntf_seen_v1";
+function ntfSeen(){ try{ return Number(localStorage.getItem(NTF_SEEN_KEY) || 0); }catch(e){ return 0; } }
+function ntfBadge(){
+  const b = $("ntbell"); if (!b) return;
+  const seen = ntfSeen(), n = NTF_ITEMS.filter(x => (x.id||0) > seen).length;
+  b.classList.toggle("ntf-hide", n <= 0);
+  if (n > 0) b.style.setProperty("--nbdg", n > 99 ? "99+" : String(n));
+}
+function ntfRender(){
+  const box = $("ntflist"); if (!box) return;
+  const seen = ntfSeen();
+  try{ $("ntfptitle").textContent = "🔔 " + t("ntf_center"); }catch(e){}
+  if (!NTF_ITEMS.length){ box.innerHTML = `<div class="ntf-empty">${t("ntf_empty")}</div>`; return; }
+  box.innerHTML = NTF_ITEMS.map(x=>{
+    const un = (x.id||0) > seen ? " unread" : "";
+    const nu = x.url ? String(x.url).replace(/"/g,"&quot;") : "";
+    return `<div class="ntf-it${un}"${nu?` data-nu="${nu}" style="cursor:pointer"`:""}><div class="ntf-tt">${String(x.title||"").replace(/</g,"&lt;")}</div>${x.text?`<div class="ntf-tx">${String(x.text).replace(/</g,"&lt;")}</div>`:""}<div class="ntf-ts">${String(x.ts||"")}${nu?" · "+t("ntf_open"):""}</div></div>`;
+  }).join("");
+  box.querySelectorAll("[data-nu]").forEach(el=>{ el.onclick = () => { const u = el.dataset.nu; if (u.startsWith("/")) location.href = u; else window.open(u, "_blank", "noopener"); }; });
+}
+async function ntfLoad(){
+  if (NTF_LOADED) return; NTF_LOADED = 1;
+  try{ const r = await j("/api/notifications"); if (r && r.ok && Array.isArray(r.items)){ NTF_ITEMS = r.items; ntfBadge(); ntfRender(); } }
+  catch(e){ NTF_LOADED = 0; }
+}
+async function ntfRefresh(){
+  try{ const r = await j("/api/notifications"); if (r && r.ok && Array.isArray(r.items)){ NTF_ITEMS = r.items; ntfBadge(); if ($("ntfpanel").style.display === "block") ntfRender(); } }catch(e){}
+}
+window.ntfToggle = function(ev){
+  if (ev) ev.stopPropagation();
+  const p = $("ntfpanel"), b = $("ntbell");
+  const show = p.style.display !== "block";
+  if (show){
+    const r = b.getBoundingClientRect();
+    p.style.top = Math.round(r.bottom + 6) + "px";
+    p.style.right = "auto";
+    const pw = Math.min(340, window.innerWidth - 20);
+    let lx = Math.round(r.left + r.width / 2 - pw / 2);
+    lx = Math.max(8, Math.min(lx, window.innerWidth - pw - 8));
+    p.style.left = lx + "px";
+    p.style.display = "block";
+    ntfRender();
+    /* 面板放不到鈴鐺下方時 (如手機鈴鐺在屏幕中下部), 改為向上彈出 */
+    const ph = p.offsetHeight;
+    let tp = Math.round(r.bottom + 6);
+    if (tp + ph > window.innerHeight - 8) tp = Math.max(8, Math.round(r.top - ph - 6));
+    p.style.top = tp + "px";
+    try{ localStorage.setItem(NTF_SEEN_KEY, String(Date.now())); }catch(e){}
+    ntfBadge();
+  }
+  p.style.display = show ? "block" : "none";
+};
+document.addEventListener("click", e=>{
+  const p = $("ntfpanel");
+  if (p && p.style.display === "block" && !e.target.closest("#ntbell") && !e.target.closest("#ntfpanel")) p.style.display = "none";
+});
+setInterval(()=>{ if (AUTH_USER && NTF_LOADED) ntfRefresh(); }, 300000);
+/* 手機: 鈴鐺/資訊/抽獎百科榜單攻略 無縫疊成右緣一列 (鈴鐺貼在資訊上方) */
+function ntfPlace(){
+  const b = $("ntbell"), ns = $("newstab"), rt = $("rtabs");
+  if (!b || !ns || !rt) return;
+  const mob = window.matchMedia && window.matchMedia("(max-width:640px)").matches;
+  if (mob){
+    const r = ns.getBoundingClientRect();
+    b.style.bottom = Math.max(8, Math.round(window.innerHeight - r.top + 3)) + "px";
+    rt.style.bottom = "auto";
+    rt.style.top = Math.round(r.bottom + 3) + "px";
+  } else {
+    b.style.bottom = ""; rt.style.top = ""; rt.style.bottom = "";
+  }
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ntfPlace); else ntfPlace();
+window.addEventListener("resize", ntfPlace);
 function iconUrl(key){ return "/icon/" + encodeURIComponent(key); }
 function icoHtml(key, cls){ return `<span class="ico ${cls||""}" style="background:#0d1117 url('${iconUrl(key)}') center/contain no-repeat"></span>`; }
 function gcls(g){ return GRADE_L[g] ? "gr-"+g : ""; }
@@ -2572,8 +2732,8 @@ async function init(){
   $("search").oninput = e=>renderItems(e.target.value);
   window.addEventListener("resize", ()=>chart&&chart.resize());
   // 手機版: 打造計算機/基納比價/打賞/手續費按鈕移到頂部控件區並排; 還原桌面版時移回原位
-  const _cbtn = $("craftbtn"), _jbtn = $("jinabtn"), _fbtn = $("feebtn"), _xbtn = $("brkbtn"), _abtn = $("arcbtn"), _lbtn = $("lotbtn"), _tbtn = $("tipbar"), _chome = $("craftbar"), _mqm = window.matchMedia("(max-width:900px)");
-  const placeCraft = ()=>{ if (_mqm.matches){ const dest = document.querySelector("header .controls"); dest.appendChild(_cbtn); dest.appendChild(_jbtn); dest.appendChild(_fbtn); dest.appendChild(_xbtn); dest.appendChild(_abtn); dest.appendChild(_lbtn); dest.appendChild(_tbtn); } else { _chome.appendChild(_cbtn); _chome.appendChild(_jbtn); _chome.appendChild(_fbtn); _chome.appendChild(_xbtn); _chome.appendChild(_abtn); _chome.appendChild(_lbtn); $("dlbar").before(_tbtn); } };
+  const _cbtn = $("craftbtn"), _jbtn = $("jinabtn"), _fbtn = $("feebtn"), _xbtn = $("brkbtn"), _abtn = $("arcbtn"), _tbtn = $("tipbar"), _chome = $("craftbar"), _mqm = window.matchMedia("(max-width:900px)");
+  const placeCraft = ()=>{ if (_mqm.matches){ const dest = document.querySelector("header .controls"); dest.appendChild(_cbtn); dest.appendChild(_jbtn); dest.appendChild(_fbtn); dest.appendChild(_xbtn); dest.appendChild(_abtn); dest.appendChild(_tbtn); } else { _chome.appendChild(_cbtn); _chome.appendChild(_jbtn); _chome.appendChild(_fbtn); _chome.appendChild(_xbtn); _chome.appendChild(_abtn); $("dlbar").before(_tbtn); } };
   _mqm.addEventListener("change", placeCraft); placeCraft();
   feeCalc($("feecardbody"), "d_");
   renderWatch();
@@ -3917,10 +4077,14 @@ window.lotJoin = async function(){
   </div>
 </div>
 <script>
-function introShow(){ if(!INTRO_ON) return; const o=$("introov"); if(o) o.style.display="flex"; }
+function introShow(){ if(!INTRO_ON) return;
+  var mob = window.matchMedia && matchMedia("(max-width:640px)").matches;
+  if(mob){ try{ if(localStorage.getItem("intro_seen_v1")) return; }catch(e){} }
+  const o=$("introov"); if(o) o.style.display="flex";
+}
 function introClose(){
   const o=$("introov"); if(o) o.style.display="none";
-  try{ localStorage.removeItem("intro_seen_v1"); }catch(e){}
+  try{ localStorage.setItem("intro_seen_v1","1"); }catch(e){}
 }
 setTimeout(introShow, 400);
 /* QQ群號複製 (http 環境無 clipboard API 時用 execCommand 後備) */
@@ -3936,8 +4100,12 @@ function qqCopy(el){
 </script>
 <!-- ===== 在線客服 ===== -->
 <style>
-#csfab{position:fixed;right:14px;bottom:84px;z-index:3002;width:52px;height:52px;border-radius:50%;border:1px solid #2a3a55;background:#141c2b;color:var(--accent);font-size:24px;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;}
-#csfab:hover{border-color:var(--accent);}
+/* From Uiverse.io by Spacious74 - https://uiverse.io/Spacious74/horrible-horse-4
+   MIT License, Copyright (c) Spacious74 (VishalS) */
+#csfab{position:fixed;right:14px;bottom:84px;z-index:3002;width:52px;height:52px;box-sizing:border-box;border-radius:50%;border:3px solid transparent;background:linear-gradient(#141c2b,#141c2b) padding-box,linear-gradient(90deg,#03a9f4,#f441a5) border-box;color:var(--accent);font-size:24px;cursor:pointer;box-shadow:2px 2px 3px #000000b4;display:flex;align-items:center;justify-content:center;}
+#csfab::before{content:"";position:absolute;inset:0;margin:auto;border-radius:50%;z-index:-10;filter:blur(0);transition:filter 0.4s ease;}
+#csfab:hover::before{background:linear-gradient(90deg,#03a9f4,#f441a5);filter:blur(1.2em);}
+#csfab:active::before{filter:blur(0.2em);}
 #csbadge{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;border-radius:10px;background:#e74c3c;color:#fff;font-size:11px;font-weight:700;display:none;align-items:center;justify-content:center;padding:0 5px;}
 #cspanel{position:fixed;right:14px;bottom:146px;z-index:3003;width:min(340px,calc(100vw - 28px));height:min(460px,calc(100vh - 170px));background:#101827;border:1px solid #2a3a55;border-radius:14px;box-shadow:0 18px 60px rgba(0,0,0,.6);display:none;flex-direction:column;overflow:hidden;}
 #cspanel.on{display:flex;}
@@ -4063,18 +4231,136 @@ function qqCopy(el){
   if(window.ResizeObserver) new ResizeObserver(fit).observe(hdr);
 })();
 </script>
+<!-- ===== 資訊側拉抽屜 (右緣豎排按鈕, 點擊拉出最新資訊) ===== -->
+<style>
+#newstab{position:fixed;right:0;top:50%;z-index:2601;display:flex;flex-direction:column;align-items:center;gap:8px;
+  padding:20px 11px;background:linear-gradient(160deg,#03a9f4,#7b2ff7 55%,#f441a5);border:0;border-right:0;
+  border-radius:14px 0 0 14px;color:#fff;cursor:pointer;
+  box-shadow:-4px 4px 20px rgba(3,169,244,.45);transform:translateY(-50%);
+  transition:filter .25s,transform .25s,opacity .3s;user-select:none;animation:npulse 2.6s ease-in-out infinite}
+#newstab:hover{filter:brightness(1.18);transform:translateY(-50%) translateX(-2px)}
+@keyframes npulse{0%,100%{box-shadow:-4px 4px 18px rgba(3,169,244,.35)}50%{box-shadow:-5px 5px 30px rgba(244,65,165,.65)}}
+#newstab .nti{font-size:21px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+#newstab .nts{writing-mode:vertical-rl;letter-spacing:5px;font-size:15px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+#newstab .nbdg{position:absolute;left:-9px;top:-9px;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;
+  border-radius:11px;background:#ff3b30;color:#fff;font-size:12px;font-weight:800;line-height:18px;text-align:center;
+  border:2px solid rgba(255,255,255,.85);box-shadow:0 2px 10px rgba(255,59,48,.65);animation:nbdg 1.6s ease-in-out infinite}
+@keyframes nbdg{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+#newstab .nbdg:empty{display:none}
+#newsdrw{position:fixed;right:0;top:50%;z-index:2600;width:min(380px,92vw);max-height:min(70vh,560px);
+  background:#101827;border:1px solid #2a3a55;border-right:0;border-radius:16px 0 0 16px;
+  box-shadow:-10px 12px 40px rgba(0,0,0,.55);display:flex;flex-direction:column;
+  transform:translateY(-50%) translateX(calc(100% + 30px));transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#newsdrw.open{transform:translateY(-50%) translateX(0)}
+#newsdrw .nhead{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #1d2742;font-weight:700;font-size:14px}
+#newsdrw .nx{width:26px;height:26px;border-radius:50%;border:1px solid #2a3a55;background:#141c2b;color:#fff;cursor:pointer;font-size:12px;line-height:1}
+#newsdrw .nlist{overflow-y:auto;padding:2px 0}
+#newsdrw .nempty{padding:24px 14px;text-align:center;color:var(--dim);font-size:13px}
+#newsdrw a.nitem{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid #16203a;color:var(--txt);text-decoration:none}
+#newsdrw a.nitem:hover{background:#141c2b;text-decoration:none}
+#newsdrw .nth{flex:none;width:76px;height:52px;object-fit:cover;border-radius:6px;background:#0b1020}
+#newsdrw .nbd{flex:1;min-width:0}
+#newsdrw .nt{font-size:13.5px;line-height:1.5;color:#e8eefc;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#newsdrw .nm{margin-top:4px;font-size:11px;color:var(--dim)}
+#newsdrw .nfoot{padding:10px 14px;border-top:1px solid #1d2742;text-align:center}
+#newsdrw .nfoot a{color:var(--blue);font-size:13px;font-weight:700;text-decoration:none}
+</style>
+<div id="newsdrw">
+  <div class="nhead"><span>📰 最新資訊</span><button class="nx" id="newsdrwx" title="關閉">✕</button></div>
+  <div class="nlist" id="newsdlist"><div class="nempty">載入中…</div></div>
+  <div class="nfoot"><a href="/news">進入資訊站 →</a></div>
+</div>
+<div id="newstab" title="拉出最新資訊"><span class="nbdg" id="newstabs"></span><span class="nti">📰</span><span class="nts">資訊</span></div>
+<script>
+(function(){
+  var tab=document.getElementById('newstab'), drw=document.getElementById('newsdrw'),
+      list=document.getElementById('newsdlist'), loaded=false;
+  function ndEsc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function newsOpen(){
+    drw.classList.add('open'); tab.style.opacity='0'; tab.style.pointerEvents='none';
+    try{localStorage.setItem('newsSeen', String(Date.now()/1000));}catch(e){}
+    var b=document.getElementById('newstabs'); if(b){b.textContent='';}
+    if(loaded) return; loaded=true;
+    fetch('/api/news').then(function(r){return r.json();}).then(function(j){
+      var its=(j&&j.items)||[];
+      if(!its.length){ list.innerHTML='<div class="nempty">暫無資訊</div>'; return; }
+      list.innerHTML=its.map(function(x){
+        var href=x.aid?('/news/a/'+x.aid):x.link;
+        var d=new Date(x.ts*1000), ds=(d.getMonth()+1)+'-'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+        return '<a class="nitem" href="'+ndEsc(href)+'" target="_blank" rel="noopener">'
+             +(x.img?'<img class="nth" src="'+ndEsc(x.img)+'" referrerpolicy="no-referrer" loading="lazy" alt="">':'')
+             +'<div class="nbd"><div class="nt">'+ndEsc(x.title)+'</div>'
+             +'<div class="nm">'+ndEsc(x.src)+' · '+ds+'</div></div></a>';
+      }).join('');
+    }).catch(function(){ list.innerHTML='<div class="nempty">載入失敗, 請重試</div>'; loaded=false; });
+  }
+  function newsClose(){ drw.classList.remove('open'); tab.style.opacity=''; tab.style.pointerEvents=''; }
+  tab.addEventListener('click', newsOpen);
+  document.getElementById('newsdrwx').addEventListener('click', newsClose);
+  /* 未讀紅點: 拉開後記時點, 徽標顯示其後的新文章數 (首次默认看最近7天) */
+  try{
+    var seen=parseFloat(localStorage.getItem('newsSeen')||'0')||(Date.now()/1000-7*86400);
+    fetch('/api/news').then(function(r){return r.json();}).then(function(j){
+      var its=(j&&j.items)||[], n=0;
+      for(var i=0;i<its.length;i++){ if(its[i].ts>seen) n++; }
+      var b=document.getElementById('newstabs');
+      if(b&&n>0) b.textContent=n>99?'99+':String(n);
+    }).catch(function(){});
+  }catch(e){}
+  document.addEventListener('click', function(e){
+    if(!drw.classList.contains('open')) return;
+    if(e.target.closest && e.target.closest('#newsdrw, #newstab')) return;
+    if(String(window.getSelection||function(){return ''})()) return;
+    newsClose();
+  });
+})();
+</script>
+
+<!-- ===== 右缘功能標籤 (抽獎/百科/榜單/攻略, 位於資訊抽屜標籤下方) ===== -->
+<style>
+#rtabs{position:fixed;right:0;top:calc(50% + 66px);z-index:2590;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+#rtabs .rt{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 9px 8px;background:linear-gradient(160deg,#16233c,#22335a);border-radius:10px 0 0 10px;color:#dfe9ff;text-decoration:none;box-shadow:-3px 3px 14px rgba(0,0,0,.4);transition:filter .2s,transform .2s;user-select:none}
+#rtabs .rt:hover{filter:brightness(1.3);transform:translateX(-2px);text-decoration:none}
+#rtabs .ri{font-size:17px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+#rtabs .rl{writing-mode:vertical-rl;letter-spacing:3px;font-size:11.5px;font-weight:700}
+#rtabs .rt.lot{background:linear-gradient(160deg,#b45309,#dc2626)}
+@media(max-width:900px){#rtabs{top:auto;bottom:74px}#rtabs .rt{flex-direction:row;padding:8px 10px;gap:6px}#rtabs .rl{writing-mode:horizontal-tb;letter-spacing:1px;font-size:12px}}
+@media(max-width:640px){#rtabs{bottom:146px;gap:3px}/* 手機: 右緣標籤間距縮小, 鈴鐺由JS貼在資訊上方 */#ntbell{position:fixed;right:0;bottom:346px;width:40px;height:30px;border:0;border-radius:10px 0 0 10px;background:linear-gradient(160deg,#16233c,#22335a);box-shadow:-3px 3px 14px rgba(0,0,0,.4)}#ntbell:hover{transform:translateX(-2px);filter:brightness(1.3)}}
+@media(min-width:901px){/* 桌面: 右緣5個標籤整列垂直居中, 避開右下角客服球 */#rtabs{top:calc(50% - 78px);bottom:auto}#newstab{top:calc(50% - 149px);bottom:auto}}
+</style>
+<div id="rtabs">
+  <a class="rt lot" href="javascript:void(0)" onclick="openLottery()" title="幸運抽獎"><span class="ri">🎁</span><span class="rl">抽獎</span></a>
+  <a class="rt" href="/item" title="全物品價格百科"><span class="ri">📚</span><span class="rl">百科</span></a>
+  <a class="rt" href="/rank" title="漲跌/挂單量榜單"><span class="ri">📊</span><span class="rl">榜單</span></a>
+  <a class="rt" href="/guide" title="使用說明與攻略"><span class="ri">📖</span><span class="rl">攻略</span></a>
+</div>
+
 <!-- ===== Kook 群浮窗 (全頁共用, 可收起) ===== -->
 <style>
 #kookw{position:fixed;right:14px;bottom:14px;z-index:2400;display:flex;flex-direction:column;align-items:flex-end}
 #kookw iframe{border:0;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.45);background:#fff;display:block}
-#kookx{margin-bottom:6px;width:28px;height:28px;border-radius:50%;border:1px solid #2a3a55;background:#141c2b;color:#fff;cursor:pointer;font-size:13px;line-height:1}
-#kookopen{display:none;position:fixed;right:14px;bottom:14px;z-index:2400;padding:8px 14px;border-radius:20px;border:1px solid #2a3a55;background:#141c2b;color:#fff;cursor:pointer;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#kookx{margin-bottom:6px;width:28px;height:28px;border-radius:50%;border:1px solid #2a3a55;background:#141c2b;color:#fff;cursor:pointer;font-size:13px;line-height:1;align-self:flex-start}
+/* From Uiverse.io by Spacious74 - https://uiverse.io/Spacious74/horrible-horse-4
+   MIT License, Copyright (c) Spacious74 (VishalS) */
+#kookopen{display:none;position:fixed;right:14px;bottom:14px;z-index:2400;
+  padding:0.6em 0.8em;border-radius:0.5em;border:3px solid transparent;
+  background:linear-gradient(#141c2b,#141c2b) padding-box,linear-gradient(90deg,#03a9f4,#f441a5) border-box;
+  color:#fff;cursor:pointer;font-size:13px;box-shadow:2px 2px 3px #000000b4}
+#kookopen::before{content:"";position:absolute;inset:0;margin:auto;border-radius:0.9em;
+  z-index:-10;filter:blur(0);transition:filter 0.4s ease}
+#kookopen:hover::before{background:linear-gradient(90deg,#03a9f4,#f441a5);filter:blur(1.2em)}
+#kookopen:active::before{filter:blur(0.2em)}
 @media(max-width:640px){#kookw iframe{width:calc(100vw - 28px) !important;height:55vh !important}}
 </style>
 <div id="kookw">
   <button id="kookx" title="收起" onclick="document.getElementById('kookw').style.display='none';document.getElementById('kookopen').style.display='block'">✕</button>
-  <iframe src="https://kookapp.cn/widget?id=6801634581658106&theme=light" width="350" height="500" allowtransparency="true" frameborder="0" loading="lazy"></iframe>
+  <iframe src="https://kookapp.cn/widget?id=6801634581658106&theme=light" width="350" height="360" allowtransparency="true" frameborder="0" loading="lazy"></iframe>
 </div>
 <button id="kookopen" onclick="document.getElementById('kookw').style.display='flex';this.style.display='none'">💬 Kook 群</button>
+<script>
+/* 手機版: Kook 浮窗不自動展開, 預設收合為右下角按鈕 */
+(function(){try{if(window.matchMedia&&matchMedia("(max-width:640px)").matches){document.getElementById("kookw").style.display="none";document.getElementById("kookopen").style.display="block";}}catch(e){}})();
+</script>
+<div id="ntfpanel"><div class="ntf-ph" id="ntfptitle">🔔 通知</div><div id="ntflist"><div class="ntf-empty">暫無通知</div></div></div>
 </body>
 </html>

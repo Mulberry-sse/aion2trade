@@ -76,6 +76,13 @@ img{-webkit-user-drag:none; user-select:none;}
 #mlogout:hover{background:rgba(255,255,255,.08);}
 #mprofile{display:block; width:100%; text-align:left; background:none; border:none; color:#bcd3ff; font-size:12px; padding:6px 8px; border-radius:6px; cursor:pointer; font-family:inherit;}
 #mprofile:hover{background:rgba(255,255,255,.08);}
+#mmsg{display:flex; align-items:center; width:100%; text-align:left; background:none; border:none; color:#f6bd60; font-size:12px; padding:6px 8px; border-radius:6px; cursor:pointer; font-family:inherit;}
+#mmsg:hover{background:rgba(255,255,255,.08);}
+#who{position:relative;}
+#who.ntfnew::after{content:""; position:absolute; top:-2px; right:-2px; width:9px; height:9px; border-radius:50%; background:#ef4444; border:1px solid #0d1526;}
+/* 二級頁小膠囊按鈕列 */
+.pgbtn{flex:1 1 0; min-width:0; display:inline-flex; align-items:center; justify-content:center; gap:3px; background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:999px; color:var(--tx2); font-size:11px; padding:3px 2px; cursor:pointer; font-family:inherit; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.pgbtn:hover{border-color:var(--ac); color:var(--tx);}
 #profov{position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:90; display:flex; align-items:center; justify-content:center;}
 #profcard{background:#1a2233; border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:16px; width:250px; display:flex; flex-direction:column; gap:9px; align-items:center; box-shadow:0 12px 32px rgba(0,0,0,.6);}
 #pavwrap{position:relative; width:80px; height:80px; cursor:pointer; border-radius:50%; padding:3px; background:conic-gradient(from 200deg,#4f8ef7,#8b5cf6,#e8b34b,#4f8ef7);}
@@ -266,6 +273,16 @@ img{-webkit-user-drag:none; user-select:none;}
 #login.reset #lgobtn,#login.reset #regbtn{display:none}
 #login .forgot{color:var(--tx2); font-size:12px; cursor:pointer; text-decoration:underline}
 #login .forgot:hover{color:var(--ac)}
+#login .lnks{display:flex; gap:14px; align-items:center}
+/* ===== 註冊模式 (登入/註冊分離) ===== */
+#login .regonly{display:none}
+#login.reg .regonly{display:flex}
+#login.reset #le,#login.reset .coderow{display:flex}
+#login #regbtn{display:none}
+#login.reg #regbtn{display:inline-block}
+#login.reg #lgobtn{display:none}
+#login.reset #toggleAuth{display:none}
+#login .hint{display:none}
 a{color:var(--ac)}
 /* ===== 工具列 + 內嵌面板 (打造計算機/基納比價) ===== */
 .toolrow{display:grid; grid-template-columns:1fr 1fr; gap:6px}
@@ -354,6 +371,9 @@ a{color:var(--ac)}
 }
 .chip.on{border-color:var(--ac); color:var(--ac)}
 .pnote{color:var(--tx2); font-size:11px; margin-bottom:6px}
+/* ===== 二級頁面 iframe + 通知卡片 ===== */
+.pgifr{width:100%;height:calc(100vh - 128px);min-height:420px;border:0;border-radius:10px;display:block;background:#0d1526}
+.ntfcard{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;background:var(--bg3)}
 .jrow{display:flex; align-items:center; gap:6px; padding:5px 4px; border-bottom:1px solid var(--line); font-size:12px}
 .jrow .jr1{flex:1 1 auto; overflow:hidden}
 .jrow .jn{display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
@@ -485,6 +505,7 @@ body.mini .mndots{top:10px; right:12px}
 <div id="whomenu" style="display:none">
   <div id="whouser"></div>
   <button id="mprofile"><span data-i18n="profile">個人主頁</span></button>
+  <button id="mmsg"><span data-i18n="menu_msg">消息</span><span id="msgbadge" style="display:none;margin-left:6px;min-width:14px;height:14px;border-radius:7px;background:#ef4444;color:#fff;font-size:9px;font-weight:700;align-items:center;justify-content:center;padding:0 3px;line-height:1;">0</span></button>
   <button id="mlogout"><span data-i18n="tip_logout">登出</span></button>
 </div>
 
@@ -505,7 +526,7 @@ body.mini .mndots{top:10px; right:12px}
 
 <div id="login">
   <div class="sub" data-i18n="login_sub">需要帳號才能使用，請登入或註冊</div>
-  <div class="avrow">
+  <div class="avrow regonly">
     <div class="avwrap" id="avwrap" data-i18n-title="av_tip" title="點選上傳頭像（5MB 以內，自動壓縮）">
       <img id="avimg" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" style="display:none"><div class="avph" id="avph">👤</div>
       <span class="avcam"><img class="wico" src="/ui_icons/camera.png" alt=""></span>
@@ -514,8 +535,8 @@ body.mini .mndots{top:10px; right:12px}
   </div>
   <input id="lu" data-i18n-ph="ph_user" placeholder="帳號" autocomplete="username" maxlength="40">
   <input id="lp" data-i18n-ph="ph_pw" placeholder="密碼" type="password" autocomplete="current-password" maxlength="80">
-  <input id="le" data-i18n-ph="ph_mail" placeholder="電子信箱（新註冊）" autocomplete="email" maxlength="100">
-  <div class="coderow">
+  <input id="le" class="regonly" data-i18n-ph="ph_mail" placeholder="電子信箱（新註冊）" autocomplete="email" maxlength="100">
+  <div class="coderow regonly">
     <input id="lc" data-i18n-ph="ph_code" placeholder="驗證碼" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
     <button id="codebtn" data-i18n="btn_code">發送驗證碼</button>
   </div>
@@ -526,8 +547,10 @@ body.mini .mndots{top:10px; right:12px}
     <button class="lbtn" id="regbtn" data-i18n="btn_reg">註冊</button>
     <button class="lbtn" id="rstbtn" data-i18n="btn_reset">確認重設</button>
   </div>
-  <div class="forgot" id="forgot" data-i18n="forgot">忘記密碼？</div>
-  <div class="hint" id="loginhint" data-i18n="login_hint">已有帳號按「登入」；新帳號按「註冊」直接建立。</div>
+  <div class="lnks">
+    <span class="forgot" id="toggleAuth" data-i18n="to_reg">沒有帳號？註冊</span>
+    <span class="forgot" id="forgot" data-i18n="forgot">忘記密碼？</span>
+  </div>
 </div>
 
 <div id="main">
@@ -542,6 +565,12 @@ body.mini .mndots{top:10px; right:12px}
     <button class="toolbtn" id="brktool"><img class="tico" src="/ui_icons/weapon.png" alt=""><span data-i18n="tool_brk">突7模擬器</span></button>
     <button class="toolbtn" id="feetool"><img class="tico" src="/ui_icons/coins.png" alt=""><span data-i18n="tool_fee">手續費計算機</span></button>
     <button class="toolbtn" id="arctool"><img class="tico" src="/ui_icons/arc_inc.png?v=3" alt=""><span data-i18n="tool_arc">主神祈願模擬器</span></button>
+  </div>
+  <div style="display:flex;gap:5px;margin-top:6px;">
+    <button class="pgbtn" id="pgitem">📚<span data-i18n="pg_item">物品百科</span></button>
+    <button class="pgbtn" id="pgrank">🏆<span data-i18n="pg_rank">價格榜單</span></button>
+    <button class="pgbtn" id="pgguide">📖<span data-i18n="pg_guide">攻略說明</span></button>
+    <button class="pgbtn" id="pgnews">📰<span data-i18n="pg_news">遊戲資訊</span></button>
   </div>
   <div class="card">
     <h4><span data-i18n="card_watch">我的關注</span> <select id="wmkt" class="wsel"></select></h4>
@@ -642,6 +671,13 @@ const TR = {
   upd_fail:{t:"檢查更新失敗（伺服器無回應）",c:"检查更新失败（服务器无回应）",e:"Update check failed",k:"업데이트 확인 실패"},
   tip_back:{t:"回上一頁",c:"回上一页",e:"Back",k:"뒤로"},
   tip_pclose:{t:"關閉面板",c:"关闭面板",e:"Close panel",k:"패널 닫기"},
+  pg_item:{t:"物品百科",c:"物品百科",e:"Item DB",k:"아이디 백과"},
+  pg_rank:{t:"價格榜單",c:"价格榜单",e:"Price Ranks",k:"가격 랭킹"},
+  pg_guide:{t:"攻略說明",c:"攻略说明",e:"Guides",k:"공략"},
+  pg_news:{t:"遊戲資訊",c:"游戏资讯",e:"News",k:"게임 뉴스"},
+  ntf_center:{t:"通知中心",c:"通知中心",e:"Notifications",k:"알림 센터"},
+  ntf_empty:{t:"暫無通知",c:"暂无通知",e:"No notifications",k:"알림이 없습니다"},
+  menu_msg:{t:"消息",c:"消息",e:"Messages",k:"메시지"},
   login_sub:{t:"需要帳號才能使用，請登入或註冊",c:"需要账号才能使用，请登入或注册",e:"Account required — log in or register",k:"계정이 필요합니다. 로그인 또는 가입하세요"},
   ph_user:{t:"帳號",c:"账号",e:"Username",k:"아이디"},
   ph_pw:{t:"密碼",c:"密码",e:"Password",k:"비밀번호"},
@@ -670,6 +706,8 @@ const TR = {
   err_av_big:{t:"頭像檔太大，請選 5MB 以内的圖片",c:"头像文件太大，请选 5MB 以内的图片",e:"Avatar too big — pick an image under 5MB",k:"아바타가 큽니다 (5MB 이하)"},
   err_av_type:{t:"請選擇圖片文件",c:"请选择图片文件",e:"Please pick an image file",k:"이미지 파일을 선택하세요"},
   forgot:{t:"忘記密碼？",c:"忘记密码？",e:"Forgot password?",k:"비밀번호를 잊으셨나요?"},
+  to_reg:{t:"沒有帳號？註冊",c:"没有账号？注册",e:"No account? Sign up",k:"계정이 없나요? 회원가입"},
+  to_login:{t:"已有帳號？登入",c:"已有账号？登录",e:"Have an account? Sign in",k:"계정이 있나요? 로그인"},
   back:{t:"返回登入",c:"返回登录",e:"Back to sign in",k:"로그인으로 돌아가기"},
   btn_reset:{t:"確認重設",c:"确认重设",e:"Confirm reset",k:"재설정 확인"},
   ph_newpw:{t:"新密碼（至少6位）",c:"新密码（至少6位）",e:"New password (6+ chars)",k:"새 비밀번호 (6자 이상)"},
@@ -1201,6 +1239,9 @@ $("webbtn").onclick = () => openUrl(location.origin + "/");
 function showLogin(msg){
   $("login").style.display = "flex";
   $("main").style.display = "none";
+  $("login").classList.remove("reg", "reset");
+  $("toggleAuth").textContent = tr("to_reg");
+  $("forgot").textContent = tr("forgot");
   if (msg) $("lgerr").textContent = msg;
   stopTimers();
 }
@@ -1316,7 +1357,19 @@ function setResetMode(on){
   $("lgerr").textContent = "";
   if (on) setTimeout(() => $("le").focus(), 50);
 }
-$("forgot").onclick = () => setResetMode(!$("login").classList.contains("reset"));
+/* ---------- 登入 / 註冊 分離 ---------- */
+function setRegMode(on){
+  $("login").classList.toggle("reg", on);
+  $("toggleAuth").textContent = on ? tr("to_login") : tr("to_reg");
+  $("toggleAuth").dataset.i18n = on ? "to_login" : "to_reg";
+  $("lgerr").textContent = "";
+  if (on) setTimeout(() => $("le").focus(), 50);
+}
+$("toggleAuth").onclick = () => setRegMode(!$("login").classList.contains("reg"));
+$("forgot").onclick = () => {
+  if ($("login").classList.contains("reset")) setResetMode(false);
+  else { setRegMode(false); setResetMode(true); }
+};
 async function doReset(){
   const em = $("le").value.trim(), pw = $("lnp").value;
   $("lgerr").style.color = "";
@@ -1898,13 +1951,22 @@ $("regbtn").onclick = () => doAuth("register");
 $("lp").addEventListener("keydown", e => { if (e.key === "Enter") doAuth("login"); });
 $("lu").addEventListener("keydown", e => { if (e.key === "Enter") $("lp").focus(); });
 $("rfbtn").onclick = () => { META_TS = 0; refreshAll(); };
-$("who").onclick = e => {
+let _whoT = 0;
+$("who").addEventListener("pointerdown", e => {
+  /* 頭像在標題列拖曳區內, click 常被 Tauri 拖曳吞掉 → 按壓縮下即開選單 */
   e.stopPropagation();
   const m = $("whomenu");
   if (m.style.display === "none"){
     $("whouser").textContent = $("who").dataset.full || $("who").textContent;
     m.style.display = "block";
-  } else m.style.display = "none";
+    _whoT = Date.now();
+  }
+}, true);
+$("who").onclick = e => {
+  e.stopPropagation();
+  if (Date.now() - _whoT < 350) return;   /* pointerdown 已處理, 跳過本次 click 避免立刻關回去 */
+  const m = $("whomenu");
+  m.style.display = m.style.display === "none" ? "block" : "none";
 };
 $("mlogout").onclick = () => { $("whomenu").style.display = "none"; doLogout(); };
 /* ---------- 個人主頁 ---------- */
@@ -2161,6 +2223,48 @@ $("pback").onclick = () => { if (pStack.length > 1){ pStack.pop(); pTitles.pop()
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && $("panel").classList.contains("open")) closePanel();
 });
+
+/* ---------- 二級頁面 (iframe 內嵌網頁版) ---------- */
+function openPage(titleKey, url){
+  openPanel(titleKey, () => {
+    $("pbody").innerHTML = `<iframe class="pgifr" src="${url}" loading="lazy"></iframe>`;
+  });
+}
+$("pgitem").onclick  = () => openPage("pg_item",  "/item");
+$("pgrank").onclick  = () => openPage("pg_rank",  "/rank");
+$("pgguide").onclick = () => openPage("pg_guide", "/guide");
+$("pgnews").onclick  = () => openPage("pg_news",  "/news");
+
+/* ---------- 通知中心 (頭像選單・消息) ---------- */
+let NTF_SEEN = Number(localStorage.getItem("th_ntf_seen") || 0), NTF_ITEMS = [];
+function ntfUnread(){ let n = 0; for (const x of NTF_ITEMS) if ((x.id||0) > NTF_SEEN) n++; return n; }
+function ntfBadge(){
+  const b = $("msgbadge"), n = ntfUnread();
+  b.textContent = n > 99 ? "99+" : n; b.style.display = n ? "inline-flex" : "none";
+  const w = $("who"); if (w) w.classList.toggle("ntfnew", n > 0);
+}
+async function ntfLoad(){ try { const r = await j("/api/notifications"); NTF_ITEMS = r.items || []; ntfBadge(); } catch(e){} }
+function ntfFmt(x){
+  if (typeof x === "number" && x > 1e12){ try { return new Date(x).toLocaleString(); } catch(e){} }
+  return x || "";
+}
+function ntfRender(){
+  const box = $("pbody");
+  if (!NTF_ITEMS.length){ box.innerHTML = `<div class="pnote">${esc(tr("ntf_empty"))}</div>`; return; }
+  box.innerHTML = NTF_ITEMS.map(x => `<div class="ntfcard"${x.url ? ` data-nu="${esc(x.url)}" data-nt="${esc(x.title||"")}" style="cursor:pointer"` : ""}>
+    <div style="font-size:12px;font-weight:700;color:var(--ac);">${esc(x.title||"")}</div>
+    <div style="font-size:12px;color:var(--tx);margin-top:2px;white-space:pre-wrap;">${esc(x.text||"")}</div>
+    <div style="font-size:10px;color:var(--tx2);opacity:.75;margin-top:4px;">${esc(ntfFmt(x.ts))}${x.url ? " · " + (SET.lang === "e" ? "Open →" : SET.lang === "k" ? "記事を開く →" : "点击查看 →") : ""}</div></div>`).join("");
+  box.querySelectorAll("[data-nu]").forEach(el => { el.onclick = () => openPage(el.dataset.nt || "消息", el.dataset.nu.startsWith("/") ? location.origin + el.dataset.nu : el.dataset.nu); });
+}
+$("mmsg").onclick = () => {
+  $("whomenu").style.display = "none";
+  openPanel("ntf_center", ntfRender);
+  let mx = 0; for (const x of NTF_ITEMS) mx = Math.max(mx, x.id||0);
+  if (mx > NTF_SEEN){ NTF_SEEN = mx; try { localStorage.setItem("th_ntf_seen", String(mx)); } catch(e){} }
+  ntfBadge();
+};
+ntfLoad(); setInterval(ntfLoad, 300000);
 
 /* ================= 完整版工具 (自 th_dashboard.html 移植) ================= */
 /* ---------- 共用: 繁简归一 / 分類常量 / 小工具 ---------- */
