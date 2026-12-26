@@ -519,6 +519,28 @@
   .gbwrap{transition:none;}
   #craftbtn:hover .gbwrap,#jinabtn:hover .gbwrap,#feebtn:hover .gbwrap,#brkbtn:hover .gbwrap,#arcbtn:hover .gbwrap,#qqbar:hover .gbwrap,#dlbar:hover .gbwrap,#tipbar:hover .gbwrap{transform:none;}
 }
+/* From Uiverse.io by felipesntr - https://uiverse.io/felipesntr/yellow-robin-29
+   MIT License, Copyright (c) felipesntr (Felipe Santos) */
+#seonav a.uiv-btn{
+  font-size:12.5px;
+  padding:0.6em 0.4em;
+  background-color:#000;
+  border:3px solid yellow;
+  border-radius:1em;
+  color:#fff;
+  font-weight:bolder;
+  transition:cubic-bezier(0.68,-0.55,0.265,1.55) 0.4s;
+  box-shadow:-5px 5px 0px 0px yellow;
+  text-align:center;
+  text-decoration:none;
+}
+#seonav a.uiv-btn:hover{
+  transform:translate(5px,-5px);
+  text-decoration:none;
+}
+@media(max-width:600px){
+  #seonav a.uiv-btn{transition:none;transform:none;box-shadow:-3px 3px 0px 0px yellow;}
+}
 </style>
 </head>
 <body>
@@ -549,10 +571,10 @@
     <div id="qqbar" onclick="qqCopy(this)" title="點擊複製群號, 到 QQ 群搜索加入"><span class="gbwrap"><span>🐧 QQ交流群</span><b class="qqnum">1138195531</b><span class="qqhint" style="color:var(--dim);">點擊複製</span></span></div>
     <a id="tipbar" href="https://ifdian.net/a/aion2trade" target="_blank" rel="noopener" onclick="return openTips(event)" title="查看最近打賞 / 到愛發電打賞本站"><span class="gbwrap"><span>☕ 打賞本站</span><span style="color:var(--dim);">愛發電</span></span></a>
     <a id="dlbar" href="/update/Aion2trade-setup.exe" download title="下載 Windows 桌面版（自動在線升級）"><span class="gbwrap"><span>🖥️ 下載 Aion2trade 桌面版</span><b id="dlver"></b><span class="qqhint" style="color:var(--dim);">約2MB</span></span></a>
-    <div id="seonav" style="display:flex;gap:6px;">
-      <a href="/item" title="全物品價格百科" style="flex:1;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 0;font-size:12.5px;color:var(--txt);text-decoration:none;">📚 物品百科</a>
-      <a href="/rank" title="漲跌/挂單量榜單" style="flex:1;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 0;font-size:12.5px;color:var(--txt);text-decoration:none;">📊 榜單</a>
-      <a href="/guide" title="使用說明與攻略" style="flex:1;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 0;font-size:12.5px;color:var(--txt);text-decoration:none;">📖 攻略</a>
+    <div id="seonav" style="display:flex;gap:10px;padding:6px 4px 2px;">
+      <a class="uiv-btn" href="/item" title="全物品價格百科" style="flex:1;">📚 物品百科</a>
+      <a class="uiv-btn" href="/rank" title="漲跌/挂單量榜單" style="flex:1;">📊 榜單</a>
+      <a class="uiv-btn" href="/guide" title="使用說明與攻略" style="flex:1;">📖 攻略</a>
     </div>
     <div id="adside" style="display:none"></div>
     <div class="card" id="watchcard">
