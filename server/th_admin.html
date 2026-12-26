@@ -391,11 +391,12 @@ tr:hover td{background:rgba(247,183,49,.03)}
       </div>
       <div class="panel" style="flex:1;min-width:400px">
         <h3>奖品设置</h3>
-        <div class="mut" style="margin-bottom:8px">中奖率 = 权重 ÷ 权重总和; 库存 -1=不限、0=已抽完(不再被抽中); 全部抽完或权重全 0 时抽到「谢谢参与」。库存为剩余数量, 抽奖实时扣减, 重新保存会按所填值覆盖。最多 20 个奖品。</div>
+        <div class="mut" style="margin-bottom:8px">中奖率按当前权重实时计算(权重 ÷ 有效权重总和, 库存 0 的不计入); 库存 -1=不限、0=已抽完(不再被抽中); 权重全 0 时抽到「谢谢参与」。库存为剩余数量, 抽奖实时扣减, 重新保存会按所填值覆盖。最多 20 个奖品。</div>
         <table>
-          <thead><tr><th>奖品名(≤24字)</th><th style="width:90px">权重</th><th style="width:130px">库存</th><th>备注(≤40字)</th><th style="width:46px"></th></tr></thead>
+          <thead><tr><th>奖品名(≤24字)</th><th style="width:90px">权重</th><th style="width:90px">中奖率</th><th style="width:130px">库存</th><th>备注(≤40字)</th><th style="width:46px"></th></tr></thead>
           <tbody id="lotpbody"></tbody>
         </table>
+        <div class="mut" id="lotprater" style="margin-top:8px"></div>
         <div class="tb-actions" style="margin-top:10px">
           <button onclick="lotAddPrize()">+ 添加奖品</button>
           <button class="pri" onclick="lotSavePrizes()">保存奖品</button>
@@ -1125,22 +1126,51 @@ async function lotTabOn(){
 function lotRenderPrizes(ps){
   $("lotpbody").innerHTML = ps.map(p =>
     '<tr><td><input class="lp_n" style="width:100%" value="'+esc(p.name)+'" maxlength="24"></td>' +
-    '<td><input class="lp_w" type="number" min="0" style="width:80px" value="'+(p.weight||0)+'"></td>' +
-    '<td><input class="lp_s" type="number" min="-1" style="width:100px" value="'+(p.stock==null?-1:p.stock)+'"></td>' +
+    '<td><input class="lp_w" type="number" min="0" style="width:80px" value="'+(p.weight||0)+'" oninput="lotRecalc()"></td>' +
+    '<td class="lp_p mut" style="white-space:nowrap"></td>' +
+    '<td><input class="lp_s" type="number" min="-1" style="width:100px" value="'+(p.stock==null?-1:p.stock)+'" oninput="lotRecalc()"></td>' +
     '<td><input class="lp_t" style="width:100%" value="'+esc(p.note||'')+'" maxlength="40"></td>' +
-    '<td><button onclick="this.closest(\'tr\').remove()">删</button></td></tr>'
+    '<td><button onclick="this.closest(\'tr\').remove();lotRecalc()">删</button></td></tr>'
   ).join("");
-  if (!ps.length) $("lotpbody").innerHTML = '<tr><td colspan="5" class="mut">还没有奖品, 点下方「+ 添加奖品」</td></tr>';
+  if (!ps.length) $("lotpbody").innerHTML = '<tr><td colspan="6" class="mut">还没有奖品, 点下方「+ 添加奖品」</td></tr>';
+  lotRecalc();
+}
+function lotPct(x){
+  if (!isFinite(x) || x <= 0) return "—";
+  return (x*100).toFixed(2).replace(/\.?0+$/, "") + "%";
+}
+function lotRecalc(){
+  var rows = Array.from($("lotpbody").rows).filter(function(tr){ return tr.querySelector(".lp_w"); });
+  var tot = 0, data = rows.map(function(tr){
+    var w = Math.max(0, parseInt(tr.querySelector(".lp_w").value, 10) || 0);
+    var sv = tr.querySelector(".lp_s").value.trim();
+    var st = sv === "" ? -1 : (parseInt(sv, 10) || 0);
+    if (st !== 0) tot += w;
+    return {tr:tr, w:w, st:st};
+  });
+  data.forEach(function(d){
+    var cell = d.tr.querySelector(".lp_p");
+    if (!cell) return;
+    cell.textContent = d.st === 0 ? "已抽完" : (tot > 0 ? lotPct(d.w / tot) : "—");
+  });
+  var el = $("lotprater");
+  if (!el) return;
+  el.textContent = rows.length
+    ? (tot > 0 ? "按当前权重计算: 上表中奖率合计 100%, 每次必中一个奖品; 权重全部为 0 时才抽到「谢谢参与」。" :
+       "当前有效权重总和为 0, 每次抽奖都会抽到「谢谢参与」。")
+    : "";
 }
 function lotAddPrize(){
   const tb = $("lotpbody");
-  if (tb.querySelector("input")) tb.innerHTML = "";
+  if (!tb.querySelector("input")) tb.innerHTML = "";
   tb.insertAdjacentHTML("beforeend",
     '<tr><td><input class="lp_n" style="width:100%" placeholder="奖品名" maxlength="24"></td>' +
-    '<td><input class="lp_w" type="number" min="0" style="width:80px" value="10"></td>' +
-    '<td><input class="lp_s" type="number" min="-1" style="width:100px" value="-1"></td>' +
+    '<td><input class="lp_w" type="number" min="0" style="width:80px" value="10" oninput="lotRecalc()"></td>' +
+    '<td class="lp_p mut" style="white-space:nowrap"></td>' +
+    '<td><input class="lp_s" type="number" min="-1" style="width:100px" value="-1" oninput="lotRecalc()"></td>' +
     '<td><input class="lp_t" style="width:100%" placeholder="备注(可选)" maxlength="40"></td>' +
-    '<td><button onclick="this.closest(\'tr\').remove()">删</button></td></tr>');
+    '<td><button onclick="this.closest(\'tr\').remove();lotRecalc()">删</button></td></tr>');
+  lotRecalc();
   tb.rows[tb.rows.length-1].querySelector(".lp_n").focus();
 }
 function lotRenderStats(r){
