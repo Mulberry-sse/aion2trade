@@ -1617,15 +1617,16 @@ def _fb_probe_loop():
     """後台探測循環: 每30分鐘探一輪, 失敗轉冷卻, 解封自動恢復 (核心未開源)"""
     return
 
-def _rl_check(ip, limit):
+def _rl_check(ip, limit, kind):
+    """kind: "api" 或 "web" — 兩類獨立計數, 避免圖檔等靜態請求把 API 額度吃掉"""
     now = time.time()
     with _RL_LOCK:
-        if len(_RL) > 100000:  # 防記憶體膨脹: 清掉過期条目
+        if len(_RL) > 200000:  # 防記憶體膨脹: 清掉過期条目
             for k in [k for k, v in _RL.items() if now - v[1] > 120]:
                 _RL.pop(k, None)
-        e = _RL.get(ip)
+        e = _RL.get((ip, kind))
         if e is None or now - e[1] > 60:
-            _RL[ip] = [1, now]
+            _RL[(ip, kind)] = [1, now]
             return True
         e[0] += 1
         return e[0] <= limit
@@ -1688,8 +1689,9 @@ class H(BaseHTTPRequestHandler):
 
     def _rl_gate(self):
         """回傳 False = 已回 429, 呼叫端應直接 return"""
-        limit = 180 if self.path.startswith("/api/") else 600
-        if _rl_check(self._peer_ip(), limit):
+        kind = "api" if self.path.startswith("/api/") else "web"
+        limit = 180 if kind == "api" else 600
+        if _rl_check(self._peer_ip(), limit, kind):
             return True
         body = "429 Too Many Requests - 請稍後再試 (每IP每分鐘 API 180次/其他 600次)".encode("utf-8")
         self.send_response(429)

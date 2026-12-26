@@ -18,7 +18,7 @@ OUT = os.path.join(HERE, "th_dashboard_full.py")
 JOINS = [
     ("# ---- questlog.gg 交易行對照 [核心未開源] ----", "def log(msg):", "QL"),
     ("class Index:", "IDX = Index(", "INDEX"),
-    ("class _FBBLOCK(Exception):", "def _rl_check(ip, limit):", "FB"),
+    ("class _FBBLOCK(Exception):", "def _rl_check(ip, limit, kind):", "FB"),
 ]
 
 def get_block(core, name):
