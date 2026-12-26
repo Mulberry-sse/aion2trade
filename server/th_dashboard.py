@@ -1245,14 +1245,18 @@ def _ssr_item_page(key):
     _ssr_put(ck, data)
     return 200, data
 
-def _ssr_item_index(page):
-    """物品百科索引 (分頁, 每頁200個)"""
+def _ssr_item_index(page, kw=""):
+    """物品百科索引 (分頁, 每頁200個; kw=名称关键词搜索)"""
     page = max(1, page)
-    ck = "/item?p=%d" % page
+    kw = (kw or "").strip()[:40]
+    ck = "/item%s?p=%d" % (("?q=" + urllib.parse.quote(kw)) if kw else "", page)
     hit = _ssr_get(ck, 600)
     if hit is not None:
         return 200, hit
     lst = _item_index_list()
+    if kw:
+        klow = kw.lower()
+        lst = [x for x in lst if klow in x[1].lower() or klow in x[0]]
     per = 200
     npages = max(1, (len(lst) + per - 1) // per)
     page = min(page, npages)
@@ -1262,19 +1266,31 @@ def _ssr_item_index(page):
         '<div class="mut">%s · %s · %s基納 · %d笔%s</div></a>'
         % (_esc(x[0]), _esc(x[0]), _esc(x[7] or "Common"), _esc(x[1]), _esc(x[2]), _esc(x[3]),
            _fmt_kinah(x[4]), x[5], (" · 物品Lv.%s" % x[6]) if len(x) > 6 and x[6] else "") for x in seg)
+    qs = ("?q=" + urllib.parse.quote(kw)) if kw else ""
     pag = '<div class="pag">'
     if page > 1:
-        pag += '<a href="/item%s">← 上一页</a>' % ("" if page - 1 == 1 else "?p=%d" % (page - 1))
-    pag += '<span class="mut">第 %d / %d 页 · 共 %d 个有行情的物品</span>' % (page, npages, len(lst))
+        base = (qs + "&p=%d") if (qs and page - 1 > 1) else (qs or ("?p=%d" % (page - 1)))
+        if qs and page - 1 == 1:
+            base = qs
+        pag += '<a href="/item%s">← 上一页</a>' % base
+    pag += '<span class="mut">第 %d / %d 页 · %s</span>' % (page, npages, ("找到 %d 个匹配物品" % len(lst)) if kw else ("%d 个有行情的物品" % len(lst)))
     if page < npages:
-        pag += ' <a href="/item?p=%d">下一页 →</a>' % (page + 1)
+        pag += ' <a href="/item%s%s">下一页 →</a>' % (qs, "&p=%d" % (page + 1) if qs else "?p=%d" % (page + 1))
     pag += "</div>"
+    if kw and not lst:
+        rows = '<div class="mut" style="margin:18px 0">没有找到「%s」相关的物品, 换个关键词试试。</div>' % _esc(kw)
+    form = ('<form method="get" action="/item" style="margin:14px 0;display:flex;gap:8px;max-width:480px">'
+            '<input name="q" value="%s" placeholder="搜索物品名称, 如: 封印盾碑 / 增幅石" '
+            'style="flex:1;padding:8px 12px;background:#121a30;border:1px solid #2a3558;border-radius:8px;color:#dfe6f5;font-size:14px">'
+            '<button type="submit" style="padding:8px 18px;background:#3b5998;border:0;border-radius:8px;color:#fff;font-size:14px;cursor:pointer">搜索</button></form>'
+            % _esc(kw))
     full = _ssr_page(
-        "物品百科 - Aion2交易行行情",
-        "Aion2 全物品价格百科: %d 个有行情物品的当前最低挂单价、挂单数量与30天价格走势。" % len(lst),
+        ("搜索「%s」 - 物品百科 - Aion2交易行行情" % kw) if kw else "物品百科 - Aion2交易行行情",
+        ("Aion2 交易行物品搜索「%s」: %d 个匹配物品的价格与走势。" % (kw, len(lst))) if kw
+        else "Aion2 全物品价格百科: %d 个有行情物品的当前最低挂单价、挂单数量与30天价格走势。" % (len(_item_index_list())),
         SITE_HOST + "/item",
         '<h1>物品百科</h1><div class="mut">收录当前交易行有挂单的全部物品, 按分类排列; 点进物品页看价格走势图。</div>'
-        + '<div class="itemgrid" style="margin-top:14px">%s</div>%s' % (rows, pag))
+        + form + '<div class="itemgrid" style="margin-top:14px">%s</div>%s' % (rows, pag))
     data = full.encode("utf-8")
     _ssr_put(ck, data)
     return 200, data
@@ -1351,7 +1367,8 @@ def _ssr_route(u, q):
             page = int((q.get("p") or ["1"])[0])
         except ValueError:
             page = 1
-        return _ssr_item_index(page)
+        kw = (q.get("q") or [""])[0]
+        return _ssr_item_index(page, kw)
     m = re.fullmatch(r"/item/(\d{5,12})", u.path)
     if m:
         return _ssr_item_page(m.group(1))
