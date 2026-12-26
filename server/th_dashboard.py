@@ -1080,6 +1080,8 @@ table{width:100%;border-collapse:collapse}td,th{padding:6px 8px;border-bottom:1p
 .itemgrid a:hover{border-color:#3b5998;text-decoration:none}
 footer{color:#8494b5;font-size:12px;text-align:center;padding:26px 16px 30px;border-top:1px solid #1d2742;margin-top:30px}
 .crumb{font-size:12px;color:#8494b5;margin-top:14px}
+.gr-Common{color:#ccd4e2}.gr-Rare{color:#52B35C}.gr-Legend{color:#3D94D8}
+.gr-Unique{color:#E9A43A}.gr-Epic{color:#EE6C2A}.gr-Mythic{color:#D33939}.gr-Special{color:#34B798}
 @media(max-width:600px){.nav .links a{margin-left:12px}}
 """
     return ('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
@@ -1123,7 +1125,7 @@ def _item_index_list():
     lst = []
     for key, (sid, p, c, chg) in snap.items():
         v = cm.get(key) or {}
-        lst.append([key, v.get("n") or NAMES.get(key, key), v.get("c1") or "其他", v.get("c2") or "未分類", p, c, v.get("lv")])
+        lst.append([key, v.get("n") or NAMES.get(key, key), v.get("c1") or "其他", v.get("c2") or "未分類", p, c, v.get("lv"), v.get("g")])
     lst.sort(key=lambda x: (x[2], x[3], x[1]))
     data = json.dumps(lst, ensure_ascii=False).encode("utf-8")
     _ssr_put("/__itemlist", data)
@@ -1217,8 +1219,8 @@ def _ssr_item_page(key):
             lst = [x for x in _item_index_list() if x[3] == c2 and x[0] != key][:12]
             if lst:
                 rel = '<h2>同類物品</h2><div class="itemgrid">' + "".join(
-                    '<a href="/item/%s"><img src="/icon/%s" width="22" height="22" loading="lazy" style="vertical-align:-5px" alt=""> %s<span class="mut"> · %s基納</span></a>'
-                    % (_esc(x[0]), _esc(x[0]), _esc(x[1]), _fmt_kinah(x[4]))
+                    '<a href="/item/%s"><img src="/icon/%s" width="22" height="22" loading="lazy" style="vertical-align:-5px" alt=""> <span class="gr-%s">%s</span><span class="mut"> · %s基納</span></a>'
+                    % (_esc(x[0]), _esc(x[0]), _esc(x[7] or "Common"), _esc(x[1]), _fmt_kinah(x[4]))
                     for x in lst) + "</div>"
         except Exception:
             pass
@@ -1228,9 +1230,9 @@ def _ssr_item_page(key):
     if cm.get("elv") is not None:
         meta_line += " · 装备等级 %s" % cm["elv"]
     head = ('<div class="crumb"><a href="/">首页</a> &raquo; <a href="/item">物品百科</a> &raquo; %s</div>'
-            '<h1><img src="/icon/%s" width="28" height="28" style="vertical-align:-6px" alt="%s"> %s</h1>'
+            '<h1><img src="/icon/%s" width="28" height="28" style="vertical-align:-6px" alt="%s"> <span class="gr-%s">%s</span></h1>'
             '<div class="mut">%s</div>'
-            % (_esc(name), key, _esc(name), _esc(name), _esc(meta_line)))
+            % (_esc(name), key, _esc(name), _esc(cm.get("g") or "Common"), _esc(name), _esc(meta_line)))
     full = _ssr_page(
         "%s价格 - Aion2交易行行情" % name,
         ("%s 当前最低挂单价 %s 基纳%s, 挂单 %d 笔 - 30天价格走势图"
@@ -1256,10 +1258,10 @@ def _ssr_item_index(page):
     page = min(page, npages)
     seg = lst[(page - 1) * per: page * per]
     rows = "".join(
-        '<a href="/item/%s"><img src="/icon/%s" width="22" height="22" loading="lazy" style="vertical-align:-5px" alt=""> %s'
+        '<a href="/item/%s"><img src="/icon/%s" width="22" height="22" loading="lazy" style="vertical-align:-5px" alt=""> <span class="gr-%s">%s</span>'
         '<div class="mut">%s · %s · %s基納 · %d笔%s</div></a>'
-        % (_esc(x[0]), _esc(x[0]), _esc(x[1]), _esc(x[2]), _esc(x[3]), _fmt_kinah(x[4]), x[5],
-           (" · 物品Lv.%s" % x[6]) if len(x) > 6 and x[6] else "") for x in seg)
+        % (_esc(x[0]), _esc(x[0]), _esc(x[7] or "Common"), _esc(x[1]), _esc(x[2]), _esc(x[3]),
+           _fmt_kinah(x[4]), x[5], (" · 物品Lv.%s" % x[6]) if len(x) > 6 and x[6] else "") for x in seg)
     pag = '<div class="pag">'
     if page > 1:
         pag += '<a href="/item%s">← 上一页</a>' % ("" if page - 1 == 1 else "?p=%d" % (page - 1))
@@ -1287,7 +1289,7 @@ def _ssr_rank():
     rows = []
     for key, (sid, p, c, chg) in snap.items():
         v = cm.get(key) or {}
-        rows.append((key, v.get("n") or NAMES.get(key, key), v.get("c1") or "其他", p, c, chg))
+        rows.append((key, v.get("n") or NAMES.get(key, key), v.get("c1") or "其他", p, c, chg, v.get("g")))
     with_chg = [x for x in rows if x[5] is not None]
     up = sorted(with_chg, key=lambda x: -x[5])[:50]
     dn = sorted(with_chg, key=lambda x: x[5])[:50]
@@ -1295,10 +1297,10 @@ def _ssr_rank():
     def table(lst, chg_col):
         out = ['<table><tr><th>#</th><th>物品</th><th>分类</th><th>最低价(基纳)</th>'
                + ('<th>24小时</th>' if chg_col else '<th>挂单数</th>') + '<th>挂单数</th></tr>']
-        for i, (key, name, c1, p, c, chg) in enumerate(lst, 1):
+        for i, (key, name, c1, p, c, chg, g) in enumerate(lst, 1):
             mid = ('<span class="%s">%s%.2f%%</span>' % ("up" if chg >= 0 else "dn", "↑" if chg >= 0 else "↓", abs(chg))) if chg_col else str(c)
-            out.append('<tr><td>%d</td><td><a href="/item/%s">%s</a></td><td class="mut">%s</td>'
-                       '<td>%s</td><td>%s</td><td>%d</td></tr>' % (i, key, _esc(name), _esc(c1), _fmt_kinah(p), mid, c))
+            out.append('<tr><td>%d</td><td><a href="/item/%s"><span class="gr-%s">%s</span></a></td><td class="mut">%s</td>'
+                       '<td>%s</td><td>%s</td><td>%d</td></tr>' % (i, key, _esc(g or "Common"), _esc(name), _esc(c1), _fmt_kinah(p), mid, c))
         out.append("</table>")
         return "".join(out)
     full = _ssr_page(
