@@ -574,10 +574,10 @@ body.mini .mndots{top:10px; right:12px}
     <button class="toolbtn" id="arctool"><img class="tico" src="/ui_icons/arc_inc.png?v=3" alt=""><span data-i18n="tool_arc">主神祈願模擬器</span></button>
   </div>
   <div style="display:flex;gap:5px;margin-top:6px;">
-    <button class="pgbtn" id="pgitem">📚<span data-i18n="pg_item">物品百科</span></button>
-    <button class="pgbtn" id="pgrank">🏆<span data-i18n="pg_rank">價格榜單</span></button>
-    <button class="pgbtn" id="pgguide">📖<span data-i18n="pg_guide">攻略說明</span></button>
-    <button class="pgbtn" id="pgnews">📰<span data-i18n="pg_news">遊戲資訊</span></button>
+    <button class="pgbtn" id="pgitem"><img src="/a2/svg/wiki.svg" alt="" style="width:16px;height:16px;vertical-align:-3px"><span data-i18n="pg_item">物品百科</span></button>
+    <button class="pgbtn" id="pgrank"><img src="/a2/svg/rank.svg" alt="" style="width:16px;height:16px;vertical-align:-3px"><span data-i18n="pg_rank">價格榜單</span></button>
+    <button class="pgbtn" id="pgguide"><img src="/a2/svg/guide.svg" alt="" style="width:16px;height:16px;vertical-align:-3px"><span data-i18n="pg_guide">攻略說明</span></button>
+    <button class="pgbtn" id="pgnews"><img src="/a2/svg/news.svg" alt="" style="width:16px;height:16px;vertical-align:-3px"><span data-i18n="pg_news">遊戲資訊</span></button>
   </div>
   <div class="card">
     <h4><span data-i18n="card_watch">我的關注</span> <select id="wmkt" class="wsel"></select></h4>
@@ -765,7 +765,7 @@ const TR = {
   b_rateunit:{t:"萬/元",c:"万/元",e:"10k/CNY",k:"만/위안"},
   b_n:{t:"模擬次數",c:"模拟次数",e:"Runs",k:"횟수"},
   b_nunit:{t:"次",c:"次",e:"runs",k:"회"},
-  b_run:{t:"🎲 開始模擬",c:"🎲 开始模拟",e:"🎲 Run",k:"🎲 시작"},
+  b_run:{t:"開始模擬",c:"开始模拟",e:"Run",k:"시작"},
   b_simming:{t:"模擬中…",c:"模拟中…",e:"Simulating…",k:"시뮬레이션 중…"},
   b_simfail:{t:"模擬失敗",c:"模拟失败",e:"Simulation failed",k:"시뮬레이션 실패"},
   b_src_m:{t:"魔族世界",c:"魔族世界",e:"Demon world",k:"마족 세계"},
@@ -3010,8 +3010,8 @@ function craftView(){
     +   `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:2px 2px 6px;">`
     +     `<span id="craftbrlabel" style="font-size:11px;color:var(--tx2);">${esc(tr("c_brcraft_lab"))}</span>`
     +     `<span style="margin-left:auto;display:flex;gap:4px;flex:none;">`
-    +       `<span id="br-craft" class="gchip on" onclick="setCraftBrowser('craft')">🔨 ${esc(tr("c_craftable"))}</span>`
-    +       `<span id="br-equip" class="gchip" onclick="setCraftBrowser('equip')">🛡️ ${esc(tr("c_inh"))}</span>`
+    +       `<span id="br-craft" class="gchip on" onclick="setCraftBrowser('craft')"><img src="/a2/svg/craft.svg" alt="" style="width:14px;height:14px;vertical-align:-3px"> ${esc(tr("c_craftable"))}</span>`
+    +       `<span id="br-equip" class="gchip" onclick="setCraftBrowser('equip')"><img src="/a2/svg/inherit.svg" alt="" style="width:14px;height:14px;vertical-align:-3px"> ${esc(tr("c_inh"))}</span>`
     +     `</span>`
     +   `</div>`
     +   `<div id="craftgrade" class="gchips" style="padding:0 2px 6px;"></div>`
@@ -3161,7 +3161,7 @@ function brkView(){
     + `<div class="bk-row"><span class="bk-lab">${esc(tr("b_srv"))}</span><span class="bk-vals"><select id="brk_srv" class="psel"></select></span></div>`
     + `<div class="bk-row"><span class="bk-lab">${esc(tr("b_rate"))}</span><span class="bk-vals"><input id="brk_rate" class="pinput" type="text" inputmode="decimal" value="${defRate}"><span class="bk-unit">${esc(tr("b_rateunit"))}</span></span></div>`
     + `<div class="bk-row"><span class="bk-lab">${esc(tr("b_n"))}</span><span class="bk-vals"><input id="brk_n" class="pinput" type="number" min="1000" max="200000" step="1000" value="20000"><span class="bk-unit">${esc(tr("b_nunit"))}</span></span></div>`
-    + `<div class="bk-btns"><button class="lbtn" style="background:var(--ac);border-color:var(--ac);color:#14100a;font-weight:700;" onclick="brkRun()">${esc(tr("b_run"))}</button></div>`
+    + `<div class="bk-btns"><button class="lbtn" style="background:var(--ac);border-color:var(--ac);color:#14100a;font-weight:700;" onclick="brkRun()"><img src="/a2/svg/dice.svg" alt="" style="width:16px;height:16px;vertical-align:-3px"> ${esc(tr("b_run"))}</button></div>`
     + `<div id="brkresult" style="margin-top:8px;"></div>`;
   brkStoneSrcFill();
   brkBindSrv();
@@ -3201,7 +3201,7 @@ function brkRun(){
         <td style="padding:5px 6px;text-align:right;font-family:Consolas,monospace;color:var(--ac);font-weight:600;white-space:nowrap;">${rs(v.r)}</td></tr>`;
       out.innerHTML = `
         <div style="border:1px solid color-mix(in srgb, var(--ac) 45%, transparent);background:color-mix(in srgb, var(--ac) 7%, transparent);border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:11.5px;line-height:1.7;">
-          📐 ${esc(tr("b_theory"))} <span style="color:var(--tx2)">(${esc(tr("b_th_sub"))})</span>: ${esc(tr("b_th_56"))} <b style="color:var(--ac)">${et1.toFixed(1)}</b> ${esc(tr("b_unit_try"))} + ${esc(tr("b_th_67"))} <b style="color:var(--ac)">${et2.toFixed(1)}</b> ${esc(tr("b_unit_try"))} = ${esc(tr("b_th_total"))} <b style="color:var(--ac)">${Math.round(et)}</b> ${esc(tr("b_unit_try"))}<br><span style="color:var(--tx2)">${esc(tr("b_th_sum").replace("{k}", brkFmt(ek)).replace("{s}", brkFmt(es)))}${stoneP>0?` · ≈ <b style="color:var(--ac)">${rs(rmb(ek + es*stoneP))}</b>`:""}</span>
+          <img src="/a2/svg/forecast.svg" alt="" style="width:16px;height:16px;vertical-align:-3px"> ${esc(tr("b_theory"))} <span style="color:var(--tx2)">(${esc(tr("b_th_sub"))})</span>: ${esc(tr("b_th_56"))} <b style="color:var(--ac)">${et1.toFixed(1)}</b> ${esc(tr("b_unit_try"))} + ${esc(tr("b_th_67"))} <b style="color:var(--ac)">${et2.toFixed(1)}</b> ${esc(tr("b_unit_try"))} = ${esc(tr("b_th_total"))} <b style="color:var(--ac)">${Math.round(et)}</b> ${esc(tr("b_unit_try"))}<br><span style="color:var(--tx2)">${esc(tr("b_th_sum").replace("{k}", brkFmt(ek)).replace("{s}", brkFmt(es)))}${stoneP>0?` · ≈ <b style="color:var(--ac)">${rs(rmb(ek + es*stoneP))}</b>`:""}</span>
         </div>
         <div style="overflow-x:auto;border:1px solid var(--line);border-radius:8px;">
         <table style="width:100%;border-collapse:collapse;font-size:11px;">

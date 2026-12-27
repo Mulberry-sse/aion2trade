@@ -1808,7 +1808,7 @@ def _ssr_rank():
         "Aion2 交易行价格榜单: 24小时涨幅榜、跌幅榜与挂单量榜, 全场最低价一览。",
         SITE_HOST + "/rank",
         '<h1>价格榜单</h1><div class="mut">每10分钟更新 · 价格为近7天有更新市场中的全场最低挂单单价</div>'
-        '<h2>📈 24小时涨幅榜</h2>%s<h2>📉 24小时跌幅榜</h2>%s<h2>📦 挂单量榜</h2>%s'
+        '<h2><img src="/a2/svg/trend_up.svg" width="20" height="20" alt="" style="vertical-align:-4px"> 24小时涨幅榜</h2>%s<h2><img src="/a2/svg/trend_down.svg" width="20" height="20" alt="" style="vertical-align:-4px"> 24小时跌幅榜</h2>%s<h2><img src="/a2/svg/listings.svg" width="20" height="20" alt="" style="vertical-align:-4px"> 挂单量榜</h2>%s'
         % (table(up, 1), table(dn, 1), table(vol, 0)))
     data = full.encode("utf-8")
     _ssr_put("/rank", data)

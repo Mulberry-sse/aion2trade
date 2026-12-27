@@ -638,9 +638,9 @@
 <main>
   <aside>
     <div id="craftbar"><button id="craftbtn" onclick="openCraft()"><span class="gbwrap"><img class="tico" src="/ui_icons/calculator.png" alt=""><span class="glabel">打造計算機</span><span class="gdim" style="color:var(--dim);font-size:11px;">材料最低價加總</span></span></button><button id="jinabtn" onclick="openJina()"><span class="gbwrap"><img class="tico" src="/ui_icons/money_bag.png" alt=""><span class="glabel">基納比價</span><span class="gdim" style="color:var(--dim);font-size:11px;">多平台換算比價</span></span></button><button id="feebtn" onclick="openFee()"><span class="gbwrap"><img class="tico" src="/ui_icons/coins.png" alt=""><span class="glabel">手續費計算機</span><span class="gdim" style="color:var(--dim);font-size:11px;">上架2% + 世界20% / 本地10%</span></span></button><button id="brkbtn" onclick="openBrk()"><span class="gbwrap"><img class="tico" src="/ui_icons/weapon.png" alt=""><span class="glabel">突7模擬器</span><span class="gdim" style="color:var(--dim);font-size:11px;">5→7 造價模擬·娛樂向</span></span></button><button id="arcbtn" onclick="openArc()"><span class="gbwrap"><img class="tico" src="/ui_icons/arc_inc.png?v=3" alt=""><span class="glabel">主神祈願模擬器</span><span class="gdim" style="color:var(--dim);font-size:11px;">阿爾卡那祈願·娛樂向</span></span></button></div>
-    <div id="qqbar" onclick="qqCopy(this)" title="點擊複製群號, 到 QQ 群搜索加入"><span class="gbwrap"><span>🐧 QQ交流群</span><b class="qqnum">1138195531</b><span class="qqhint" style="color:var(--dim);">點擊複製</span></span></div>
-    <a id="tipbar" href="https://ifdian.net/a/aion2trade" target="_blank" rel="noopener" onclick="return openTips(event)" title="查看最近打賞 / 到愛發電打賞本站"><span class="gbwrap"><span>☕ 打賞本站</span><span style="color:var(--dim);">愛發電</span></span></a>
-    <a id="dlbar" href="/update/Aion2trade-setup.exe" download title="下載 Windows 桌面版（自動在線升級）"><span class="gbwrap"><span>🖥️ 下載 Aion2trade 桌面版</span><b id="dlver"></b><span class="qqhint" style="color:var(--dim);">約2MB</span></span></a>
+    <div id="qqbar" onclick="qqCopy(this)" title="點擊複製群號, 到 QQ 群搜索加入"><span class="gbwrap"><span><img class="tico" src="/a2/svg/qq_group.svg" alt=""> QQ交流群</span><b class="qqnum">1138195531</b><span class="qqhint" style="color:var(--dim);">點擊複製</span></span></div>
+    <a id="tipbar" href="https://ifdian.net/a/aion2trade" target="_blank" rel="noopener" onclick="return openTips(event)" title="查看最近打賞 / 到愛發電打賞本站"><span class="gbwrap"><span><img class="tico" src="/a2/svg/tip.svg" alt=""> 打賞本站</span><span style="color:var(--dim);">愛發電</span></span></a>
+    <a id="dlbar" href="/update/Aion2trade-setup.exe" download title="下載 Windows 桌面版（自動在線升級）"><span class="gbwrap"><span><img class="tico" src="/a2/svg/desktop.svg" alt=""> 下載 Aion2trade 桌面版</span><b id="dlver"></b><span class="qqhint" style="color:var(--dim);">約2MB</span></span></a>
     <div id="socbar">
       <a class="socbtn" data-soc="douyin" href="javascript:void(0)" title="抖音主頁"><img class="slogo" src="/ui_icons/douyin.svg" alt="">抖音</a>
       <a class="socbtn" data-soc="bili" href="javascript:void(0)" title="B站空間"><img class="slogo" src="/ui_icons/bilibili.svg" alt="">B站</a>
@@ -668,7 +668,7 @@
     <div id="chips"></div>
     <div class="chartcard" id="jhkcard">
       <div id="jhkhead" onclick="jhkToggle()" style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:4px 8px;font-size:14px;font-weight:700;color:#f6bd60;user-select:none;">
-        <span>📈 基納匯率K線</span><span id="jhksum" style="color:var(--dim);font-size:11.5px;font-weight:400;"></span><span id="jhkarrows" style="margin-left:auto;color:var(--dim);">▾</span>
+        <span><img class="tico" src="/a2/svg/kline.svg" alt=""> 基納匯率K線</span><span id="jhksum" style="color:var(--dim);font-size:11.5px;font-weight:400;"></span><span id="jhkarrows" style="margin-left:auto;color:var(--dim);">▾</span>
       </div>
       <div id="jhkbody">
         <div id="jhkctrls" style="display:flex;gap:8px;padding:2px 8px 8px;flex-wrap:wrap;align-items:center;"></div>
@@ -1357,8 +1357,8 @@ function openCraft(){
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:2px 2px 6px;">
       <span id="craftbrlabel" style="font-size:12px;color:var(--dim);">可打造物品(配方固定), 點名稱加入:</span>
       <span style="margin-left:auto;display:flex;gap:4px;flex:none;">
-        <span id="br-craft" class="gchip on" style="cursor:pointer;" onclick="setCraftBrowser('craft')">🔨 可打造</span>
-        <span id="br-equip" class="gchip" style="cursor:pointer;" onclick="setCraftBrowser('equip')">🛡️ 繼承裝備</span>
+        <span id="br-craft" class="gchip on" style="cursor:pointer;" onclick="setCraftBrowser('craft')"><img class="tico" src="/a2/svg/craft.svg" alt=""> 可打造</span>
+        <span id="br-equip" class="gchip" style="cursor:pointer;" onclick="setCraftBrowser('equip')"><img class="tico" src="/a2/svg/inherit.svg" alt=""> 繼承裝備</span>
       </span>
     </div>
     <div id="craftgrade" class="gchips" style="padding:0 2px 6px;"></div>
@@ -2570,7 +2570,7 @@ function drawChart(){
           `<span style="color:${cc}">●</span> ${t("c")}: <b>${fmtP(c)}</b>`+
           (ovv!=null?`　<span style="color:#26c6da">●</span> ${mn2}: <b>${fmtP(ovv)}</b>`:"")+`<br>`+
           `${t("o")}: ${fmtP(o)}　${t("h")}: ${fmtP(Math.max(o,c))}　${t("l")}: ${fmtP(Math.min(o,c))}<br>`+
-          `${cur.mode?"":"📦 "}${vlab}: ${fmt(r[2])}`;
+          `${cur.mode?"":'<img class="tico" src="/a2/svg/listings.svg" alt="">'}${vlab}: ${fmt(r[2])}`;
       }},
     xAxis:[
       {type:"category", data:times, gridIndex:0, axisLabel:{color:TXT, fontSize:10}, axisLine:{lineStyle:{color:"#2a3a55"}}},
@@ -2941,7 +2941,7 @@ function openBrk(){
     <div class="bk-row"><div class="bk-lab">小服</div><div class="bk-vals"><select id="brk_srv" title="再選小服, 自動帶入該服匯率+石頭最低挂單價"></select></div></div>
     <div class="bk-row"><div class="bk-lab">區服匯率</div><div class="bk-vals"><input id="brk_rate" type="text" inputmode="decimal"><span class="bk-unit">萬/元</span></div></div>
     <div class="bk-row"><div class="bk-lab">模擬次數</div><div class="bk-vals"><input id="brk_n" type="number" min="1000" max="200000" step="1000" value="20000"><span class="bk-unit">次</span></div></div>
-    <div class="btns"><button class="primary" onclick="brkRun()">🎲 開始模擬</button><button onclick="closeModal()">關閉</button></div>
+    <div class="btns"><button class="primary" onclick="brkRun()"><img class="tico" src="/a2/svg/dice.svg" alt=""> 開始模擬</button><button onclick="closeModal()">關閉</button></div>
     <div id="brkresult" style="margin-top:4px;"></div></div>`);
   const rEl = $("brk_rate");
   if (rEl && !rEl.value) rEl.value = (JIDX && JIDX.v) ? JIDX.v.toFixed(1) : "115.1";
@@ -2985,7 +2985,7 @@ function brkRun(){
     <td style="padding:5px 8px;text-align:right;font-family:Consolas,monospace;color:#f6bd60;font-weight:600;">${rs(v.r)}</td></tr>`;
   $("brkresult").innerHTML = `
     <div style="border:1px solid rgba(126,224,166,.45);background:rgba(126,224,166,.07);border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:12.5px;">
-      📐 理論期望 (含失敗+1%補正): 5→6 平均 <b style="color:#7ee0a6;">${et1.toFixed(1)}</b> 把 + 6→7 平均 <b style="color:#7ee0a6;">${et2.toFixed(1)}</b> 把 = 共 <b style="color:#7ee0a6;">${Math.round(et)}</b> 把<br><span style="color:var(--dim);">合計 ${brkFmt(ek)} 基納 + ${brkFmt(es)} 顆石頭${stoneP>0?` · ≈ <b style="color:#f6bd60;">${rs(rmb(ek + es*stoneP))}</b>`:""}</span>
+      <img class="tico" src="/a2/svg/forecast.svg" alt=""> 理論期望 (含失敗+1%補正): 5→6 平均 <b style="color:#7ee0a6;">${et1.toFixed(1)}</b> 把 + 6→7 平均 <b style="color:#7ee0a6;">${et2.toFixed(1)}</b> 把 = 共 <b style="color:#7ee0a6;">${Math.round(et)}</b> 把<br><span style="color:var(--dim);">合計 ${brkFmt(ek)} 基納 + ${brkFmt(es)} 顆石頭${stoneP>0?` · ≈ <b style="color:#f6bd60;">${rs(rmb(ek + es*stoneP))}</b>`:""}</span>
     </div>
     <div style="overflow:auto;border:1px solid var(--line);border-radius:8px;">
     <table style="width:100%;border-collapse:collapse;font-size:12px;">
@@ -3218,14 +3218,14 @@ function arcRender(){
       <div style="font-size:11.5px;color:var(--dim);margin-top:1px;">🟢 謙卑 ${S.nHum||0} 次 · 🟡 懇切 ${S.nEarn||0} 次 (💔 沉默 ${S.nSil||0} · 🔥 香爐 ${S.nInc||0} 次)</div>
       ${convDone?`<div style="margin-top:3px;color:#c9a0ff;">${convDone}</div>`:""}
       <div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <button class="primary" onclick="arcSel('${S.vk}')">↺ 再祈願一件</button>
+        <button class="primary" onclick="arcSel('${S.vk}')"><img class="tico" src="/a2/svg/reset.svg" alt=""> 再祈願一件</button>
         <button id="arcsavebtn" onclick="arcSaveRec()" title="把這件的祈願紀錄保存到賬號">💾 保存到我的賬號</button>
         <span id="arcsavemsg" style="font-size:11.5px;color:var(--dim);"></span>
       </div>
     </div>` : "";
   const btns = S.done ? "" : `
     <div style="display:flex;gap:10px;margin-top:14px;align-items:stretch;">
-      <button onclick="arcReset()" title="阿爾卡那重設 (清空重來)" style="flex:none;width:46px;border-radius:12px;border:1.5px solid rgba(224,122,122,.45);background:rgba(224,122,122,.06);color:#e07a7a;cursor:pointer;font-size:19px;transition:transform .12s,filter .12s,color .12s;" onmouseover="this.style.color='#ff9d9d';this.style.borderColor='rgba(224,122,122,.8)';this.style.background='rgba(224,122,122,.14)'" onmouseout="this.style.color='#e07a7a';this.style.borderColor='rgba(224,122,122,.45)';this.style.background='rgba(224,122,122,.06)'">↺</button>
+      <button onclick="arcReset()" title="阿爾卡那重設 (清空重來)" style="flex:none;width:46px;border-radius:12px;border:1.5px solid rgba(224,122,122,.45);background:rgba(224,122,122,.06);color:#e07a7a;cursor:pointer;font-size:19px;transition:transform .12s,filter .12s,color .12s;" onmouseover="this.style.color='#ff9d9d';this.style.borderColor='rgba(224,122,122,.8)';this.style.background='rgba(224,122,122,.14)'" onmouseout="this.style.color='#e07a7a';this.style.borderColor='rgba(224,122,122,.45)';this.style.background='rgba(224,122,122,.06)'"><img src="/a2/svg/reset.svg" alt="" style="width:16px;height:16px;vertical-align:-3px"></button>
       <button class="arc-btn hum" style="flex:1;" onclick="arcPray('hum')">
         🟢 謙卑祈願<div class="sub">${arcFmt(st.humKina/10000)}萬 + ${st.humMark} 聖痕 · 必定成功 · 下發懇切 +${Math.min(3,(S.humB||0)+1)*15}%p</div></button>
       <div style="flex:1;position:relative;">
@@ -3408,7 +3408,7 @@ function openArc(keep){
 function tipsEsc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
 function openTips(ev){
   if(ev)ev.preventDefault();
-  modal(`<h3>☕ 打賞本站</h3><div id="tipsbody" style="min-width:280px;">載入中…</div>
+  modal(`<h3><img class="tico" src="/a2/svg/tip.svg" alt=""> 打賞本站</h3><div id="tipsbody" style="min-width:280px;">載入中…</div>
     <div class="btns"><button onclick="closeModal()">關閉</button><button class="primary" onclick="window.open('https://ifdian.net/a/aion2trade','_blank')">前往愛發電打賞</button></div>`);
   j("/api/tips").then(d=>{
     const el=$("tipsbody"); if(!el)return;
@@ -3967,7 +3967,7 @@ window.openLottery = async function(){
 };
 function lotRender(){
   const st = LOT_ST || {};
-  if (!st.ok){ modal(`<h3>🎁 幸運抽獎</h3><div class="empty">載入失敗, 請稍後再試</div>`); return; }
+  if (!st.ok){ modal(`<h3><img class="tico" src="/a2/svg/lottery.svg" alt=""> 幸運抽獎</h3><div class="empty">載入失敗, 請稍後再試</div>`); return; }
   const pk = st.prizes || [];
   const cells = pk.map(p=>`<div class="lotcell">
       <div class="lotname">${_lotEsc(p.name)}</div>
@@ -4009,12 +4009,12 @@ function lotRender(){
     .lotbtns{display:flex;justify-content:center;margin-top:10px;}
     .lotbtns button{padding:9px 26px;font-size:14px;}
   </style>
-  <h3>🎁 幸運抽獎</h3>
+  <h3><img class="tico" src="/a2/svg/lottery.svg" alt=""> 幸運抽獎</h3>
   <div class="lotmeta">${lotCycleName(st.cycle)}一輪 · 每人蔘加一次 · 周期結束自動開獎 · 本期已參加 <b>${st.join_n||0}</b> 人${st.next?` · <span id="lotcd">下期 ${lotCdStr(st.next)}</span>`:""}</div>
   ${banner}${reshtml}
   <div class="lotgrid">${cells || `<div class="lotmut">獎品準備中…</div>`}</div>
   <div class="lotbtns">${btn}</div>
-  <div style="font-size:12.5px;font-weight:700;color:var(--txt);margin-top:12px;">🏆 上期開獎${last?` (${_lotEsc(last.period)} · ${last.join_n} 人蔘加)`:""}</div>
+  <div style="font-size:12.5px;font-weight:700;color:var(--txt);margin-top:12px;"><img class="tico" src="/a2/svg/trophy.svg" alt=""> 上期開獎${last?` (${_lotEsc(last.period)} · ${last.join_n} 人蔘加)`:""}</div>
   <div class="lotwins">${wins}</div>
   <div class="lotmut" style="margin-top:8px;">中獎率 = 中獎名額 ÷ 本期參加人數 (即時估算)。開獎規則: 庫存 = 名額數; 庫存 ∞ 的獎品按權重佔比折算名額; 同一人最多中一個獎品。活動規則與獎品由站長在後台配置。</div>`);
   if (window._lotTick) clearInterval(window._lotTick);
@@ -4049,11 +4049,11 @@ window.lotJoin = async function(){
       <span style="font-size:18px;">🐛</span><div style="font-size:12.5px;line-height:1.55;"><b style="color:var(--accent);">系統公告</b><br><span id="systext" style="color:var(--txt);">目前<b>挂單顯示</b>系統存在 BUG，正在努力修復中；<b style="color:#7bed9f;">交易行最低價格正常</b>，可放心参考！</span></div>
     </div>
     <div class="iqq" style="display:flex;gap:10px;align-items:flex-start;background:rgba(66,165,245,.10);border:1px solid rgba(66,165,245,.45);border-radius:10px;padding:10px 12px;margin-bottom:12px;cursor:pointer;" onclick="qqCopy(this)" title="點擊複製群號">
-      <span style="font-size:18px;">🐧</span><div style="font-size:12.5px;line-height:1.55;"><b style="color:var(--blue);">QQ交流群</b> <b class="qqnum" style="color:var(--txt);">1138195531</b><br><span class="qqhint qqhint2" style="color:var(--dim);">Aion2trade交易行行情①群 · 點擊複製群號, 到 QQ 搜索加入</span></div>
+      <img src="/a2/svg/qq_group.svg" alt="" style="width:18px;height:18px;vertical-align:-4px"><div style="font-size:12.5px;line-height:1.55;"><b style="color:var(--blue);">QQ交流群</b> <b class="qqnum" style="color:var(--txt);">1138195531</b><br><span class="qqhint qqhint2" style="color:var(--dim);">Aion2trade交易行行情①群 · 點擊複製群號, 到 QQ 搜索加入</span></div>
     </div>
     <div class="iwrap" style="display:flex;flex-direction:column;gap:10px;">
       <div class="icard" style="display:flex;gap:10px;align-items:flex-start;background:#141c2b;border:1px solid #223047;border-radius:10px;padding:10px 12px;">
-        <span style="font-size:18px;">📊</span><div style="font-size:12.5px;line-height:1.55;"><b style="color:var(--txt);" data-edk="icard1_t">全市場行情</b><br><span style="color:var(--dim);" data-edk="icard1_d">武器/防具/飾品/消耗品/外觀/領地 七大類 900+ 物品, 挂單明細與各大類均價, 約每15分鐘更新</span></div>
+        <img src="/a2/svg/market.svg" alt="" style="width:18px;height:18px;vertical-align:-4px"><div style="font-size:12.5px;line-height:1.55;"><b style="color:var(--txt);" data-edk="icard1_t">全市場行情</b><br><span style="color:var(--dim);" data-edk="icard1_d">武器/防具/飾品/消耗品/外觀/領地 七大類 900+ 物品, 挂單明細與各大類均價, 約每15分鐘更新</span></div>
       </div>
       <div class="icard" style="display:flex;gap:10px;align-items:flex-start;background:#141c2b;border:1px solid #223047;border-radius:10px;padding:10px 12px;">
         <span style="font-size:18px;">💱</span><div style="font-size:12.5px;line-height:1.55;"><b style="color:var(--txt);" data-edk="icard2_t">基納比價 · 三平臺聚合</b><br><span style="color:var(--dim);" data-edk="icard2_d">7881 / DD373 / lulu233 八千+筆挂單, 每1分鐘抓取, 自動算出各區服最佳比例(幾萬基納=1元)</span></div>
@@ -4062,17 +4062,17 @@ window.lotJoin = async function(){
         <span style="font-size:18px;">🧮</span><div style="font-size:12.5px;line-height:1.55;"><b style="color:var(--txt);" data-edk="icard3_t">打造計算機</b><br><span style="color:var(--dim);" data-edk="icard3_d">可打造/繼承裝備自動展開底子+材料+費用, 按最低挂單價加總並即時換算 RMB 成本(可選區服/平臺)</span></div>
       </div>
       <div class="icard" style="display:flex;gap:10px;align-items:flex-start;background:#141c2b;border:1px solid #223047;border-radius:10px;padding:10px 12px;">
-        <span style="font-size:18px;">📈</span><div style="font-size:12.5px;line-height:1.55;"><b style="color:var(--txt);" data-edk="icard4_t">基納匯率 K 線</b><br><span style="color:var(--dim);" data-edk="icard4_d">5分~7天多週期, 全大盤/種族/各區服獨立走勢, 抓匯率低點換基納最佳時機</span></div>
+        <img src="/a2/svg/kline.svg" alt="" style="width:18px;height:18px;vertical-align:-4px"><div style="font-size:12.5px;line-height:1.55;"><b style="color:var(--txt);" data-edk="icard4_t">基納匯率 K 線</b><br><span style="color:var(--dim);" data-edk="icard4_d">5分~7天多週期, 全大盤/種族/各區服獨立走勢, 抓匯率低點換基納最佳時機</span></div>
       </div>
       <div class="icard" style="display:flex;gap:10px;align-items:flex-start;background:#141c2b;border:1px solid #223047;border-radius:10px;padding:10px 12px;">
         <span style="font-size:18px;">🔔</span><div style="font-size:12.5px;line-height:1.55;"><b style="color:var(--txt);" data-edk="icard5_t">自選清單 · 到價提醒</b><br><span style="color:var(--dim);" data-edk="icard5_d">收藏關注物品、名稱/ID 快速搜尋, 繁中/EN/한국어 三語介面</span></div>
       </div>
       <div class="icard" style="display:flex;gap:10px;align-items:flex-start;background:#141c2b;border:1px solid #223047;border-radius:10px;padding:10px 12px;">
-        <span style="font-size:18px;">🖥️</span><div style="font-size:12.5px;line-height:1.55;"><b style="color:var(--txt);" data-edk="icard6_t">桌面浮視窗版 Aion2trade</b><br><span style="color:var(--dim);" data-edk="icard6_d">輪播迷你框可自由拖曳/鎖定大小, 置顶常駐不打擾遊戲, 一鍵安裝自動更新</span></div>
+        <img src="/a2/svg/desktop.svg" alt="" style="width:18px;height:18px;vertical-align:-4px"><div style="font-size:12.5px;line-height:1.55;"><b style="color:var(--txt);" data-edk="icard6_t">桌面浮視窗版 Aion2trade</b><br><span style="color:var(--dim);" data-edk="icard6_d">輪播迷你框可自由拖曳/鎖定大小, 置顶常駐不打擾遊戲, 一鍵安裝自動更新</span></div>
       </div>
     </div>
     <div style="display:flex;align-items:center;gap:12px;margin-top:18px;">
-      <button onclick="introClose()" style="flex:1;background:var(--accent);color:#141414;border:0;border-radius:9px;padding:11px 0;font-size:14px;font-weight:700;cursor:pointer;">🚀 開始使用</button>
+      <button onclick="introClose()" style="flex:1;background:var(--accent);color:#141414;border:0;border-radius:9px;padding:11px 0;font-size:14px;font-weight:700;cursor:pointer;"><img src="/a2/svg/start.svg" alt="" style="width:22px;height:22px;vertical-align:-4px"> 開始使用</button>
     </div>
   </div>
 </div>
@@ -4136,11 +4136,11 @@ function qqCopy(el){
 #csfaq .ans{font-size:12px;color:#a9b4c6;line-height:1.7;padding:0 0 10px;white-space:pre-wrap;}
 @media (max-width:600px){ #cspanel{right:10px;bottom:136px;width:calc(100vw - 20px);height:min(60vh,480px);} #csfab{bottom:76px;} #csinput{font-size:16px;} #adbottom .adclose{right:70px;} }
 </style>
-<button id="csfab" title="在线客服" onclick="csToggle()">💬<span id="csbadge"></span></button>
+<button id="csfab" title="在线客服" onclick="csToggle()"><img src="/a2/svg/chat.svg" alt="" style="width:22px;height:22px;vertical-align:-4px"><span id="csbadge"></span></button>
 <div id="cspanel">
-  <div id="cshead">💬 在線客服<span class="x" onclick="csToggle()" title="關閉">✕</span></div>
+  <div id="cshead"><img src="/a2/svg/chat.svg" alt="" style="width:18px;height:18px;vertical-align:-4px"> 在線客服<span class="x" onclick="csToggle()" title="關閉">✕</span></div>
   <div id="cstab">
-    <button class="ct on" id="ctm" onclick="csTab('m')">💬 留言</button>
+    <button class="ct on" id="ctm" onclick="csTab('m')"><img src="/a2/svg/chat.svg" alt="" style="width:16px;height:16px;vertical-align:-3px"> 留言</button>
     <button class="ct" id="ctf" onclick="csTab('f')">❓ 常見問題</button>
   </div>
   <div id="csmsgs"><div id="csempty">有任何問題都歡迎留言～<br>看到會盡快回覆；急事可加 QQ 群。</div></div>
@@ -4266,11 +4266,11 @@ function qqCopy(el){
 #newsdrw .nfoot a{color:var(--blue);font-size:13px;font-weight:700;text-decoration:none}
 </style>
 <div id="newsdrw">
-  <div class="nhead"><span>📰 最新資訊</span><button class="nx" id="newsdrwx" title="關閉">✕</button></div>
+  <div class="nhead"><span><img class="tico" src="/a2/svg/news.svg" alt=""> 最新資訊</span><button class="nx" id="newsdrwx" title="關閉">✕</button></div>
   <div class="nlist" id="newsdlist"><div class="nempty">載入中…</div></div>
   <div class="nfoot"><a href="/news">進入資訊站 →</a></div>
 </div>
-<div id="newstab" title="拉出最新資訊"><span class="nbdg" id="newstabs"></span><span class="nti">📰</span><span class="nts">資訊</span></div>
+<div id="newstab" title="拉出最新資訊"><span class="nbdg" id="newstabs"></span><span class="nti"><img src="/a2/svg/news.svg" alt="" style="width:21px;height:21px;vertical-align:-4px"></span><span class="nts">資訊</span></div>
 <script>
 (function(){
   var tab=document.getElementById('newstab'), drw=document.getElementById('newsdrw'),
@@ -4329,10 +4329,10 @@ function qqCopy(el){
 @media(min-width:901px){/* 桌面: 右緣5個標籤整列垂直居中, 避開右下角客服球 */#rtabs{top:calc(50% - 78px);bottom:auto}#newstab{top:calc(50% - 149px);bottom:auto}}
 </style>
 <div id="rtabs">
-  <a class="rt lot" href="javascript:void(0)" onclick="openLottery()" title="幸運抽獎"><span class="ri">🎁</span><span class="rl">抽獎</span></a>
-  <a class="rt" href="/item" title="全物品價格百科"><span class="ri">📚</span><span class="rl">百科</span></a>
-  <a class="rt" href="/rank" title="漲跌/挂單量榜單"><span class="ri">📊</span><span class="rl">榜單</span></a>
-  <a class="rt" href="/guide" title="使用說明與攻略"><span class="ri">📖</span><span class="rl">攻略</span></a>
+  <a class="rt lot" href="javascript:void(0)" onclick="openLottery()" title="幸運抽獎"><span class="ri"><img src="/a2/svg/lottery.svg" alt="" style="width:17px;height:17px;vertical-align:-3px"></span><span class="rl">抽獎</span></a>
+  <a class="rt" href="/item" title="全物品價格百科"><span class="ri"><img src="/a2/svg/wiki.svg" alt="" style="width:17px;height:17px;vertical-align:-3px"></span><span class="rl">百科</span></a>
+  <a class="rt" href="/rank" title="漲跌/挂單量榜單"><span class="ri"><img src="/a2/svg/rank.svg" alt="" style="width:17px;height:17px;vertical-align:-3px"></span><span class="rl">榜單</span></a>
+  <a class="rt" href="/guide" title="使用說明與攻略"><span class="ri"><img src="/a2/svg/guide.svg" alt="" style="width:17px;height:17px;vertical-align:-3px"></span><span class="rl">攻略</span></a>
 </div>
 
 <!-- ===== Kook 群浮窗 (全頁共用, 可收起) ===== -->
