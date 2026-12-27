@@ -413,16 +413,15 @@
     #updhint{display:none;}
     #lastupd{margin-left:6px;}
     #stline{min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-    /* 手機版: Star 按鈕縮小(僅圖標+計數)並用 order 提回 logo 同行, 狀態文字退回下一行,
-       消除按鈕独占一行左側的大片留白; 行內舊規則需 !important 覆蓋 */
-    #ghstar{order:0; margin-left:6px !important; height:28px; padding:0 10px; gap:5px; font-size:12px;}
+    /* 手機版: 隱藏 GitHub Star 入口, 標題列只留 logo + 狀態文字 */
+    #ghstar{display:none;}
     #titlebrk{flex-basis:100%; height:0; overflow:hidden;} /* 0 高換行符: 狀態文字強制另起一行, 不與右上按鈕重疊 */
     #ghstar .gtxt{display:none;} /* 手機版只留星星圖標+計數 */
     #ghstar .gstar{width:14px; height:14px;}
     .ghct{margin-left:0; gap:3px;}
     .ghct svg{width:14px; height:14px;}
     #feedst, #salesst, #stline, #vst, .title small{order:1;}
-    @media (max-width:380px){ .ghct{display:none;} } /* 更窄屏隱藏計數, 避免與右上語言按鈕相撞 */
+
     .controls{margin-left:0; width:100%; gap:6px; display:grid; grid-template-columns:1fr 1fr;}
     .grp button{padding:8px 12px; font-size:14px;}
     select{padding:8px; font-size:14px; min-height:36px; max-width:46vw;}
