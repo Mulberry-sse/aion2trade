@@ -53,6 +53,9 @@ img{-webkit-user-drag:none; user-select:none;}
 #stbar .stchip.off .dot{background:#f87171; box-shadow:0 0 5px rgba(248,113,113,.8);}
 #stbar .stchip.on{color:#bfe9cf;}
 #stbar .stchip.off{color:#f3b4b4;}
+/* 重新整理按鈕移到狀態列(挂单在线旁), 縮小以配合狀態列高度 */
+#stbar #rfbtn{padding:1px 8px; line-height:0;}
+#stbar #rfbtn .tico{width:13px;height:13px;vertical-align:-2px;}
 .hbtn{
   background:var(--bg3); color:var(--tx); border:1px solid var(--line);
   border-radius:6px; padding:4px 11px; cursor:pointer; font-size:13px;
@@ -496,7 +499,6 @@ body.mini .mndots{top:10px; right:12px}
   <span id="who"></span>
   <button class="hbtn" id="webbtn" data-i18n-tip="tip_web" title="開啟網頁版"><img class="tico" src="/ui_icons/browser.png" alt=""></button>
   <button class="hbtn" id="stbtn" data-i18n-tip="tip_settings" title="設定"><img class="tico" src="/ui_icons/settings.png" alt=""></button>
-  <button class="hbtn" id="rfbtn" data-i18n-tip="tip_refresh" title="重新整理"><img class="tico" src="/ui_icons/refresh.png" alt=""></button>
   <button class="hbtn" id="minbtn" data-i18n-tip="tip_min" title="最小化"><img class="tico" src="/ui_icons/minimize.png" alt=""></button>
   <button class="hbtn" id="lkbtn" title="鎖定大小">🔓</button>
   <button class="hbtn wclose" id="clsbtn" data-i18n-tip="tip_close" title="關閉浮窗"><img class="tico" src="/ui_icons/close.png" alt=""></button>
@@ -512,6 +514,7 @@ body.mini .mndots{top:10px; right:12px}
 <div id="stbar">
   <span class="stchip" id="feedst" title=""><span class="dot"></span><span class="stt">交易行…</span></span>
   <span class="stchip" id="salesst" title=""><span class="dot"></span><span class="stt">挂单…</span></span>
+  <button class="hbtn" id="rfbtn" data-i18n-tip="tip_refresh" title="重新整理"><img class="tico" src="/ui_icons/refresh.png" alt=""></button>
 </div>
 
 <div id="miniview">
