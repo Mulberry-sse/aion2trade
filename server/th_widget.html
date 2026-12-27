@@ -567,10 +567,10 @@ body.mini .mndots{top:10px; right:12px}
     <div id="mkpopwrap"></div>
   </div>
   <div class="toolrow">
-    <button class="toolbtn" id="crafttool"><img class="tico" src="/ui_icons/calculator.png" alt=""><span data-i18n="tool_craft">打造計算機</span></button>
-    <button class="toolbtn" id="jinatool"><img class="tico" src="/ui_icons/money_bag.png" alt=""><span data-i18n="tool_jina">基納比價</span></button>
-    <button class="toolbtn" id="brktool"><img class="tico" src="/ui_icons/weapon.png" alt=""><span data-i18n="tool_brk">突7模擬器</span></button>
-    <button class="toolbtn" id="feetool"><img class="tico" src="/ui_icons/coins.png" alt=""><span data-i18n="tool_fee">手續費計算機</span></button>
+    <button class="toolbtn" id="crafttool"><img class="tico" src="/ui_icons/calculator.png?v=2" alt=""><span data-i18n="tool_craft">打造計算機</span></button>
+    <button class="toolbtn" id="jinatool"><img class="tico" src="/ui_icons/money_bag.png?v=2" alt=""><span data-i18n="tool_jina">基納比價</span></button>
+    <button class="toolbtn" id="brktool"><img class="tico" src="/ui_icons/weapon.png?v=2" alt=""><span data-i18n="tool_brk">突7模擬器</span></button>
+    <button class="toolbtn" id="feetool"><img class="tico" src="/ui_icons/coins.png?v=2" alt=""><span data-i18n="tool_fee">手續費計算機</span></button>
     <button class="toolbtn" id="arctool"><img class="tico" src="/ui_icons/arc_inc.png?v=3" alt=""><span data-i18n="tool_arc">主神祈願模擬器</span></button>
   </div>
   <div style="display:flex;gap:5px;margin-top:6px;">
@@ -1477,8 +1477,8 @@ async function fillPrices(){
       <span class="wn" title="${esc(n[1] || k)}">${esc(n[1] || k)}</span>
       <span class="wm" data-mk></span>
       <span class="wp" data-pk>${fmt0()}</span>
-      <span class="wbell${ab != null ? " has" : ""}" data-bk="${esc(k)}" title="${esc(tr("tip_bell"))}"><img class="wico" src="/ui_icons/bell.png" alt=""></span>
-      <span class="wdel" title="${esc(tr("tip_rm"))}"><img class="wico" src="/ui_icons/trash.png" alt=""></span>
+      <span class="wbell${ab != null ? " has" : ""}" data-bk="${esc(k)}" title="${esc(tr("tip_bell"))}"><img class="wico" src="/ui_icons/bell.png?v=2" alt=""></span>
+      <span class="wdel" title="${esc(tr("tip_rm"))}"><img class="wico" src="/ui_icons/trash.png?v=2" alt=""></span>
     </div>`;
   }).join("");
   let px = {};
@@ -1575,7 +1575,7 @@ function showToast(k, p, target){
     el.dataset.k = k;
     el.title = tr("a_hit");
     el.innerHTML = `<img src="/icon/${encodeURIComponent(k)}" alt="" onerror="this.style.visibility='hidden'">
-      <div class="tb"><b><img class="wico" src="/ui_icons/bell.png" alt=""> ${esc(n)}</b><br>
+      <div class="tb"><b><img class="wico" src="/ui_icons/bell.png?v=2" alt=""> ${esc(n)}</b><br>
         ${esc(tr("a_now"))}: <span class="nums">${fmt(p)}</span> ・ ${esc(tr("a_target"))}: <span class="nums">${fmt(target)}</span></div>
       <span class="tmute">${esc(tr("a_mute"))}</span>
       <span class="tx">✕</span>`;
@@ -1614,7 +1614,7 @@ function openWPop(row){
   const cur = ALERTS[k] != null ? ALERTS[k] : "";
   const pop = document.createElement("div");
   pop.className = "wpop";
-  pop.innerHTML = `<div class="ph"><img class="wico" src="/ui_icons/bell.png" alt=""> ${esc(n)}</div>
+  pop.innerHTML = `<div class="ph"><img class="wico" src="/ui_icons/bell.png?v=2" alt=""> ${esc(n)}</div>
     <div class="phint">${esc(tr("a_hint"))}</div>
     <input type="number" min="0" step="any" value="${esc(cur)}" placeholder="0">
     <div class="pbtns">
@@ -1806,7 +1806,7 @@ function mkDraw(){
     return `<div class="tile"><div class="tn">${esc(mkLabel(sel))}</div>
       <div class="tv">${d ? mkNum(d.v) : "—"}</div>
       <div class="tc">${esc(tr("h24"))} ${d ? d.chg : '<span class="flat">—</span>'}</div>
-      <button class="mkrm" data-rm="${esc(sel)}" title="${esc(tr("tip_rm"))}"><img class="wico" src="/ui_icons/trash.png" alt=""></button></div>`;
+      <button class="mkrm" data-rm="${esc(sel)}" title="${esc(tr("tip_rm"))}"><img class="wico" src="/ui_icons/trash.png?v=2" alt=""></button></div>`;
   }).join("");
   html += `<div class="mkadd" id="mkaddbtn">＋ ${esc(tr("k_addcard"))}</div>`;
   box.innerHTML = html;

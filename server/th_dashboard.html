@@ -637,7 +637,7 @@
 </header>
 <main>
   <aside>
-    <div id="craftbar"><button id="craftbtn" onclick="openCraft()"><span class="gbwrap"><img class="tico" src="/ui_icons/calculator.png" alt=""><span class="glabel">打造計算機</span><span class="gdim" style="color:var(--dim);font-size:11px;">材料最低價加總</span></span></button><button id="jinabtn" onclick="openJina()"><span class="gbwrap"><img class="tico" src="/ui_icons/money_bag.png" alt=""><span class="glabel">基納比價</span><span class="gdim" style="color:var(--dim);font-size:11px;">多平台換算比價</span></span></button><button id="feebtn" onclick="openFee()"><span class="gbwrap"><img class="tico" src="/ui_icons/coins.png" alt=""><span class="glabel">手續費計算機</span><span class="gdim" style="color:var(--dim);font-size:11px;">上架2% + 世界20% / 本地10%</span></span></button><button id="brkbtn" onclick="openBrk()"><span class="gbwrap"><img class="tico" src="/ui_icons/weapon.png" alt=""><span class="glabel">突7模擬器</span><span class="gdim" style="color:var(--dim);font-size:11px;">5→7 造價模擬·娛樂向</span></span></button><button id="arcbtn" onclick="openArc()"><span class="gbwrap"><img class="tico" src="/ui_icons/arc_inc.png?v=3" alt=""><span class="glabel">主神祈願模擬器</span><span class="gdim" style="color:var(--dim);font-size:11px;">阿爾卡那祈願·娛樂向</span></span></button></div>
+    <div id="craftbar"><button id="craftbtn" onclick="openCraft()"><span class="gbwrap"><img class="tico" src="/ui_icons/calculator.png?v=2" alt=""><span class="glabel">打造計算機</span><span class="gdim" style="color:var(--dim);font-size:11px;">材料最低價加總</span></span></button><button id="jinabtn" onclick="openJina()"><span class="gbwrap"><img class="tico" src="/ui_icons/money_bag.png?v=2" alt=""><span class="glabel">基納比價</span><span class="gdim" style="color:var(--dim);font-size:11px;">多平台換算比價</span></span></button><button id="feebtn" onclick="openFee()"><span class="gbwrap"><img class="tico" src="/ui_icons/coins.png?v=2" alt=""><span class="glabel">手續費計算機</span><span class="gdim" style="color:var(--dim);font-size:11px;">上架2% + 世界20% / 本地10%</span></span></button><button id="brkbtn" onclick="openBrk()"><span class="gbwrap"><img class="tico" src="/ui_icons/weapon.png?v=2" alt=""><span class="glabel">突7模擬器</span><span class="gdim" style="color:var(--dim);font-size:11px;">5→7 造價模擬·娛樂向</span></span></button><button id="arcbtn" onclick="openArc()"><span class="gbwrap"><img class="tico" src="/ui_icons/arc_inc.png?v=3" alt=""><span class="glabel">主神祈願模擬器</span><span class="gdim" style="color:var(--dim);font-size:11px;">阿爾卡那祈願·娛樂向</span></span></button></div>
     <div id="qqbar" onclick="qqCopy(this)" title="點擊複製群號, 到 QQ 群搜索加入"><span class="gbwrap"><span><img class="tico" src="/a2/svg/qq_group.svg" alt=""> QQ交流群</span><b class="qqnum">1138195531</b><span class="qqhint" style="color:var(--dim);">點擊複製</span></span></div>
     <a id="tipbar" href="https://ifdian.net/a/aion2trade" target="_blank" rel="noopener" onclick="return openTips(event)" title="查看最近打賞 / 到愛發電打賞本站"><span class="gbwrap"><span><img class="tico" src="/a2/svg/tip.svg" alt=""> 打賞本站</span><span style="color:var(--dim);">愛發電</span></span></a>
     <a id="dlbar" href="/update/Aion2trade-setup.exe" download title="下載 Windows 桌面版（自動在線升級）"><span class="gbwrap"><span><img class="tico" src="/a2/svg/desktop.svg" alt=""> 下載 Aion2trade 桌面版</span><b id="dlver"></b><span class="qqhint" style="color:var(--dim);">約2MB</span></span></a>
@@ -661,7 +661,7 @@
       <h3 id="watchtitle" onclick="watchFoldToggle()" style="cursor:pointer;user-select:none;" title="點擊摺叠/展開">自選清單 <span id="watcharr" style="color:var(--dim);font-size:12px;">▾</span></h3>
       <div id="watchlist"><div class="empty" id="watchempty">載入中…</div></div>
     </div>
-    <div class="card" id="feecard"><h3><img class="tico" src="/ui_icons/coins.png" alt=""> 交易行手續費計算機</h3><div id="feecardbody" style="padding:10px 12px;"></div></div>
+    <div class="card" id="feecard"><h3><img class="tico" src="/ui_icons/coins.png?v=2" alt=""> 交易行手續費計算機</h3><div id="feecardbody" style="padding:10px 12px;"></div></div>
   </aside>
   <section>
     <div id="adtop" style="display:none"></div>
@@ -1333,7 +1333,7 @@ function craftExpand(item, qty, seen, acc, mode, top){
 }
 function openCraft(){
   modal(`<button class="mx" onclick="closeModal()" title="關閉">✕</button>
-  <h3><img class="tico" src="/ui_icons/calculator.png" alt=""> 打造計算機</h3>
+  <h3><img class="tico" src="/ui_icons/calculator.png?v=2" alt=""> 打造計算機</h3>
   <div style="font-size:12px;color:var(--dim);margin-bottom:8px;">在下方分類列表中選擇可打造物品, 或切換 🛡️ 繼承裝備 清單 (僅配方表項目, 顯示配方表单层: 底子+材料+費用), 或搜索新增材料, 按最低挂單價加總</div>
   <div style="margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
     <span style="font-size:13px;flex:none;">計價市場:</span>
@@ -2121,12 +2121,12 @@ function renderWatch(){
     const grade = w.g ? ` <span style="font-size:10px" class="${gcls(w.g)}" title="${glab(w.g)}">${glab(w.g)}</span>` : "";
     const tip = (w.name||t("noname")) + (w.g ? " · "+glab(w.g) : "");
     const ab = ALERTS[w.key];
-    const bell = `<span class="wbell${ab!=null?" has":""}" title="${t("alert_set")}" onclick="event.stopPropagation();setAlert('${w.key}')"><img class="wico" src="/ui_icons/bell.png" alt="">${ab!=null?fmt(ab):""}</span>`;
+    const bell = `<span class="wbell${ab!=null?" has":""}" title="${t("alert_set")}" onclick="event.stopPropagation();setAlert('${w.key}')"><img class="wico" src="/ui_icons/bell.png?v=2" alt="">${ab!=null?fmt(ab):""}</span>`;
     return `<div class="wrow" data-k="${w.key}" onclick="selectItem('${w.key}')" title="${tip}">
       ${icoHtml(w.key,"tname")}<div class="wname">${w.name||t("noname")}${grade}</div>
       <div class="wpair" id="wp_${w.key}"></div>
       ${bell}
-      <span class="wdel" title="${t("w_remove")}" onclick="event.stopPropagation();toggleWatch('${w.key}')"><img class="wico" src="/ui_icons/trash.png" alt=""></span>
+      <span class="wdel" title="${t("w_remove")}" onclick="event.stopPropagation();toggleWatch('${w.key}')"><img class="wico" src="/ui_icons/trash.png?v=2" alt=""></span>
     </div>`;
   }).join("");
   updateWatch();
@@ -2175,7 +2175,7 @@ window.setAlert = function(key){
   const info = WATCHINFO.find(w=>String(w.key)===String(key));
   const name = info ? (info.name||t("noname")) : key;
   const cur = ALERTS[key]!=null ? ALERTS[key] : "";
-  modal(`<h3><img class="tico" src="/ui_icons/bell.png" alt=""> ${name}</h3>
+  modal(`<h3><img class="tico" src="/ui_icons/bell.png?v=2" alt=""> ${name}</h3>
     <div style="font-size:12px;color:var(--dim);margin-bottom:8px">${t("alert_hint")}</div>
     <input id="alertinp" type="number" min="0" step="any" value="${cur}" placeholder="0">
     <div class="btns">
@@ -2239,7 +2239,7 @@ function itemRow(key, name, grade, indent){
   const sel = String(cur.key)===String(key) ? " sel" : "";
   const title = (name||"")+(grade?` · ${glab(grade)}`:"");
   return `<div class="irow${sel}" onclick="selectItem(${key})" title="${title}">
-    <span class="star${on}" title="${WATCH.has(String(key))?t("w_remove"):t("w_add")}" onclick="event.stopPropagation();toggleWatch(${key})"><img src="/ui_icons/star.png" alt=""></span>
+    <span class="star${on}" title="${WATCH.has(String(key))?t("w_remove"):t("w_add")}" onclick="event.stopPropagation();toggleWatch(${key})"><img src="/ui_icons/star.png?v=2" alt=""></span>
     ${icoHtml(key)}<span class="wname ${gcls(grade)}" style="${indent?"padding-left:26px":""}">${name||t("noname")}</span></div>`;
 }
 function renderItems(filter){
@@ -2824,7 +2824,7 @@ function feeCalc(mount, p){
   price.oninput = calc; net.oninput = revCalc; calc();
 }
 function openFee(){
-  modal(`<h3><img class="tico" src="/ui_icons/coins.png" alt=""> 交易行手續費計算機</h3>
+  modal(`<h3><img class="tico" src="/ui_icons/coins.png?v=2" alt=""> 交易行手續費計算機</h3>
     <div style="font-size:12px;color:var(--dim);margin-bottom:8px;">2% 上架費固定必扣; 世界/本地成交時再扣 20%/10%。輸入掛單賣價, 立刻算出三種管道的手續費與實到手基納; 輸入目標實收可反算要掛多少價 (反算只算世界/本地, 不含上架2%)。</div>
     <div id="feemodalbody"></div>
     <div class="btns"><button class="primary" onclick="closeModal()">關閉</button></div>`);
@@ -2926,7 +2926,7 @@ function brkLoadStone(sid, note){
   }catch(e){}
 }
 function openBrk(){
-  modal(`<h3><img class="tico" src="/ui_icons/weapon.png" alt=""> 突7模擬器 <small style="color:var(--dim);font-size:11px;font-weight:400;">娛樂向</small></h3>
+  modal(`<h3><img class="tico" src="/ui_icons/weapon.png?v=2" alt=""> 突7模擬器 <small style="color:var(--dim);font-size:11px;font-weight:400;">娛樂向</small></h3>
     <div id="brkcard">
     <div class="bk-intro">模擬裝備突破 5→6→7（失敗不降級，每次嘗試都燒錢燒石）：<br>
       · 5→6：每把 <b>1,500萬</b> 基納 + <b>10</b> 顆上級突破石<br>
@@ -3437,7 +3437,7 @@ let JINA = null;
 const JINA_F = { plat:"", race:"", srv:"", min:"", max:"" };
 async function openJina(){
   modal(`<button class="mx" onclick="closeModal()" title="關閉">✕</button>
-  <h3><img class="tico" src="/ui_icons/money_bag.png" alt=""> 基納比價 <small id="jinaupd" style="color:var(--dim);font-size:11px;font-weight:400;"></small></h3>
+  <h3><img class="tico" src="/ui_icons/money_bag.png?v=2" alt=""> 基納比價 <small id="jinaupd" style="color:var(--dim);font-size:11px;font-weight:400;"></small></h3>
   <div id="jinastats" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"></div>
   <div id="jinafilter" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
     <select id="jinaplat" onchange="JINA_F.plat=this.value;jinaRender()" style="flex:none;"></select>
