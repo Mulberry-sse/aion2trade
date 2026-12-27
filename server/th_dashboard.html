@@ -1617,7 +1617,7 @@ function craftRenderRows(){
           `</div>`;
       }).join("") + `</div>`
       + e.combos.map(c=>`<div style="padding:1px 0;color:#c084fc;">✨ <span class="${gcls(craftGrade(c.id))}">${craftItemName(c.id)}</span>: 觸發${c.proc}%, 約需打造${c.crafts.toLocaleString("en-US")}次</div>`).join("")
-      + (e.gold>0?`<div style="padding:1px 0;color:#fbbf24;">💰 打造/繼承費用: ${fmt(e.gold)} 金納</div>`:"")
+      + (e.gold>0?`<div style="padding:1px 0;color:#fbbf24;"><img src="/a2/svg/coin.svg" alt="" style="width:13px;height:13px;vertical-align:-2px"> 打造/繼承費用: ${fmt(e.gold)} 金納</div>`:"")
       + `</div>`;
     } else if (e){
       body = `<div style="padding:0 2px 6px 16px;font-size:11px;color:var(--dim);">計算中…</div>`;
@@ -1686,7 +1686,7 @@ function craftCalc(){
       const fmt = n=>Math.round(n).toLocaleString("en-US");
       const t=$("crafttotal");
       if(t) t.innerHTML = `總成本: <span style="color:#4ade80;">${fmt(total)}</span> 金納`
-        + (ggold>0?`<div style="font-size:11px;color:#fbbf24;font-weight:400;margin-top:2px;">💰 含打造/繼承費用 ${fmt(ggold)} 金納</div>`:"")
+        + (ggold>0?`<div style="font-size:11px;color:#fbbf24;font-weight:400;margin-top:2px;"><img src="/a2/svg/coin.svg" alt="" style="width:13px;height:13px;vertical-align:-2px"> 含打造/繼承費用 ${fmt(ggold)} 金納</div>`:"")
         + (miss.length?`<div style="font-size:11px;color:var(--dim);font-weight:400;margin-top:2px;">無挂單(或資料超過3小時未更新): ${miss.join(", ")}</div>`:"")
         + craftRmbLine(total);
     }catch(e){}

@@ -2903,7 +2903,7 @@ function craftRenderRows(){
           `</div>`;
       }).join("") + `</div>`
       + e.combos.map(c=>`<div style="padding:1px 0;color:#c084fc;">✨ <span class="${gcls(craftGrade(c.id))}">${esc(craftItemName(c.id))}</span>: ${esc(tr("c_proc"))}${c.proc}%, ${esc(tr("c_needcraft"))}${c.crafts.toLocaleString("en-US")}${esc(tr("c_times"))}</div>`).join("")
-      + (e.gold>0?`<div style="padding:1px 0;color:#fbbf24;">💰 ${esc(tr("c_fee"))}: ${fm(e.gold)} 金納</div>`:"")
+      + (e.gold>0?`<div style="padding:1px 0;color:#fbbf24;"><img src="/a2/svg/coin.svg" alt="" style="width:13px;height:13px;vertical-align:-2px"> ${esc(tr("c_fee"))}: ${fm(e.gold)} 金納</div>`:"")
       + `</div>`;
     } else if (e){
       body = `<div style="padding:0 2px 6px 16px;font-size:11px;color:var(--tx2);">${esc(tr("c_calc"))}</div>`;
@@ -2976,7 +2976,7 @@ function craftCalc(){
     const fm = n=>Math.round(n).toLocaleString("en-US");
     const tt=$("crafttotal");
     if(tt) tt.innerHTML = `${esc(tr("c_total"))}: <span style="color:#4ade80;">${fm(total)}</span> 金納`
-      + (ggold>0?`<div style="font-size:11px;color:#fbbf24;font-weight:400;margin-top:2px;">💰 ${esc(tr("c_inclfee"))} ${fm(ggold)} 金納</div>`:"")
+      + (ggold>0?`<div style="font-size:11px;color:#fbbf24;font-weight:400;margin-top:2px;"><img src="/a2/svg/coin.svg" alt="" style="width:13px;height:13px;vertical-align:-2px"> ${esc(tr("c_inclfee"))} ${fm(ggold)} 金納</div>`:"")
       + (miss.length?`<div style="font-size:11px;color:var(--tx2);font-weight:400;margin-top:2px;">${esc(tr("c_miss"))}: ${miss.map(esc).join(", ")}</div>`:"")
       + craftRmbLine(total);
   }, 150);
