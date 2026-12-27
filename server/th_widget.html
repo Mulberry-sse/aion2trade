@@ -2524,6 +2524,8 @@ function jinaRender(){
 }
 
 /* ================= 打造計算機 (完整版) ================= */
+const IMG_HAMMER = '<img src="/a2/svg/hammer.svg" alt="" style="width:13px;height:13px;vertical-align:-2px">';
+const IMG_SHIELD = '<img src="/a2/svg/shield.svg" alt="" style="width:13px;height:13px;vertical-align:-2px">';
 let CRAFTD_READY = false;
 let CRAFT_R, CRAFT_N, CRAFT_CAT, CRAFT_QR, NAME_FIX, CN_FIX, CRAFT_G;
 let INHERIT_R, INHERIT_N;
@@ -2783,14 +2785,14 @@ function renderCraftEquip(){
       const craftable = (typeof CRAFT_R!=="undefined") && !!CRAFT_R[k] && !isShine(k);
       const inheritable = (typeof INHERIT_R!=="undefined") && !!INHERIT_R[k];
       const noList = !(Array.isArray(it[5]) && it[5].length);
-      return `<div onclick="craftAdd('${k}'${inheritable?",'i'":""})" style="padding:5px 10px 5px 22px;cursor:pointer;font-size:12px;display:flex;gap:6px;align-items:center;min-width:0;" onmouseover="this.style.background='#1a2334'" onmouseout="this.style.background=''" title="ID:${k}${inheritable?" · "+esc(tr("c_hasinh")):""}${noList?" · "+esc(tr("c_nolist")):""}"><span style="flex:none;">${inheritable?"⚔️":(craftable?"🔨":"🛡️")}</span><span class="${gcls(craftGrade(k))}" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(it[1]||k)}">${esc(it[1]||k)}</span>${noList?`<span style="flex:none;color:var(--tx2);font-size:10px;">${esc(tr("no_order"))}</span>`:""}</div>`;
+      return `<div onclick="craftAdd('${k}'${inheritable?",'i'":""})" style="padding:5px 10px 5px 22px;cursor:pointer;font-size:12px;display:flex;gap:6px;align-items:center;min-width:0;" onmouseover="this.style.background='#1a2334'" onmouseout="this.style.background=''" title="ID:${k}${inheritable?" · "+esc(tr("c_hasinh")):""}${noList?" · "+esc(tr("c_nolist")):""}"><span style="flex:none;">${inheritable?"⚔️":(craftable?IMG_HAMMER:IMG_SHIELD)}</span><span class="${gcls(craftGrade(k))}" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(it[1]||k)}">${esc(it[1]||k)}</span>${noList?`<span style="flex:none;color:var(--tx2);font-size:10px;">${esc(tr("no_order"))}</span>`:""}</div>`;
     }).join("");
   let html = "";
   for (const c1 of c1s){
     const sub = groups.get(c1);
     const total = [...sub.values()].reduce((s,a)=>s+a.length,0);
     const o1 = f ? true : craftCatOpen.has("EQ1|"+c1);
-    html += `<div onclick="toggleCraftCat('EQ1|${c1}')" style="padding:7px 10px;cursor:pointer;font-size:13px;font-weight:600;background:#141c2b;display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);"><span style="font-size:9px;color:var(--tx2);width:10px;">${o1?"▼":"▶"}</span>🛡️ ${c1name(c1)}<span style="margin-left:auto;color:var(--tx2);font-weight:400;font-size:11px;">${total}</span></div>`;
+    html += `<div onclick="toggleCraftCat('EQ1|${c1}')" style="padding:7px 10px;cursor:pointer;font-size:13px;font-weight:600;background:#141c2b;display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);"><span style="font-size:9px;color:var(--tx2);width:10px;">${o1?"▼":"▶"}</span>${IMG_SHIELD} ${c1name(c1)}<span style="margin-left:auto;color:var(--tx2);font-weight:400;font-size:11px;">${total}</span></div>`;
     if (!o1) continue;
     const c2s = [...sub.keys()].sort((a,b)=>a.localeCompare(b,"zh-Hant"));
     for (const c2 of c2s){
@@ -2840,14 +2842,14 @@ function renderCraftCats(){
   const itemHtml = arr => arr.map(it=>{
     const k = String(it[0]);
     const noList = !(Array.isArray(it[5]) && it[5].length);
-    return `<div onclick="craftAdd('${k}')" style="padding:5px 10px 5px 22px;cursor:pointer;font-size:12px;display:flex;gap:6px;align-items:center;min-width:0;" onmouseover="this.style.background='#1a2334'" onmouseout="this.style.background=''" title="ID:${k} · ${esc(tr("c_clickadd"))}${noList?" · "+esc(tr("c_nolist")):""}"><span style="flex:none;">🔨</span><span class="${gcls(craftGrade(k))}" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(craftItemName(k)+coreSuffix(k))}">${esc(craftItemName(k))}${coreSuffix(k)}</span>${noList?`<span style="flex:none;color:var(--tx2);font-size:10px;">${esc(tr("no_order"))}</span>`:""}</div>`;
+    return `<div onclick="craftAdd('${k}')" style="padding:5px 10px 5px 22px;cursor:pointer;font-size:12px;display:flex;gap:6px;align-items:center;min-width:0;" onmouseover="this.style.background='#1a2334'" onmouseout="this.style.background=''" title="ID:${k} · ${esc(tr("c_clickadd"))}${noList?" · "+esc(tr("c_nolist")):""}"><span style="flex:none;">${IMG_HAMMER}</span><span class="${gcls(craftGrade(k))}" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(craftItemName(k)+coreSuffix(k))}">${esc(craftItemName(k))}${coreSuffix(k)}</span>${noList?`<span style="flex:none;color:var(--tx2);font-size:10px;">${esc(tr("no_order"))}</span>`:""}</div>`;
   }).join("");
   let html = "";
   for (const c1 of c1s){
     const sub = groups.get(c1);
     const total = [...sub.values()].reduce((s,a)=>s+a.length,0);
     const o1 = f ? true : craftCatOpen.has("CR1|"+c1);
-    html += `<div onclick="toggleCraftCat('CR1|${c1}')" style="padding:7px 10px;cursor:pointer;font-size:13px;font-weight:600;background:#141c2b;display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);"><span style="font-size:9px;color:var(--tx2);width:10px;">${o1?"▼":"▶"}</span>🔨 ${c1name(c1)}<span style="margin-left:auto;color:var(--tx2);font-weight:400;font-size:11px;">${total}</span></div>`;
+    html += `<div onclick="toggleCraftCat('CR1|${c1}')" style="padding:7px 10px;cursor:pointer;font-size:13px;font-weight:600;background:#141c2b;display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);"><span style="font-size:9px;color:var(--tx2);width:10px;">${o1?"▼":"▶"}</span>${IMG_HAMMER} ${c1name(c1)}<span style="margin-left:auto;color:var(--tx2);font-weight:400;font-size:11px;">${total}</span></div>`;
     if (!o1) continue;
     const c2s = [...sub.keys()].sort((a,b)=>a.localeCompare(b,"zh-Hant"));
     for (const c2 of c2s){
@@ -2880,7 +2882,7 @@ function craftRenderRows(){
     const irow = r.m==="i";
     const rtot = e&&e.mats ? (e.sub||0)+(e.gold||0) : 0;
     const head = `<div style="display:flex;align-items:center;gap:6px;padding:5px 2px;">
-      ${icoHtml(r.key)}<span class="${gcls(craftGrade(r.key))}" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(craftItemName(r.key))}">${irow?"⚔️ ":(craftable?"🔨 ":"")}${esc(craftItemName(r.key))}</span>
+      ${icoHtml(r.key)}<span class="${gcls(craftGrade(r.key))}" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(craftItemName(r.key))}">${irow?"⚔️ ":(craftable?IMG_HAMMER+" ":"")}${esc(craftItemName(r.key))}</span>
       <span style="flex:0 0 96px;text-align:right;font-weight:600;font-size:13px;">${e&&e.mats ? (rtot?fm(rtot):`<span style="color:#f87171;font-size:12px;font-weight:400;">${esc(tr("no_order"))}</span>`) : `<span style="color:var(--tx2);font-size:12px;font-weight:400;">${esc(tr("c_calc"))}</span>`}</span>
       <input type="number" min="1" value="${r.qty}" onchange="craftQty(${i},this.value)" style="width:52px;padding:4px 4px;text-align:center;background:var(--bg3);border:1px solid var(--line);border-radius:6px;color:var(--tx);font-size:12px;">
       <span onclick="craftDel(${i})" style="cursor:pointer;color:var(--tx2);padding:0 4px;" title="${esc(tr("s_rm"))}">✕</span>
@@ -2927,7 +2929,7 @@ function craftSugg(){
   }
   const list = out.slice(0,12);
   if (!list.length){ box.style.display="none"; return; }
-  box.innerHTML = list.map(it=>`<div onmousedown="craftAdd('${it.k}'${it.c===3?",'i'":""})" style="padding:7px 10px;cursor:pointer;border-bottom:1px solid var(--line);">${it.c===3?"⚔️ ":(it.c!==1?"🔨 ":"")}<span class="${gcls(craftGrade(it.k))}">${esc(it.n)}</span> <span style="color:var(--tx2);font-size:11px;">ID:${it.k}</span>${it.c===0?` <span style="color:#c084fc;font-size:11px;">${esc(tr("c_craftable"))}</span>`:""}${it.c===3?` <span style="color:#fbbf24;font-size:11px;">${esc(tr("c_inheritable"))}</span>`:""}</div>`).join("");
+  box.innerHTML = list.map(it=>`<div onmousedown="craftAdd('${it.k}'${it.c===3?",'i'":""})" style="padding:7px 10px;cursor:pointer;border-bottom:1px solid var(--line);">${it.c===3?"⚔️ ":(it.c!==1?IMG_HAMMER+" ":"")}<span class="${gcls(craftGrade(it.k))}">${esc(it.n)}</span> <span style="color:var(--tx2);font-size:11px;">ID:${it.k}</span>${it.c===0?` <span style="color:#c084fc;font-size:11px;">${esc(tr("c_craftable"))}</span>`:""}${it.c===3?` <span style="color:#fbbf24;font-size:11px;">${esc(tr("c_inheritable"))}</span>`:""}</div>`).join("");
   box.style.display="block";
 }
 function craftAdd(k, m){

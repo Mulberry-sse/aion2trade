@@ -1188,6 +1188,8 @@ function loadCraftData(){
 }
 /*__CRAFT_DATA_END__*/
 /* ================= 打造計算機 ================= */
+const IMG_HAMMER = '<img src="/a2/svg/hammer.svg" alt="" style="width:13px;height:13px;vertical-align:-2px">';
+const IMG_SHIELD = '<img src="/a2/svg/shield.svg" alt="" style="width:13px;height:13px;vertical-align:-2px">';
 let CRAFT_ROWS = [];
 try{ CRAFT_ROWS = JSON.parse(localStorage.getItem("craft_rows")||"[]"); if(!Array.isArray(CRAFT_ROWS)) CRAFT_ROWS=[]; }catch(e){}
 function craftSaveRows(){ try{ localStorage.setItem("craft_rows", JSON.stringify(CRAFT_ROWS)); }catch(e){} }
@@ -1501,14 +1503,14 @@ function renderCraftEquip(){
       const craftable = (typeof CRAFT_R!=="undefined") && !!CRAFT_R[k] && !isShine(k);
       const inheritable = (typeof INHERIT_R!=="undefined") && !!INHERIT_R[k];
       const noList = !(Array.isArray(it[5]) && it[5].length);
-      return `<div onclick="craftAdd('${k}'${inheritable?",'i'":""})" style="padding:5px 10px 5px 22px;cursor:pointer;font-size:12px;display:flex;gap:6px;align-items:center;min-width:0;" onmouseover="this.style.background='#1a2334'" onmouseout="this.style.background=''" title="ID:${k}${inheritable?" · 有繼承配方, 點擊自動展開底子+材料+費用":""}${noList?" · 目前無挂單":""}"><span style="flex:none;">${inheritable?"⚔️":(craftable?"🔨":"🛡️")}</span><span class="${gcls(craftGrade(k))}" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${it[1]||k}">${it[1]||k}</span>${noList?`<span style="flex:none;color:var(--dim);font-size:10px;">無挂單</span>`:""}</div>`;
+      return `<div onclick="craftAdd('${k}'${inheritable?",'i'":""})" style="padding:5px 10px 5px 22px;cursor:pointer;font-size:12px;display:flex;gap:6px;align-items:center;min-width:0;" onmouseover="this.style.background='#1a2334'" onmouseout="this.style.background=''" title="ID:${k}${inheritable?" · 有繼承配方, 點擊自動展開底子+材料+費用":""}${noList?" · 目前無挂單":""}"><span style="flex:none;">${inheritable?"⚔️":(craftable?IMG_HAMMER:IMG_SHIELD)}</span><span class="${gcls(craftGrade(k))}" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${it[1]||k}">${it[1]||k}</span>${noList?`<span style="flex:none;color:var(--dim);font-size:10px;">無挂單</span>`:""}</div>`;
     }).join("");
   let html = "";
   for (const c1 of c1s){
     const sub = groups.get(c1);
     const total = [...sub.values()].reduce((s,a)=>s+a.length,0);
     const o1 = f ? true : craftCatOpen.has("EQ1|"+c1);
-    html += `<div onclick="toggleCraftCat('EQ1|${c1}')" style="padding:7px 10px;cursor:pointer;font-size:13px;font-weight:600;background:#141c2b;display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);"><span style="font-size:9px;color:var(--dim);width:10px;">${o1?"▼":"▶"}</span>🛡️ ${c1name(c1)}<span style="margin-left:auto;color:var(--dim);font-weight:400;font-size:11px;">${total}</span></div>`;
+    html += `<div onclick="toggleCraftCat('EQ1|${c1}')" style="padding:7px 10px;cursor:pointer;font-size:13px;font-weight:600;background:#141c2b;display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);"><span style="font-size:9px;color:var(--dim);width:10px;">${o1?"▼":"▶"}</span>${IMG_SHIELD} ${c1name(c1)}<span style="margin-left:auto;color:var(--dim);font-weight:400;font-size:11px;">${total}</span></div>`;
     if (!o1) continue;
     const c2s = [...sub.keys()].sort((a,b)=>a.localeCompare(b,"zh-Hant"));
     for (const c2 of c2s){
@@ -1559,14 +1561,14 @@ function renderCraftCats(){
   const itemHtml = arr => arr.map(it=>{
     const k = String(it[0]);
     const noList = !(Array.isArray(it[5]) && it[5].length);
-    return `<div onclick="craftAdd('${k}')" style="padding:5px 10px 5px 22px;cursor:pointer;font-size:12px;display:flex;gap:6px;align-items:center;min-width:0;" onmouseover="this.style.background='#1a2334'" onmouseout="this.style.background=''" title="ID:${k} · 點擊加入計算機${noList?" · 目前無挂單":""}"><span style="flex:none;">🔨</span><span class="${gcls(craftGrade(k))}" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${craftItemName(k)}${coreSuffix(k)}">${craftItemName(k)}${coreSuffix(k)}</span>${noList?`<span style="flex:none;color:var(--dim);font-size:10px;">無挂單</span>`:""}</div>`;
+    return `<div onclick="craftAdd('${k}')" style="padding:5px 10px 5px 22px;cursor:pointer;font-size:12px;display:flex;gap:6px;align-items:center;min-width:0;" onmouseover="this.style.background='#1a2334'" onmouseout="this.style.background=''" title="ID:${k} · 點擊加入計算機${noList?" · 目前無挂單":""}"><span style="flex:none;">${IMG_HAMMER}</span><span class="${gcls(craftGrade(k))}" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${craftItemName(k)}${coreSuffix(k)}">${craftItemName(k)}${coreSuffix(k)}</span>${noList?`<span style="flex:none;color:var(--dim);font-size:10px;">無挂單</span>`:""}</div>`;
   }).join("");
   let html = "";
   for (const c1 of c1s){
     const sub = groups.get(c1);
     const total = [...sub.values()].reduce((s,a)=>s+a.length,0);
     const o1 = f ? true : craftCatOpen.has("CR1|"+c1);
-    html += `<div onclick="toggleCraftCat('CR1|${c1}')" style="padding:7px 10px;cursor:pointer;font-size:13px;font-weight:600;background:#141c2b;display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);"><span style="font-size:9px;color:var(--dim);width:10px;">${o1?"▼":"▶"}</span>🔨 ${c1name(c1)}<span style="margin-left:auto;color:var(--dim);font-weight:400;font-size:11px;">${total}</span></div>`;
+    html += `<div onclick="toggleCraftCat('CR1|${c1}')" style="padding:7px 10px;cursor:pointer;font-size:13px;font-weight:600;background:#141c2b;display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);"><span style="font-size:9px;color:var(--dim);width:10px;">${o1?"▼":"▶"}</span>${IMG_HAMMER} ${c1name(c1)}<span style="margin-left:auto;color:var(--dim);font-weight:400;font-size:11px;">${total}</span></div>`;
     if (!o1) continue;
     const c2s = [...sub.keys()].sort((a,b)=>a.localeCompare(b,"zh-Hant"));
     for (const c2 of c2s){
@@ -1594,7 +1596,7 @@ function craftRenderRows(){
     const irow = r.m==="i";
     const rtot = e&&e.mats ? (e.sub||0)+(e.gold||0) : 0;
     const head = `<div style="display:flex;align-items:center;gap:6px;padding:5px 2px;">
-      ${icoHtml(r.key)}<span class="${gcls(craftGrade(r.key))}" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${craftItemName(r.key)}">${irow?"⚔️ ":(craftable?"🔨 ":"")}${craftItemName(r.key)}</span>
+      ${icoHtml(r.key)}<span class="${gcls(craftGrade(r.key))}" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${craftItemName(r.key)}">${irow?"⚔️ ":(craftable?IMG_HAMMER+" ":"")}${craftItemName(r.key)}</span>
       <span style="flex:0 0 96px;text-align:right;font-weight:600;font-size:13px;">${e&&e.mats ? (rtot?fmt(rtot):`<span style="color:#f87171;font-size:12px;font-weight:400;">無挂單</span>`) : `<span style="color:var(--dim);font-size:12px;font-weight:400;">計算中…</span>`}</span>
       <input type="number" min="1" value="${r.qty}" onchange="craftQty(${i},this.value)" style="width:56px;padding:4px 6px;text-align:center;">
       <span onclick="craftDel(${i})" style="cursor:pointer;color:var(--dim);padding:0 4px;" title="移除">✕</span>
@@ -1641,7 +1643,7 @@ function craftSugg(){
   }
   const list = out.slice(0,12);
   if (!list.length){ box.style.display="none"; return; }
-  box.innerHTML = list.map(it=>`<div onmousedown="craftAdd('${it.k}'${it.c===3?",'i'":""})" style="padding:7px 10px;cursor:pointer;border-bottom:1px solid var(--line);">${it.c===3?"⚔️ ":(it.c!==1?"🔨 ":"")}<span class="${gcls(craftGrade(it.k))}">${it.n}</span> <span style="color:var(--dim);font-size:11px;">ID:${it.k}</span>${it.c===0?` <span style="color:#c084fc;font-size:11px;">可打造</span>`:""}${it.c===3?` <span style="color:#fbbf24;font-size:11px;">可繼承</span>`:""}</div>`).join("");
+  box.innerHTML = list.map(it=>`<div onmousedown="craftAdd('${it.k}'${it.c===3?",'i'":""})" style="padding:7px 10px;cursor:pointer;border-bottom:1px solid var(--line);">${it.c===3?"⚔️ ":(it.c!==1?IMG_HAMMER+" ":"")}<span class="${gcls(craftGrade(it.k))}">${it.n}</span> <span style="color:var(--dim);font-size:11px;">ID:${it.k}</span>${it.c===0?` <span style="color:#c084fc;font-size:11px;">可打造</span>`:""}${it.c===3?` <span style="color:#fbbf24;font-size:11px;">可繼承</span>`:""}</div>`).join("");
   box.style.display="block";
 }
 function craftAdd(k, m){
