@@ -420,6 +420,10 @@ a{color:var(--ac)}
 .setttl{font-size:11px; color:var(--tx2); font-weight:700; letter-spacing:.5px; margin:12px 2px 4px}
 .setttl:first-child{margin-top:2px}
 .setrow{display:flex; align-items:center; gap:8px; padding:5px 2px; font-size:12.5px}
+/* 桌面版設定頁橫板模式: 視窗加寬, 內容雙欄排版减少豎向滾動 */
+body.wide #pbody{column-count:2; column-gap:20px;}
+body.wide .setttl,body.wide .setrow{break-inside:avoid;}
+body.wide .setttl{break-after:avoid;}
 .setrow>span:first-child{flex:1 1 auto; min-width:0}
 .seg{display:flex; gap:4px; flex:none}
 .segbtn{background:var(--bg3); border:1px solid var(--line); color:var(--tx2); border-radius:6px; padding:4px 12px; font-size:12px; cursor:pointer; font-family:inherit}
@@ -1234,6 +1238,10 @@ if (window.__TAURI__ && window.__TAURI__.event){
 }
 $("stbtn").onclick = () => {
   if (pTitles[pTitles.length - 1] === "s_title") return;
+  /* 設定頁用橫板: 加寬視窗 + 雙欄 */
+  WIDE = true;
+  document.body.classList.add("wide");
+  setWideLim(true);
   openPanel("s_title", settingsView);
 };
 $("webbtn").onclick = () => openUrl(location.origin + "/");
@@ -2143,12 +2151,25 @@ if (location.hash.includes("devpw")) setTimeout(() => { const el = $("lp"); if (
 /* ================= 內嵌工具面板 ================= */
 /* 視窗高度自動調整: 首頁/login 用矮版, 開工具面板時拉高到 844 */
 const HOME_H = 560, PANEL_H = 844;
+let WIDE = false;   /* 設定頁橫板模式標記 */
+const WIDE_W = 780;
 /* ---------- 尺寸鎖定：僅輪播迷你框有效；解鎖可拖曳邊緣自由調整，主頁視圖固定不可調 ---------- */
 function setWinH(h, wOverride){
   if (!(window.__TAURI__ && window.__TAURI__.core)) return;   /* 純瀏覽器開啟時跳過 */
   /* 預設：輪播保留使用者調整後的寬度、主頁還原 390；enterMini 明確傳 300 作預設寬 */
-  const w = wOverride != null ? wOverride : (MINI ? 0 : 390);
+  const w = wOverride != null ? wOverride : (MINI ? 0 : (WIDE ? WIDE_W : 390));
   tauriIpc("set_win_h", {h: h, w: w}).catch(()=>{});
+}
+/* 橫板模式下放寬視窗最大寬度限制 (一般主頁锁 390 寬) */
+function setWideLim(on){
+  try{
+    const core = window.__TAURI__ && window.__TAURI__.core;
+    const w = tauriWin();
+    if (!core || !w || !w.label) return;
+    const lim = (cmd, mn, mx) => core.invoke(cmd, { label: w.label, value: { Logical: { width: mn, height: mx } } }).catch(()=>{});
+    if (on) lim("plugin:window|set_max_size", WIDE_W, 1400);
+    else lim("plugin:window|set_max_size", 390, 844);
+  }catch(e){}
 }
 /* 首次尺寸確定後置中一次（啟動時 Rust 端已先置中，這裡等迷你/首頁尺寸套用後再校正） */
 let CENTER_ONCE = true;
@@ -2212,6 +2233,9 @@ function closePanel(){
   pTitles.pop();
   $("panel").classList.remove("open");
   if (LOGGED) $("main").style.display = MINI ? "none" : "flex";
+  WIDE = false;
+  document.body.classList.remove("wide");
+  setWideLim(false);
   setWinH(HOME_H);
 }
 function repushPanel(title, render){
