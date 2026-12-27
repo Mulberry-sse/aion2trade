@@ -3315,7 +3315,12 @@ class H(BaseHTTPRequestHandler):
                 # 2026-12-24: SEO 收錄入口; 2026-12-25: 加 lastmod; 2026-12-26: 動態收錄全部二級頁/物品頁
                 self._send(200, "application/xml; charset=utf-8", _sitemap_xml())
             elif u.path == "/favicon.ico":
-                self._send(200, "image/x-icon", b"")
+                # 2026-12-27: 之前返回空字節, 改為讀盤上真實 ico (藍水晶品牌版)
+                try:
+                    _d = open(os.path.join(WS, "favicon.ico"), "rb").read()
+                except OSError:
+                    _d = b""
+                self._send(200, "image/x-icon", _d)
             elif u.path == "/admin":
                 _a = open(os.path.join(WS, "th_admin.html"), "rb").read()
                 self._send(200, "text/html; charset=utf-8", _a)
