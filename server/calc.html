@@ -33,10 +33,12 @@ h1 .hlogo { height: 30px; width: auto; vertical-align: -5px; margin-right: 8px; 
 #panel-aion .form-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
 #panel-aion .form-row label { min-width: 160px; font-size: 14px; color: #9aa5b8; }
 #panel-aion .form-row .note { font-size: 12px; color: #9aa5b8; margin-left: 8px; }
-#panel-aion input[type="number"] { width: 120px; padding: 6px 10px; border: 2px solid #232d3f; border-radius: 6px; background: #0f1520; color: #dfe6f1; font-size: 14px; text-align: right; transition: all 0.2s; }
-#panel-aion input[type="number"]:focus { outline: none; border-color: #f7b731; box-shadow: 0 0 8px rgba(247,183,49,0.3); }
-#panel-aion input.yellow { background: #32270d; border-color: #f7b731; color: #f7b731; font-weight: bold; }
-#panel-aion input.result { background: #16251c; border-color: #2e5c40; color: #4cb877; font-weight: bold; pointer-events: none; }
+/* From Uiverse.io by Rodrypaladin - https://uiverse.io/Rodrypaladin/bitter-cobra-27
+   MIT License, Copyright (c) Rodrypaladin (David Rodríguez) */
+#panel-aion input[type="number"] { width: 120px; padding: 6px 10px; border: 4px solid transparent; border-radius: 6px; background: linear-gradient(#0e1d33,#0e1d33) padding-box, linear-gradient(to right bottom,#e300ff,#ff00aa,#ff5956,#ffb900,#fffe00) border-box; color: #dfe6f1; font-size: 14px; text-align: right; transition: all 0.2s; box-shadow: -25px -10px 30px -5px rgba(225,0,255,0.5), 25px -10px 30px -5px rgba(255,0,212,0.5), 25px 10px 30px -5px rgba(255,174,0,0.5), -25px 10px 30px -5px rgba(255,230,0,0.5); }
+#panel-aion input[type="number"]:focus { outline: none; }
+#panel-aion input.yellow { background: linear-gradient(#32270d,#32270d) padding-box, linear-gradient(to right bottom,#e300ff,#ff00aa,#ff5956,#ffb900,#fffe00) border-box; color: #f7b731; font-weight: bold; }
+#panel-aion input.result { background: linear-gradient(#16251c,#16251c) padding-box, linear-gradient(to right bottom,#e300ff,#ff00aa,#ff5956,#ffb900,#fffe00) border-box; color: #4cb877; font-weight: bold; pointer-events: none; }
 #panel-aion .pct-suffix { color: #9aa5b8; font-weight: bold; font-size: 14px; margin-left: 4px; }
 #panel-aion .pct-wrap { display: inline-flex; align-items: center; }
 #panel-aion .result-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; padding: 8px 12px; background: #0f1520; border-radius: 8px; flex-wrap: wrap; }
@@ -73,9 +75,9 @@ h1 .hlogo { height: 30px; width: auto; vertical-align: -5px; margin-right: 8px; 
 #panel-qiangji .form-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
 #panel-qiangji .form-row label { min-width: 170px; font-size: 14px; color: #9aa5b8; }
 #panel-qiangji .form-row .note { font-size: 12px; color: #9aa5b8; flex-basis: 100%; margin-left: 0; }
-#panel-qiangji input[type="number"] { width: 120px; padding: 6px 10px; border: 2px solid #232d3f; border-radius: 6px; background: #0f1520; color: #dfe6f1; font-size: 14px; text-align: right; transition: all 0.2s; }
-#panel-qiangji input[type="number"]:focus { outline: none; border-color: #f7b731; box-shadow: 0 0 8px rgba(247,183,49,0.3); }
-#panel-qiangji input.yellow { background: #32270d; border-color: #f7b731; color: #f7b731; font-weight: bold; }
+#panel-qiangji input[type="number"] { width: 120px; padding: 6px 10px; border: 4px solid transparent; border-radius: 6px; background: linear-gradient(#0e1d33,#0e1d33) padding-box, linear-gradient(to right bottom,#e300ff,#ff00aa,#ff5956,#ffb900,#fffe00) border-box; color: #dfe6f1; font-size: 14px; text-align: right; transition: all 0.2s; box-shadow: -25px -10px 30px -5px rgba(225,0,255,0.5), 25px -10px 30px -5px rgba(255,0,212,0.5), 25px 10px 30px -5px rgba(255,174,0,0.5), -25px 10px 30px -5px rgba(255,230,0,0.5); }
+#panel-qiangji input[type="number"]:focus { outline: none; }
+#panel-qiangji input.yellow { background: linear-gradient(#32270d,#32270d) padding-box, linear-gradient(to right bottom,#e300ff,#ff00aa,#ff5956,#ffb900,#fffe00) border-box; color: #f7b731; font-weight: bold; }
 #panel-qiangji input.center { text-align: center; }
 #panel-qiangji input:disabled { opacity: 0.5; cursor: not-allowed; }
 #panel-qiangji .pct-suffix { color: #9aa5b8; font-weight: bold; font-size: 14px; margin-left: 4px; }
@@ -92,8 +94,11 @@ h1 .hlogo { height: 30px; width: auto; vertical-align: -5px; margin-right: 8px; 
 #panel-qiangji .skill-info { font-size: 12px; color: #9aa5b8; line-height: 1.8; padding: 10px 12px; background: #0f1520; border-radius: 8px; border-left: 3px solid #4a3a6e; margin-bottom: 12px; }
 #panel-qiangji .skill-info .skill-name { color: #dfe6f1; font-weight: bold; }
 #panel-qiangji .skill-info .empty { color: #4d5972; }
-#panel-qiangji .cover-input { width: 52px; padding: 2px 6px; background: #0f1520; border: 2px solid #232d3f; border-radius: 4px; color: #dfe6f1; font-size: 12px; text-align: center; }
-#panel-qiangji .cover-input:focus { outline: none; border-color: #f7b731; }
+#panel-qiangji .cover-input { width: 52px; padding: 2px 6px; background: linear-gradient(#0e1d33,#0e1d33) padding-box, linear-gradient(to right bottom,#e300ff,#ff00aa,#ff5956,#ffb900,#fffe00) border-box; border: 4px solid transparent; border-radius: 4px; color: #dfe6f1; font-size: 12px; text-align: center; box-shadow: -12px -5px 15px -5px rgba(225,0,255,0.5), 12px -5px 15px -5px rgba(255,0,212,0.5), 12px 5px 15px -5px rgba(255,174,0,0.5), -12px 5px 15px -5px rgba(255,230,0,0.5); }
+#panel-qiangji .cover-input:focus { outline: none; }
+/* Uiverse input placeholder slide animation */
+input::placeholder { transition: all 0.5s ease-in, transform 0.2s ease-in 0.6s; }
+input:focus::placeholder { padding-left: 165px; transform: translateY(-50px); }
 #panel-qiangji .composite-result { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #0f1520; border-radius: 8px; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
 #panel-qiangji .composite-result .clabel { font-size: 14px; color: #dfe6f1; font-weight: bold; }
 #panel-qiangji .composite-result .cvalue { font-size: 16px; color: #4cb877; font-weight: bold; }
@@ -161,6 +166,10 @@ h1 .hlogo { height: 30px; width: auto; vertical-align: -5px; margin-right: 8px; 
   #rtabs .ri{font-size:17px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
   #rtabs .rl{writing-mode:vertical-rl;letter-spacing:3px;font-size:11.5px;font-weight:700}
   @media (max-width:900px){#rtabs{top:auto;bottom:24px;transform:none}#rtabs .rt{flex-direction:row;padding:8px 10px;gap:6px}#rtabs .rl{writing-mode:horizontal-tb;letter-spacing:1px;font-size:12px}}
+  /* ===== subpage footer (same as /news /item /rank /guide) ===== */
+  .site-foot{color:#8494b5;font-size:12px;text-align:center;padding:26px 16px 30px;border-top:1px solid #1d2742;margin-top:30px}
+  .site-foot a{color:#7fb0ff;text-decoration:none}
+  .site-foot a:hover{text-decoration:underline}
 </style>
 </head>
 <body>
@@ -185,7 +194,7 @@ h1 .hlogo { height: 30px; width: auto; vertical-align: -5px; margin-right: 8px; 
     <div class="save-section" style="max-width:1400px;margin:20px auto;background:linear-gradient(#0e1d33,#0e1d33) padding-box,linear-gradient(90deg,#2dd4bf,#3b82f6,#a855f7) border-box;border-radius:12px;padding:20px;border:1px solid transparent">
       <h3 style="color:#dfe6f1;font-size:18px;margin-bottom:16px;padding-bottom:8px;border-bottom:2px solid #f7b731">💾 角色管理</h3>
       <div class="save-controls" style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
-        <input type="text" id="saveName" class="save-name-input" placeholder="角色名称（如：杀星1）" maxlength="20" style="flex:1;min-width:200px;padding:8px 12px;border:2px solid #232d3f;border-radius:6px;background:#0f1520;color:#dfe6f1;font-size:14px">
+        <input type="text" id="saveName" class="save-name-input" placeholder="角色名称（如：杀星1）" maxlength="20" style="flex:1;min-width:200px;padding:8px 12px;border:4px solid transparent;border-radius:6px;background:linear-gradient(#0e1d33,#0e1d33) padding-box,linear-gradient(to right bottom,#e300ff,#ff00aa,#ff5956,#ffb900,#fffe00) border-box;color:#dfe6f1;font-size:14px;box-shadow:-25px -10px 30px -5px rgba(225,0,255,0.5),25px -10px 30px -5px rgba(255,0,212,0.5),25px 10px 30px -5px rgba(255,174,0,0.5),-25px 10px 30px -5px rgba(255,230,0,0.5)">
         <button class="btn-save" onclick="savePreset()" style="padding:8px 20px;background:#f7b731;color:#0b0f17;border:none;border-radius:6px;font-size:14px;font-weight:bold;cursor:pointer">💾 保存</button>
       </div>
       <div class="preset-list" id="presetList" style="display:flex;flex-wrap:wrap;gap:10px">
@@ -272,7 +281,7 @@ h1 .hlogo { height: 30px; width: auto; vertical-align: -5px; margin-right: 8px; 
         </div>
         <div class="form-row">
           <label>侧面占比</label>
-          <span class="pct-wrap"><input type="text" id="l13f" class="result" value="15.0" readonly style="width:120px;padding:6px 10px;border:2px solid #2e5c40;border-radius:6px;text-align:right;font-size:14px"><span class="pct-suffix" style="color:#4cb877">%</span></span>
+          <span class="pct-wrap"><input type="text" id="l13f" class="result" value="15.0" readonly style="width:120px;padding:6px 10px;border:4px solid transparent;border-radius:6px;text-align:right;font-size:14px;background:linear-gradient(#16251c,#16251c) padding-box,linear-gradient(to right bottom,#e300ff,#ff00aa,#ff5956,#ffb900,#fffe00) border-box;box-shadow:-25px -10px 30px -5px rgba(225,0,255,0.5),25px -10px 30px -5px rgba(255,0,212,0.5),25px 10px 30px -5px rgba(255,174,0,0.5),-25px 10px 30px -5px rgba(255,230,0,0.5)"><span class="pct-suffix" style="color:#4cb877">%</span></span>
           <span class="note" id="sideRateNote">自动计算：100% - 打背率 - 打头率（侧面不吃前/后/前后方增幅）</span>
         </div>
         <div class="form-row">
@@ -645,6 +654,8 @@ h1 .hlogo { height: 30px; width: auto; vertical-align: -5px; margin-right: 8px; 
     </div>
   </div>
 </div>
+
+<footer class="site-foot">© 2026 aion2trade.asia · <a href="/item">物品百科</a> · <a href="/rank">價格榜單</a> · <a href="/news">游戏资讯</a> · <a href="/guide">攻略說明</a> · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">京ICP备2025111925号-3</a></footer>
 
 <script>
 function switchTab(name) {
