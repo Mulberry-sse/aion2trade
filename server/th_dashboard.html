@@ -110,6 +110,8 @@
   #craftbtn:hover{border-color:#2b6cb0;}
   #jinabtn{width:100%; background:var(--panel); color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:8px 12px; cursor:pointer; font-size:13px; text-align:left;}
   #jinabtn:hover{border-color:#2b6cb0;}
+  #calcbtn{display:block; width:100%; margin-top:-6px; background:var(--panel); color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:8px 12px; cursor:pointer; font-size:13px; text-align:left; text-decoration:none;}
+  #calcbtn:hover{border-color:#2b6cb0;}
   #brkbtn,#arcbtn,#lotbtn{width:100%; background:var(--panel); color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:8px 12px; cursor:pointer; font-size:13px; text-align:left;}
   #brkbtn:hover,#arcbtn:hover,#lotbtn:hover{border-color:#2b6cb0;}
   #brkcard .bk-intro{background:rgba(126,224,166,.06); border:1px solid rgba(126,224,166,.30); border-radius:8px; padding:8px 12px; font-size:12px; color:var(--dim); line-height:1.8; margin-bottom:14px;}
@@ -437,7 +439,7 @@
     #jinabtn .gdim{display:none;}
     #craftbar{display:none;}
     #feecard{display:none;}
-    #tipbar{grid-area:5/1/6/3; width:100%; min-width:0; border-radius:6px; padding:8px; font-size:14px;}
+    #tipbar{grid-area:5/1/6/2; width:100%; min-width:0; border-radius:6px; padding:8px; font-size:14px;}
     #feebtn{display:block; grid-area:6/1/7/2; width:100%; min-width:0; background:var(--panel); color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:8px; font-size:14px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
     #feebtn .gdim{display:none;}
     #brkbtn,#arcbtn{display:block; grid-area:6/2/7/3; width:100%; min-width:0; background:var(--panel); color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:8px; font-size:14px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
@@ -464,6 +466,8 @@
     footer,#adsp,#seotext{grid-column:1/-1;}
     #qqbar{grid-area:qq;}
     #dlbar{grid-area:dl;}
+    #calcbtn{grid-area:5/2/6/3; width:100%; min-width:0; margin-top:0; text-align:center; border-radius:6px; padding:8px; font-size:14px;} /* 手機版: 與打賞並排的工具合集入口 */
+    #calcbtn .gdim{display:none;}
     #socbar{grid-area:9/1/10/3; width:100%; min-width:0;} /* 手機版: 單獨一行放在最下方 */
     #chips{grid-area:chips; gap:4px; grid-template-columns:repeat(3,minmax(0,1fr));}
     #jhkcard{grid-area:jhk;}
@@ -564,26 +568,26 @@
 /* ===== 左欄按鈕：懸停漸變光暈描邊 ===== */
 /* From Uiverse.io by ParasSalunke - https://uiverse.io/ParasSalunke/selfish-dolphin-96 */
 /* MIT License, Copyright (c) ParasSalunke (Paras Nitin Salunke) */
-#craftbtn,#jinabtn,#feebtn,#brkbtn,#arcbtn,#lotbtn,#qqbar,#dlbar,#tipbar{position:relative;z-index:0;background:#030712 !important;border:none !important;border-radius:12px !important;box-shadow:0 25px 50px -12px rgba(24,24,27,.55);transition:transform .3s ease-in-out;}
-#craftbtn:hover,#jinabtn:hover,#feebtn:hover,#brkbtn:hover,#arcbtn:hover,#qqbar:hover,#dlbar:hover,#tipbar:hover{transform:scale(1.05);}
-#craftbtn:active,#jinabtn:active,#feebtn:active,#brkbtn:active,#arcbtn:active,#qqbar:active,#dlbar:active,#tipbar:active{transform:scale(.95);}
-#craftbtn::before,#jinabtn::before,#feebtn::before,#brkbtn::before,#arcbtn::before,#lotbtn::before,#qqbar::before,#dlbar::before,#tipbar::before{content:"";position:absolute;inset:0;border-radius:12px;background:linear-gradient(90deg,#2dd4bf,#3b82f6,#a855f7);opacity:1;z-index:-2;}
+#craftbtn,#calcbtn,#jinabtn,#feebtn,#brkbtn,#arcbtn,#lotbtn,#qqbar,#dlbar,#tipbar{position:relative;z-index:0;background:#030712 !important;border:none !important;border-radius:12px !important;box-shadow:0 25px 50px -12px rgba(24,24,27,.55);transition:transform .3s ease-in-out;}
+#craftbtn:hover,#calcbtn:hover,#jinabtn:hover,#feebtn:hover,#brkbtn:hover,#arcbtn:hover,#qqbar:hover,#dlbar:hover,#tipbar:hover{transform:scale(1.05);}
+#craftbtn:active,#calcbtn:active,#jinabtn:active,#feebtn:active,#brkbtn:active,#arcbtn:active,#qqbar:active,#dlbar:active,#tipbar:active{transform:scale(.95);}
+#craftbtn::before,#calcbtn::before,#jinabtn::before,#feebtn::before,#brkbtn::before,#arcbtn::before,#lotbtn::before,#qqbar::before,#dlbar::before,#tipbar::before{content:"";position:absolute;inset:0;border-radius:12px;background:linear-gradient(90deg,#2dd4bf,#3b82f6,#a855f7);opacity:1;z-index:-2;}
 
-#craftbtn::after,#jinabtn::after,#feebtn::after,#brkbtn::after,#arcbtn::after,#lotbtn::after,#qqbar::after,#dlbar::after,#tipbar::after{content:"";position:absolute;inset:1px;border-radius:11px;background:#030712;z-index:-1;}
+#craftbtn::after,#calcbtn::after,#jinabtn::after,#feebtn::after,#brkbtn::after,#arcbtn::after,#lotbtn::after,#qqbar::after,#dlbar::after,#tipbar::after{content:"";position:absolute;inset:1px;border-radius:11px;background:#030712;z-index:-1;}
 .gbwrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap;transition:transform .5s;}
-#craftbtn:hover .gbwrap,#jinabtn:hover .gbwrap,#feebtn:hover .gbwrap,#brkbtn:hover .gbwrap,#arcbtn:hover .gbwrap,#lotbtn:hover .gbwrap,#qqbar:hover .gbwrap,#dlbar:hover .gbwrap,#tipbar:hover .gbwrap{transform:translateX(4px);}
+#craftbtn:hover .gbwrap,#calcbtn:hover .gbwrap,#jinabtn:hover .gbwrap,#feebtn:hover .gbwrap,#brkbtn:hover .gbwrap,#arcbtn:hover .gbwrap,#lotbtn:hover .gbwrap,#qqbar:hover .gbwrap,#dlbar:hover .gbwrap,#tipbar:hover .gbwrap{transform:translateX(4px);}
 .glabel{min-width:0;}
 @media (max-width:900px){.gbwrap{flex-wrap:nowrap;justify-content:center;}.gbwrap .glabel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}}
 /* 實驗: 卡片底色與按鈕統一 (#030712) */
 .card,.chartcard,.chip,.adcar,.adsidecard{background:#030712;}
 /* 行動版: 去掉按鈕動效, 彩色描邊恆亮 */
 @media (max-width:900px){
-  #craftbtn,#jinabtn,#feebtn,#brkbtn,#arcbtn,#lotbtn,#qqbar,#dlbar,#tipbar{transition:none;transform:none;}
-  #craftbtn:hover,#jinabtn:hover,#feebtn:hover,#brkbtn:hover,#arcbtn:hover,#qqbar:hover,#dlbar:hover,#tipbar:hover{transform:none;}
-  #craftbtn:active,#jinabtn:active,#feebtn:active,#brkbtn:active,#arcbtn:active,#qqbar:active,#dlbar:active,#tipbar:active{transform:none;}
-  #craftbtn::before,#jinabtn::before,#feebtn::before,#brkbtn::before,#arcbtn::before,#lotbtn::before,#qqbar::before,#dlbar::before,#tipbar::before{opacity:1;transition:none;}
+  #craftbtn,#calcbtn,#jinabtn,#feebtn,#brkbtn,#arcbtn,#lotbtn,#qqbar,#dlbar,#tipbar{transition:none;transform:none;}
+  #craftbtn:hover,#calcbtn:hover,#jinabtn:hover,#feebtn:hover,#brkbtn:hover,#arcbtn:hover,#qqbar:hover,#dlbar:hover,#tipbar:hover{transform:none;}
+  #craftbtn:active,#calcbtn:active,#jinabtn:active,#feebtn:active,#brkbtn:active,#arcbtn:active,#qqbar:active,#dlbar:active,#tipbar:active{transform:none;}
+  #craftbtn::before,#calcbtn::before,#jinabtn::before,#feebtn::before,#brkbtn::before,#arcbtn::before,#lotbtn::before,#qqbar::before,#dlbar::before,#tipbar::before{opacity:1;transition:none;}
   .gbwrap{transition:none;}
-  #craftbtn:hover .gbwrap,#jinabtn:hover .gbwrap,#feebtn:hover .gbwrap,#brkbtn:hover .gbwrap,#arcbtn:hover .gbwrap,#qqbar:hover .gbwrap,#dlbar:hover .gbwrap,#tipbar:hover .gbwrap{transform:none;}
+  #craftbtn:hover .gbwrap,#calcbtn:hover .gbwrap,#jinabtn:hover .gbwrap,#feebtn:hover .gbwrap,#brkbtn:hover .gbwrap,#arcbtn:hover .gbwrap,#qqbar:hover .gbwrap,#dlbar:hover .gbwrap,#tipbar:hover .gbwrap{transform:none;}
 }
 /* From Uiverse.io by felipesntr - https://uiverse.io/felipesntr/yellow-robin-29
    MIT License, Copyright (c) felipesntr (Felipe Santos) */
@@ -638,6 +642,7 @@
 <main>
   <aside>
     <div id="craftbar"><button id="craftbtn" onclick="openCraft()"><span class="gbwrap"><img class="tico" src="/ui_icons/calculator.png?v=2" alt=""><span class="glabel">打造計算機</span><span class="gdim" style="color:var(--dim);font-size:11px;">材料最低價加總</span></span></button><button id="jinabtn" onclick="openJina()"><span class="gbwrap"><img class="tico" src="/ui_icons/money_bag.png?v=2" alt=""><span class="glabel">基納比價</span><span class="gdim" style="color:var(--dim);font-size:11px;">多平台換算比價</span></span></button><button id="feebtn" onclick="openFee()"><span class="gbwrap"><img class="tico" src="/ui_icons/coins.png?v=2" alt=""><span class="glabel">手續費計算機</span><span class="gdim" style="color:var(--dim);font-size:11px;">上架2% + 世界20% / 本地10%</span></span></button><button id="brkbtn" onclick="openBrk()"><span class="gbwrap"><img class="tico" src="/ui_icons/weapon.png?v=2" alt=""><span class="glabel">突7模擬器</span><span class="gdim" style="color:var(--dim);font-size:11px;">5→7 造價模擬·娛樂向</span></span></button><button id="arcbtn" onclick="openArc()"><span class="gbwrap"><img class="tico" src="/ui_icons/arc_inc.png?v=3" alt=""><span class="glabel">主神祈願模擬器</span><span class="gdim" style="color:var(--dim);font-size:11px;">阿爾卡那祈願·娛樂向</span></span></button></div>
+    <a id="calcbtn" href="/calc" title="Aion2 工具合集: 屬性收益計算 / 寵物盤詞條選擇"><span class="gbwrap"><img class="tico" src="/ui_icons/star.png" alt=""><span class="glabel">工具合集</span><span class="gdim" style="color:var(--dim);font-size:11px;">屬性收益計算 / 寵物盤詞條</span></span></a>
     <div id="qqbar" onclick="qqCopy(this)" title="點擊複製群號, 到 QQ 群搜索加入"><span class="gbwrap"><span><img class="tico" src="/a2/svg/qq_group.svg" alt=""> QQ交流群</span><b class="qqnum">1138195531</b><span class="qqhint" style="color:var(--dim);">點擊複製</span></span></div>
     <a id="tipbar" href="https://ifdian.net/a/aion2trade" target="_blank" rel="noopener" onclick="return openTips(event)" title="查看最近打賞 / 到愛發電打賞本站"><span class="gbwrap"><span><img class="tico" src="/a2/svg/tip.svg" alt=""> 打賞本站</span><span style="color:var(--dim);">愛發電</span></span></a>
     <a id="dlbar" href="/update/Aion2trade-setup.exe" download title="下載 Windows 桌面版（自動在線升級）"><span class="gbwrap"><span><img class="tico" src="/a2/svg/desktop.svg" alt=""> 下載 Aion2trade 桌面版</span><b id="dlver"></b><span class="qqhint" style="color:var(--dim);">約2MB</span></span></a>
@@ -2761,8 +2766,8 @@ async function init(){
   $("search").oninput = e=>renderItems(e.target.value);
   window.addEventListener("resize", ()=>chart&&chart.resize());
   // 手機版: 打造計算機/基納比價/打賞/手續費按鈕移到頂部控件區並排; 還原桌面版時移回原位
-  const _cbtn = $("craftbtn"), _jbtn = $("jinabtn"), _fbtn = $("feebtn"), _xbtn = $("brkbtn"), _abtn = $("arcbtn"), _tbtn = $("tipbar"), _chome = $("craftbar"), _mqm = window.matchMedia("(max-width:900px)");
-  const placeCraft = ()=>{ if (_mqm.matches){ const dest = document.querySelector("header .controls"); dest.appendChild(_cbtn); dest.appendChild(_jbtn); dest.appendChild(_fbtn); dest.appendChild(_xbtn); dest.appendChild(_abtn); dest.appendChild(_tbtn); } else { _chome.appendChild(_cbtn); _chome.appendChild(_jbtn); _chome.appendChild(_fbtn); _chome.appendChild(_xbtn); _chome.appendChild(_abtn); $("dlbar").before(_tbtn); } };
+  const _cbtn = $("craftbtn"), _jbtn = $("jinabtn"), _fbtn = $("feebtn"), _xbtn = $("brkbtn"), _abtn = $("arcbtn"), _tbtn = $("tipbar"), _calbtn = $("calcbtn"), _chome = $("craftbar"), _mqm = window.matchMedia("(max-width:900px)");
+  const placeCraft = ()=>{ if (_mqm.matches){ const dest = document.querySelector("header .controls"); dest.appendChild(_cbtn); dest.appendChild(_jbtn); dest.appendChild(_fbtn); dest.appendChild(_xbtn); dest.appendChild(_abtn); dest.appendChild(_tbtn); dest.appendChild(_calbtn); } else { _chome.appendChild(_cbtn); _chome.appendChild(_jbtn); _chome.appendChild(_fbtn); _chome.appendChild(_xbtn); _chome.appendChild(_abtn); _chome.after(_calbtn); $("dlbar").before(_tbtn); } };
   _mqm.addEventListener("change", placeCraft); placeCraft();
   feeCalc($("feecardbody"), "d_");
   renderWatch();
