@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aion2 工具合集 - Aion2Trade</title>
+<style>
+/* ===== 全局基础 ===== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif; background: #1a1a2e; color: #e0e0e0; min-height: 100vh; }
+.page-container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+h1 { text-align: center; color: #ffd700; margin-bottom: 16px; font-size: 24px; }
+
+.author-bar { text-align: center; margin-bottom: 16px; padding: 10px 15px; background: #1e2d4a; border-radius: 8px; font-size: 13px; color: #b0b0d0; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.author-bar .author-name { color: #ffd700; font-weight: bold; }
+
+.tab-bar { display: flex; justify-content: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+.tab-btn { padding: 10px 22px; background: #1e2d4a; border: 2px solid #3a4a6e; border-radius: 8px; color: #b0b0d0; font-size: 15px; font-weight: bold; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+.tab-btn:hover { border-color: #ffd700; color: #ffd700; }
+.tab-btn.active { background: #4a3f00; border-color: #ffd700; color: #ffd700; }
+
+.tool-panel { display: none; }
+.tool-panel.active { display: block; }
+
+.cta-card { background: linear-gradient(135deg, #1a2a1a 0%, #16213e 100%); border: 2px solid #ffd700; border-radius: 12px; padding: 24px; margin-top: 24px; text-align: center; }
+.cta-title { color: #ffd700; font-size: 18px; font-weight: bold; margin-bottom: 8px; }
+.cta-desc { color: #b0b0d0; font-size: 14px; margin-bottom: 16px; }
+.cta-wechat { display: inline-block; background: #0f1a2e; border: 1px solid #ffd700; border-radius: 8px; padding: 12px 24px; margin-bottom: 16px; }
+.cta-wechat-text { color: #e0e0e0; font-size: 15px; display: block; }
+.cta-wechat-text strong { color: #ffd700; font-size: 16px; }
+.cta-wechat-note { color: #9090b0; font-size: 13px; margin-top: 4px; display: block; }
+.footer-note { margin-top: 20px; text-align: center; font-size: 12px; color: #505070; }
+
+/* ===== Aion2角色属性收益计算 样式 ===== */
+#panel-aion .container { max-width: 1400px; margin: 0 auto; }
+#panel-aion .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 1000px) { #panel-aion .main-grid { grid-template-columns: 1fr; } }
+#panel-aion .card { background: #16213e; border-radius: 12px; padding: 20px; border: 1px solid #2a3a5e; }
+#panel-aion .card h2 { color: #ffd700; font-size: 18px; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid #2a3a5e; }
+#panel-aion .card h3 { color: #ffd700; font-size: 15px; margin: 16px 0 10px; }
+#panel-aion .form-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+#panel-aion .form-row label { min-width: 160px; font-size: 14px; color: #b0b0d0; }
+#panel-aion .form-row .note { font-size: 12px; color: #707090; margin-left: 8px; }
+#panel-aion input[type="number"] { width: 120px; padding: 6px 10px; border: 2px solid #3a4a6e; border-radius: 6px; background: #1e2d4a; color: #e0e0e0; font-size: 14px; text-align: right; transition: all 0.2s; }
+#panel-aion input[type="number"]:focus { outline: none; border-color: #ffd700; box-shadow: 0 0 8px rgba(255,215,0,0.3); }
+#panel-aion input.yellow { background: #4a3f00; border-color: #ffd700; color: #ffd700; font-weight: bold; }
+#panel-aion input.result { background: #1a2a1a; border-color: #4a7a4a; color: #7dff7d; font-weight: bold; pointer-events: none; }
+#panel-aion .pct-suffix { color: #ffd700; font-weight: bold; font-size: 14px; margin-left: 4px; }
+#panel-aion .pct-wrap { display: inline-flex; align-items: center; }
+#panel-aion .result-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; padding: 8px 12px; background: #0f1a2e; border-radius: 8px; flex-wrap: wrap; }
+#panel-aion .result-row .attr-name { min-width: 160px; font-size: 14px; color: #ffd700; font-weight: bold; }
+#panel-aion .result-row .increment { font-size: 13px; color: #b0b0d0; }
+#panel-aion .result-row .benefit { font-size: 15px; color: #7dff7d; font-weight: bold; margin-left: auto; }
+#panel-aion .result-row .benefit-label { font-size: 12px; color: #707090; }
+#panel-aion .section-desc { font-size: 13px; color: #9090b0; margin-bottom: 12px; line-height: 1.6; padding: 10px; background: #0f1a2e; border-radius: 8px; border-left: 3px solid #ffd700; }
+#panel-aion .benefit-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+#panel-aion .benefit-table th { background: #1e2d4a; color: #ffd700; padding: 8px 12px; text-align: left; font-size: 13px; border-bottom: 2px solid #2a3a5e; }
+#panel-aion .benefit-table td { padding: 8px 12px; border-bottom: 1px solid #2a3a5e; font-size: 13px; }
+#panel-aion .benefit-table tr:hover { background: #1a2a4a; }
+#panel-aion .benefit-table .benefit-val { color: #7dff7d; font-weight: bold; text-align: right; }
+#panel-aion .benefit-table .inc-val { color: #ffd700; text-align: right; }
+#panel-aion .warning-box { margin-top: 16px; padding: 12px; background: #2a1a0a; border: 1px solid #5a3a0a; border-radius: 8px; font-size: 12px; color: #d0a040; line-height: 1.6; }
+#panel-aion .preset-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #0f1a2e; border: 1px solid #2a3a5e; border-radius: 8px; transition: background 0.2s; }
+#panel-aion .preset-item:hover { background: #1a2a4a; }
+#panel-aion .preset-info { flex: 1; min-width: 0; }
+#panel-aion .preset-name { color: #ffd700; font-size: 14px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#panel-aion .preset-time { color: #707090; font-size: 11px; margin-top: 2px; }
+#panel-aion .btn-load { padding: 5px 14px; background: #1a2a1a; border: 1px solid #4a7a4a; border-radius: 5px; color: #7dff7d; font-size: 12px; cursor: pointer; white-space: nowrap; transition: all 0.2s; }
+#panel-aion .btn-load:hover { background: #2a3a2a; }
+#panel-aion .btn-delete { padding: 5px 14px; background: #2a1a1a; border: 1px solid #5a2a2a; border-radius: 5px; color: #ff6b6b; font-size: 12px; cursor: pointer; white-space: nowrap; transition: all 0.2s; }
+#panel-aion .btn-delete:hover { background: #3a2a2a; }
+#panel-aion .preset-empty { color: #707090; font-size: 13px; padding: 10px; }
+
+/* ===== 强击&前后方增幅宠物盘词条选择 样式 ===== */
+#panel-qiangji .container { max-width: 1200px; margin: 0 auto; }
+#panel-qiangji .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+@media (max-width: 900px) { #panel-qiangji .main-grid { grid-template-columns: 1fr; } }
+#panel-qiangji .col { display: flex; flex-direction: column; gap: 20px; }
+#panel-qiangji .card { background: #16213e; border-radius: 12px; padding: 20px; border: 1px solid #2a3a5e; }
+#panel-qiangji .card h2 { color: #ffd700; font-size: 18px; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid #2a3a5e; }
+#panel-qiangji .form-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+#panel-qiangji .form-row label { min-width: 170px; font-size: 14px; color: #b0b0d0; }
+#panel-qiangji .form-row .note { font-size: 12px; color: #707090; flex-basis: 100%; margin-left: 0; }
+#panel-qiangji input[type="number"] { width: 120px; padding: 6px 10px; border: 2px solid #3a4a6e; border-radius: 6px; background: #1e2d4a; color: #e0e0e0; font-size: 14px; text-align: right; transition: all 0.2s; }
+#panel-qiangji input[type="number"]:focus { outline: none; border-color: #ffd700; box-shadow: 0 0 8px rgba(255,215,0,0.3); }
+#panel-qiangji input.yellow { background: #4a3f00; border-color: #ffd700; color: #ffd700; font-weight: bold; }
+#panel-qiangji input.center { text-align: center; }
+#panel-qiangji input:disabled { opacity: 0.5; cursor: not-allowed; }
+#panel-qiangji .pct-suffix { color: #ffd700; font-weight: bold; font-size: 14px; margin-left: 4px; }
+#panel-qiangji select { background: #1e2d4a; border: 2px solid #3a4a6e; border-radius: 6px; color: #e0e0e0; padding: 6px 10px; font-size: 14px; cursor: pointer; }
+#panel-qiangji select:focus { outline: none; border-color: #ffd700; }
+#panel-qiangji select.yellow { background: #4a3f00; border-color: #ffd700; color: #ffd700; font-weight: bold; }
+#panel-qiangji .step-btns { display: inline-flex; gap: 6px; }
+#panel-qiangji .step-btns button { width: 34px; height: 34px; background: #1e2d4a; border: 2px solid #3a4a6e; border-radius: 6px; color: #b0b0d0; font-size: 16px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+#panel-qiangji .step-btns button:hover { border-color: #ffd700; color: #ffd700; background: #4a3f00; }
+#panel-qiangji .range-slider { width: 100%; -webkit-appearance: none; appearance: none; height: 6px; border-radius: 3px; background: #2a3a5e; outline: none; margin-top: 8px; cursor: pointer; }
+#panel-qiangji .range-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #ffd700; cursor: pointer; border: 2px solid #1a1a2e; box-shadow: 0 0 8px rgba(255,215,0,0.4); }
+#panel-qiangji .range-slider::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #ffd700; cursor: pointer; border: 2px solid #1a1a2e; }
+#panel-qiangji .range-labels { display: flex; justify-content: space-between; font-size: 11px; color: #707090; margin-top: 4px; }
+#panel-qiangji .skill-info { font-size: 12px; color: #b0b0d0; line-height: 1.8; padding: 10px 12px; background: #0f1a2e; border-radius: 8px; border-left: 3px solid #4a3a6e; margin-bottom: 12px; }
+#panel-qiangji .skill-info .skill-name { color: #ffd700; font-weight: bold; }
+#panel-qiangji .skill-info .empty { color: #505070; }
+#panel-qiangji .cover-input { width: 52px; padding: 2px 6px; background: #1e2d4a; border: 2px solid #3a4a6e; border-radius: 4px; color: #ffd700; font-size: 12px; text-align: center; }
+#panel-qiangji .cover-input:focus { outline: none; border-color: #ffd700; }
+#panel-qiangji .composite-result { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #0f1a2e; border-radius: 8px; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
+#panel-qiangji .composite-result .clabel { font-size: 14px; color: #ffd700; font-weight: bold; }
+#panel-qiangji .composite-result .cvalue { font-size: 16px; color: #7dff7d; font-weight: bold; }
+#panel-qiangji .sum-row { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; flex-wrap: wrap; gap: 10px; }
+#panel-qiangji .sum-indicator { font-size: 13px; font-weight: bold; padding: 6px 12px; border-radius: 6px; }
+#panel-qiangji .sum-indicator.ok { background: #1a2a1a; color: #7dff7d; border: 1px solid #4a7a4a; }
+#panel-qiangji .sum-indicator.warn { background: #2a1a0a; color: #ff9a5a; border: 1px solid #5a3a0a; }
+#panel-qiangji .btn-opt { background: #4a3f00; border: 2px solid #ffd700; color: #ffd700; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; transition: all 0.2s; font-family: inherit; }
+#panel-qiangji .btn-opt:hover { box-shadow: 0 0 12px rgba(255,215,0,0.4); }
+#panel-qiangji .result-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: #0f1a2e; border-radius: 8px; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
+#panel-qiangji .result-row .label { font-size: 13px; color: #b0b0d0; }
+#panel-qiangji .result-row .value { font-size: 15px; font-weight: bold; }
+#panel-qiangji .value.purple { color: #a06bff; }
+#panel-qiangji .value.blue { color: #4a9eff; }
+#panel-qiangji .value.accent { color: #ffd700; font-size: 18px; }
+#panel-qiangji .value.green { color: #7dff7d; }
+#panel-qiangji .section-desc { font-size: 13px; color: #9090b0; line-height: 1.6; padding: 10px; background: #0f1a2e; border-radius: 8px; border-left: 3px solid #ffd700; margin-bottom: 12px; }
+#panel-qiangji .optimal-box { margin-top: 14px; padding: 12px 16px; background: #2a2400; border: 1px solid #5a4a0a; border-radius: 8px; }
+#panel-qiangji .optimal-title { font-size: 14px; font-weight: bold; color: #ffd700; margin-bottom: 8px; }
+#panel-qiangji .optimal-detail { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: #e0e0e0; }
+#panel-qiangji .optimal-detail .highlight-num { font-weight: bold; color: #ffd700; }
+#panel-qiangji .bar-chart { display: flex; align-items: flex-end; gap: 4px; height: 120px; padding: 10px 0; margin-top: 10px; border-bottom: 1px solid #2a3a5e; }
+#panel-qiangji .bar-chart .bar-wrapper { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; cursor: pointer; min-width: 0; position: relative; }
+#panel-qiangji .bar-chart .bar { width: 100%; max-width: 36px; border-radius: 4px 4px 0 0; background: #3a4a6e; transition: all 0.2s; min-height: 2px; }
+#panel-qiangji .bar-chart .bar-wrapper.best .bar { background: #ffd700; box-shadow: 0 0 12px rgba(255,215,0,0.4); }
+#panel-qiangji .bar-chart .bar-wrapper.user .bar { background: #4a9eff; box-shadow: 0 0 12px rgba(74,158,255,0.4); }
+#panel-qiangji .bar-chart .bar-value { font-size: 10px; color: #b0b0d0; }
+#panel-qiangji .bar-chart .bar-wrapper.best .bar-value { color: #ffd700; font-weight: bold; }
+#panel-qiangji .bar-chart .bar-wrapper.user .bar-value { color: #4a9eff; font-weight: bold; }
+#panel-qiangji .bar-chart .bar-label { font-size: 10px; color: #707090; }
+#panel-qiangji .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: #b0b0d0; justify-content: center; }
+#panel-qiangji .legend-item { display: flex; align-items: center; gap: 6px; }
+#panel-qiangji .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+#panel-qiangji .legend-dot.best { background: #ffd700; }
+#panel-qiangji .legend-dot.user { background: #4a9eff; }
+#panel-qiangji .legend-dot.normal { background: #3a4a6e; }
+#panel-qiangji .benefit-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+#panel-qiangji .benefit-table th { background: #1e2d4a; color: #ffd700; padding: 8px 10px; text-align: center; font-size: 12px; border-bottom: 2px solid #2a3a5e; }
+#panel-qiangji .benefit-table td { padding: 8px 10px; border-bottom: 1px solid #2a3a5e; font-size: 12px; text-align: center; }
+#panel-qiangji .benefit-table tr { cursor: pointer; }
+#panel-qiangji .benefit-table tr:hover td { background: #1a2a4a; }
+#panel-qiangji .benefit-table tr.best-row td { background: #2a2400; color: #ffd700; font-weight: bold; }
+#panel-qiangji .benefit-table tr.user-row td { background: #0f1a2e; color: #4a9eff; font-weight: bold; }
+#panel-qiangji .formula-note { margin-top: 12px; padding: 10px 12px; background: #0f1a2e; border-radius: 8px; border-left: 3px solid #3a4a6e; font-size: 12px; color: #707090; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="page-container">
+  <h1>Aion2 工具合集</h1>
+
+  <div class="author-bar">
+    <span class="author-name">👤 Aion2Trade</span>
+    <span>|</span>
+    <span>🌐 <a href="https://aion2trade.asia" style="color:#ffd700;text-decoration:none">aion2trade.asia</a> 更多交易行工具</span>
+    <span>|</span>
+    <span>思路来源：不浪儿</span>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tabBtnAion" onclick="switchTab('aion')">Aion2角色属性收益计算</button>
+    <button class="tab-btn" id="tabBtnQiangji" onclick="switchTab('qiangji')">强击&amp;前后方增幅宠物盘词条选择</button>
+  </div>
+
+  <!-- ===== 工具一：Aion2角色属性收益计算 ===== -->
+  <div class="tool-panel active" id="panel-aion">
+    <div class="save-section" style="max-width:1400px;margin:20px auto;background:#16213e;border-radius:12px;padding:20px;border:1px solid #2a3a5e">
+      <h3 style="color:#ffd700;font-size:18px;margin-bottom:16px;padding-bottom:8px;border-bottom:2px solid #2a3a5e">💾 角色管理</h3>
+      <div class="save-controls" style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+        <input type="text" id="saveName" class="save-name-input" placeholder="角色名称（如：杀星1）" maxlength="20" style="flex:1;min-width:200px;padding:8px 12px;border:2px solid #3a4a6e;border-radius:6px;background:#1e2d4a;color:#e0e0e0;font-size:14px">
+        <button class="btn-save" onclick="savePreset()" style="padding:8px 20px;background:#ffd700;color:#1a1a2e;border:none;border-radius:6px;font-size:14px;font-weight:bold;cursor:pointer">💾 保存</button>
+      </div>
+      <div class="preset-list" id="presetList" style="display:flex;flex-wrap:wrap;gap:10px">
+        <div class="preset-empty" style="color:#707090;font-size:13px;padding:10px">暂无保存的角色</div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <!-- 第一步 -->
+      <div class="card">
+        <h2>第一步：计算装备攻击力、其他攻击力</h2>
+        <p class="section-desc">①装备全穿将面板攻击力和攻击力增加%填入；②把装备全脱再把面板攻击力和攻击力增加%填入；③攻击力增加%=威力部分+破坏部分+武器臂甲首饰突破部分+部分防具词条部分，别漏了！</p>
+
+        <div class="form-row">
+          <label>穿装备面板攻击力</label>
+          <input type="number" id="f13" class="yellow" value="8000" step="1" oninput="calcAll()">
+          <span class="note">按面板填写</span>
+        </div>
+        <div class="form-row">
+          <label>穿装备攻击力增加%</label>
+          <span class="pct-wrap"><input type="number" id="f14" class="yellow" value="95" step="0.1" oninput="calcAll()"><span class="pct-suffix">%</span></span>
+          <span class="note">威力，破坏，装备突破，装备词条，守护力（需自行相加）</span>
+        </div>
+        <div class="form-row">
+          <label>装备全脱面板攻击力</label>
+          <input type="number" id="f15" class="yellow" value="800" step="1" oninput="calcAll()">
+          <span class="note">按面板填写</span>
+        </div>
+        <div class="form-row">
+          <label>装备全脱攻击力增加%</label>
+          <span class="pct-wrap"><input type="number" id="f16" class="yellow" value="25.1" step="0.1" oninput="calcAll()"><span class="pct-suffix">%</span></span>
+          <span class="note">威力，破坏，守护力（需自行相加）</span>
+        </div>
+        <div class="form-row">
+          <label>最大攻击力</label>
+          <input type="number" id="f17" class="yellow" value="20" step="1" oninput="calcAll()">
+          <span class="note">宠物盘，守护力，翅膀等（需自行相加）</span>
+        </div>
+
+        <h3>计算结果</h3>
+        <div class="result-row">
+          <span class="attr-name">装备攻击力</span>
+          <input type="text" id="f11" class="result" value="3464" readonly>
+          <span class="note">所有装备上的攻击力</span>
+        </div>
+        <div class="result-row">
+          <span class="attr-name">额外攻击力</span>
+          <input type="text" id="f12" class="result" value="630" readonly>
+          <span class="note">包含职业基础攻击力</span>
+        </div>
+      </div>
+
+      <!-- 第二步 -->
+      <div class="card">
+        <h2>第二步：计算收益</h2>
+        <p class="section-desc">填入标黄项，自动计算各属性收益提升%</p>
+
+        <h3>基础属性（按面板填写）</h3>
+        <div class="form-row">
+          <label>伤害增幅</label>
+          <span class="pct-wrap"><input type="number" id="l13" class="yellow" value="100" step="0.1" oninput="calcAll()"><span class="pct-suffix">%</span></span>
+          <span class="note">PVE伤害/伤害/首领伤害/种族伤害增幅（按5%）相加填入，队友buff和boss耐性视作相互抵消方便计算</span>
+        </div>
+        <div class="form-row">
+          <label>前后方伤害增幅</label>
+          <span class="pct-wrap"><input type="number" id="l13a" class="yellow" value="0" step="0.1" oninput="calcAll()"><span class="pct-suffix">%</span></span>
+          <span class="note">正面和背面均生效，与前方/后方伤害增幅加算</span>
+        </div>
+        <div class="form-row">
+          <label>后方伤害增幅</label>
+          <span class="pct-wrap"><input type="number" id="l13b" class="yellow" value="0" step="0.1" oninput="calcAll()"><span class="pct-suffix">%</span></span>
+        </div>
+        <div class="form-row">
+          <label>打背率</label>
+          <span class="pct-wrap"><input type="number" id="l13d" class="yellow" value="70" min="0" max="100" step="0.1" oninput="calcAll()"><span class="pct-suffix">%</span></span>
+        </div>
+        <div class="form-row">
+          <label>前方伤害增幅</label>
+          <span class="pct-wrap"><input type="number" id="l13c" class="yellow" value="0" step="0.1" oninput="calcAll()"><span class="pct-suffix">%</span></span>
+        </div>
+        <div class="form-row">
+          <label>打头率</label>
+          <span class="pct-wrap"><input type="number" id="l13e" class="yellow" value="15" min="0" max="100" step="0.1" oninput="calcAll()"><span class="pct-suffix">%</span></span>
+        </div>
+        <div class="form-row">
+          <label>侧面占比</label>
+          <span class="pct-wrap"><input type="text" id="l13f" class="result" value="15.0" readonly style="width:120px;padding:6px 10px;border:2px solid #4a7a4a;border-radius:6px;text-align:right;font-size:14px"><span class="pct-suffix" style="color:#7dff7d">%</span></span>
+          <span class="note" id="sideRateNote">自动计算：100% - 打背率 - 打头率（侧面不吃前/后/前后方增幅）</span>
+        </div>
+        <div class="form-row">
+          <label>强击</label>
+          <span class="pct-wrap"><input type="number" id="l14" class="yellow" value="45.8" step="0.1" oninput="calcAll()"><span class="pct-suffix">%</span></span>
+          <span class="note">计算中会扣除下方Boss强击抵抗，并限制有效强击在0%~100%</span>
+        </div>
+        <div class="form-row">
+          <label>Boss强击抵抗</label>
+          <span class="pct-wrap"><input type="number" id="l14b" class="yellow" value="30" step="0.1" min="0" oninput="calcAll()"><span class="pct-suffix">%</span></span>
+          <span class="note">按目标Boss实际强击抵抗填写（常规30%，高难40%）</span>
+        </div>
+        <div class="form-row">
+          <label>暴击伤害增幅</label>
+          <span class="pct-wrap"><input type="number" id="l15" class="yellow" value="61.7" step="0.1" oninput="calcAll()"><span class="pct-suffix">%</span></span>
+        </div>
+        <div class="form-row">
+          <label>暴击率</label>
+          <span class="pct-wrap"><input type="number" id="l16" class="yellow" value="80" step="0.1" oninput="calcAll()"><span class="pct-suffix">%</span></span>
+          <span class="note">80%是游戏软上限</span>
+        </div>
+        <div class="form-row">
+          <label>多段打击</label>
+          <span class="pct-wrap"><input type="number" id="l17" class="yellow" value="28.2" step="0.1" oninput="calcAll()"><span class="pct-suffix">%</span></span>
+          <span class="note">技能自带多段打击，收益比计算值更低</span>
+        </div>
+        <div class="form-row">
+          <label>完美</label>
+          <span class="pct-wrap"><input type="number" id="l18" class="yellow" value="12" step="0.1" oninput="calcAll()"><span class="pct-suffix">%</span></span>
+        </div>
+        <div class="form-row">
+          <label>武器伤害增幅基础</label>
+          <span class="pct-wrap"><input type="number" id="l21" class="yellow" value="45" step="0.1" oninput="calcAll()"><span class="pct-suffix">%</span></span>
+        </div>
+        <div class="form-row">
+          <label>波动攻击力</label>
+          <input type="number" id="l22" class="yellow" value="119" step="1" oninput="calcAll()">
+          <span class="note">武器最大攻击力-武器最小攻击力+最大攻击力</span>
+        </div>
+        <div class="form-row">
+          <label>PVE/首领攻击力</label>
+          <input type="number" id="l23" class="yellow" value="219" step="1" oninput="calcAll()">
+          <span class="note">PVE攻击力+首领攻击力</span>
+        </div>
+
+        <h3>属性增量（黄格填入增量）</h3>
+        <table class="benefit-table">
+          <thead>
+            <tr><th>属性</th><th>增量</th><th>伤害收益提升%</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1. 伤害增幅</td>
+              <td><span class="pct-wrap"><input type="number" id="l27" class="yellow" value="0.3" step="0.1" oninput="calcAll()" style="width:80px"><span class="pct-suffix">%</span></span></td>
+              <td class="benefit-val" id="m27">-</td>
+            </tr>
+            <tr>
+              <td>2. 前后方伤害增幅</td>
+              <td><span class="pct-wrap"><input type="number" id="l27b" class="yellow" value="0.3" step="0.1" oninput="calcAll()" style="width:80px"><span class="pct-suffix">%</span></span></td>
+              <td class="benefit-val" id="m27b">-</td>
+            </tr>
+            <tr>
+              <td>3. 后方伤害增幅</td>
+              <td><span class="pct-wrap"><input type="number" id="l28" class="yellow" value="0.3" step="0.1" oninput="calcAll()" style="width:80px"><span class="pct-suffix">%</span></span></td>
+              <td class="benefit-val" id="m28">-</td>
+            </tr>
+            <tr>
+              <td>4. 前方伤害增幅</td>
+              <td><span class="pct-wrap"><input type="number" id="l29" class="yellow" value="0.3" step="0.1" oninput="calcAll()" style="width:80px"><span class="pct-suffix">%</span></span></td>
+              <td class="benefit-val" id="m29">-</td>
+            </tr>
+            <tr>
+              <td>5. 强击</td>
+              <td><span class="pct-wrap"><input type="number" id="l30" class="yellow" value="0.3" step="0.1" oninput="calcAll()" style="width:80px"><span class="pct-suffix">%</span></span></td>
+              <td class="benefit-val" id="m30">-</td>
+            </tr>
+            <tr>
+              <td>6. 暴击伤害增幅</td>
+              <td><span class="pct-wrap"><input type="number" id="l33" class="yellow" value="5.5" step="0.1" oninput="calcAll()" style="width:80px"><span class="pct-suffix">%</span></span></td>
+              <td class="benefit-val" id="m33">-</td>
+            </tr>
+            <tr>
+              <td>7. 多段打击</td>
+              <td><span class="pct-wrap"><input type="number" id="l37" class="yellow" value="8.2" step="0.1" oninput="calcAll()" style="width:80px"><span class="pct-suffix">%</span></span></td>
+              <td class="benefit-val" id="m37">-</td>
+            </tr>
+            <tr>
+              <td>8. 武器伤害增幅</td>
+              <td><span class="pct-wrap"><input type="number" id="l40" class="yellow" value="1" step="0.1" oninput="calcAll()" style="width:80px"><span class="pct-suffix">%</span></span></td>
+              <td class="benefit-val" id="m40">-</td>
+            </tr>
+            <tr>
+              <td>9. 额外攻击力</td>
+              <td><input type="number" id="l49" class="yellow" value="30" step="1" oninput="calcAll()" style="width:90px"></td>
+              <td class="benefit-val" id="m49">-</td>
+            </tr>
+            <tr>
+              <td>10. 装备攻击力</td>
+              <td><input type="number" id="l58" class="yellow" value="32" step="1" oninput="calcAll()" style="width:90px"></td>
+              <td class="benefit-val" id="m58">-</td>
+            </tr>
+            <tr>
+              <td>11. PVE攻击力</td>
+              <td><input type="number" id="l67" class="yellow" value="30" step="1" oninput="calcAll()" style="width:90px"></td>
+              <td class="benefit-val" id="m67">-</td>
+            </tr>
+            <tr>
+              <td>12. 攻击力增加%</td>
+              <td><span class="pct-wrap"><input type="number" id="l77" class="yellow" value="1" step="0.1" oninput="calcAll()" style="width:80px"><span class="pct-suffix">%</span></span></td>
+              <td class="benefit-val" id="m77">-</td>
+            </tr>
+            <tr>
+              <td>13. 最大攻击力</td>
+              <td><input type="number" id="l87" class="yellow" value="30" step="1" oninput="calcAll()" style="width:90px"></td>
+              <td class="benefit-val" id="m87">-</td>
+            </tr>
+            <tr>
+              <td>14. 完美</td>
+              <td><span class="pct-wrap"><input type="number" id="l96" class="yellow" value="7.5" step="0.1" oninput="calcAll()" style="width:80px"><span class="pct-suffix">%</span></span></td>
+              <td class="benefit-val" id="m96">-</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="warning-box">
+          <strong>注意须知：</strong><br>
+          第8-14项（武器伤害增幅至完美）算出来的收益提升%还不是最终伤害提升%，完整的伤害公式还需加入技能固定基础值，技能倍率，目标防御值和贯穿值等，但同目标下并不影响在抉择属性时的参考价值，并且以10层凯西的测试结果来看实战更接近理论值，每1%或每10点攻击力误差小于0.05%。完整公式查看文档《伤害计算完整公式推导文档V2.2》
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 工具二：强击&前后方增幅宠物盘词条选择 ===== -->
+  <div class="tool-panel" id="panel-qiangji">
+    <div class="container">
+      <div class="main-grid">
+        <!-- 左列 -->
+        <div class="col">
+          <!-- 职业与技能 -->
+          <div class="card">
+            <h2>职业与技能</h2>
+            <div class="form-row">
+              <label>职业选择</label>
+              <select id="classSelect" class="yellow"></select>
+            </div>
+            <div class="skill-info">
+              <div style="font-weight:bold;color:#ffd700;margin-bottom:4px;">⚔️ 强击相关技能</div>
+              <div id="skillCritDisplay"></div>
+            </div>
+            <div class="skill-info">
+              <div style="font-weight:bold;color:#4a9eff;margin-bottom:4px;">🛡️ 前/后方增幅相关技能</div>
+              <div id="skillAmpDisplay"></div>
+            </div>
+          </div>
+
+          <!-- 基础属性 -->
+          <div class="card">
+            <h2>基础属性（按面板填写）</h2>
+            <p class="section-desc">宠物盘词条现已统一为“前后方伤害增幅”（正面与背面均生效，仅侧面不生效）。面板数值已包含宠物盘与职业被动，下方自动扣除 boss 抗性/耐性与宠物盘，并叠加职业主动技能加持。</p>
+
+            <div class="form-row">
+              <label>强击面板数值</label>
+              <span class="pct-wrap"><input type="number" id="panelCrit" class="yellow" value="70" step="0.01" min="0"><span class="pct-suffix">%</span></span>
+            </div>
+            <div class="form-row">
+              <label>boss强击抗性</label>
+              <span class="pct-wrap"><input type="number" id="bossCritResist" class="yellow" value="40" step="0.01" min="0"><span class="pct-suffix">%</span></span>
+            </div>
+            <div class="form-row">
+              <label>前后方增幅面板数值</label>
+              <span class="pct-wrap"><input type="number" id="panelFBAmp" class="yellow" value="30" step="0.01" min="0"><span class="pct-suffix">%</span></span>
+              <span class="note">按面板填写，已包含当前宠物盘前后方增幅</span>
+            </div>
+            <div class="form-row">
+              <label>主方向增幅面板数值</label>
+              <span class="pct-wrap"><input type="number" id="panelAmp" class="yellow" value="10" step="0.01" min="0"><span class="pct-suffix">%</span></span>
+              <span class="note">填写与职业技能对应的单向增幅（如杀星填后方，守护/剑星填前方）</span>
+            </div>
+            <div class="form-row">
+              <label>副方向增幅面板数值</label>
+              <span class="pct-wrap"><input type="number" id="panelOffAmp" class="yellow" value="0" step="0.01" min="0"><span class="pct-suffix">%</span></span>
+              <span class="note">选填，另一面单向增幅（如打背职业同时有的前方增幅），不填留0即可</span>
+            </div>
+            <div class="form-row">
+              <label>boss前后方耐性</label>
+              <span class="pct-wrap"><input type="number" id="bossAmpResist" class="yellow" value="0" step="0.01" min="0"><span class="pct-suffix">%</span></span>
+            </div>
+            <div class="form-row">
+              <label>宠物盘强击属性合计</label>
+              <span class="pct-wrap"><input type="number" id="petCrit" class="yellow" value="10" step="0.01" min="0"><span class="pct-suffix">%</span></span>
+            </div>
+            <div class="form-row">
+              <label>宠物盘前后方增幅合计</label>
+              <span class="pct-wrap"><input type="number" id="petAmp" class="yellow" value="10" step="0.01" min="0"><span class="pct-suffix">%</span></span>
+              <span class="note">当前宠物盘洗出的前后方增幅总和，计算时自动从前后方面板中扣除</span>
+            </div>
+            <div class="form-row">
+              <label>强击相关被动技能等级</label>
+              <input type="number" id="critPassiveLevel" class="yellow" value="35" step="1" min="0">
+            </div>
+            <div class="form-row">
+              <label>前/后方相关被动技能等级</label>
+              <input type="number" id="ampPassiveLevel" class="yellow" value="30" step="1" min="0">
+            </div>
+            <div class="form-row">
+              <label>辅助职业强击buff增值</label>
+              <span class="pct-wrap"><input type="number" id="supportCritBuff" class="yellow" value="5" step="0.01" min="0"><span class="pct-suffix">%</span></span>
+              <span class="note">包含治愈星大地祝福buff</span>
+            </div>
+
+            <h2 style="margin-top:20px;">综合结果（不含宠物盘）</h2>
+            <div class="composite-result">
+              <span class="clabel">⚔️ 强击综合概率</span>
+              <span class="cvalue" id="compositeCrit">--</span>
+            </div>
+            <div class="composite-result">
+              <span class="clabel">🛡️ 前后方基础增幅</span>
+              <span class="cvalue" id="compositeFBAmp">--</span>
+            </div>
+            <div class="composite-result">
+              <span class="clabel">🧭 主方向综合单向增幅</span>
+              <span class="cvalue" id="compositeMainAmp">--</span>
+            </div>
+            <div class="composite-result">
+              <span class="clabel">📊 方向综合期望增幅</span>
+              <span class="cvalue" id="compositeAmp">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右列 -->
+        <div class="col">
+          <!-- 宠物选择配置 -->
+          <div class="card">
+            <h2>宠物选择配置</h2>
+            <div class="form-row">
+              <label>宠物追求程度</label>
+              <span class="pct-wrap"><input type="number" id="petPursuit" value="100" min="0" max="100" step="1" class="yellow"><span class="pct-suffix">%</span></span>
+            </div>
+            <input type="range" class="range-slider" id="petPursuitRange" min="0" max="100" value="100" step="1">
+            <div class="range-labels"><span>0%</span><span>100%</span></div>
+            <p class="note" style="margin-top:6px;font-size:12px;color:#707090;" id="perPointDisplay">每次宠物选择：强击+2.4% | 前后方+3.0%</p>
+
+            <div class="form-row" style="margin-top:16px;">
+              <label>主方向命中率（打头/打背）</label>
+              <span class="pct-wrap"><input type="number" id="hitRate" value="75" min="0" max="100" step="0.1" class="yellow"><span class="pct-suffix">%</span></span>
+              <span class="note">近战推荐70-85%，远程推荐55-70%</span>
+            </div>
+            <input type="range" class="range-slider" id="hitRateRange" min="0" max="100" value="75" step="0.5">
+            <div class="range-labels"><span>0%</span><span>100%</span></div>
+
+            <div class="form-row" style="margin-top:16px;">
+              <label>副方向命中率（另一面）</label>
+              <span class="pct-wrap"><input type="number" id="offHitRate" value="10" min="0" max="100" step="0.1" class="yellow"><span class="pct-suffix">%</span></span>
+              <span class="note">Boss转头时打到另一面的占比（主+副不可超过100%，其余为侧面）</span>
+            </div>
+            <input type="range" class="range-slider" id="offHitRateRange" min="0" max="100" value="10" step="0.5">
+            <div class="range-labels"><span>0%</span><span>100%</span></div>
+
+            <div style="margin-top:10px;">
+              <span class="sum-indicator ok" id="dirCoverageIndicator" style="display:inline-block;">✅ 前后有效覆盖率：85.0% ｜ 侧面占比：15.0%</span>
+            </div>
+
+            <div class="form-row" style="margin-top:16px;">
+              <label>强击宠物选择次数</label>
+              <span class="step-btns">
+                <button onclick="adjustCrit(-1)">−</button>
+                <input type="number" id="critPoints" value="5" min="0" max="10" step="1" class="center" style="width:60px">
+                <button onclick="adjustCrit(1)">+</button>
+              </span>
+              <span class="note" id="critPerPointHint">（每次 +2.4% 强击概率）</span>
+            </div>
+            <input type="range" class="range-slider" id="critRange" min="0" max="10" value="5" step="1">
+            <div class="range-labels"><span>0次</span><span>10次</span></div>
+
+            <div class="form-row" style="margin-top:16px;">
+              <label>前后方增幅宠物选择次数</label>
+              <span class="step-btns">
+                <button onclick="adjustAmp(-1)">−</button>
+                <input type="number" id="ampPoints" value="5" min="0" max="10" step="1" class="center" style="width:60px">
+                <button onclick="adjustAmp(1)">+</button>
+              </span>
+              <span class="note" id="ampPerPointHint">（每次 +3.0% 前后方增幅）</span>
+            </div>
+            <input type="range" class="range-slider" id="ampRange" min="0" max="10" value="5" step="1">
+            <div class="range-labels"><span>0次</span><span>10次</span></div>
+
+            <div class="sum-row">
+              <span class="sum-indicator" id="sumIndicator">✅ 宠物选择总和：10 / 10</span>
+              <button id="autoOptBtn" class="btn-opt">✨ 一键设置最优</button>
+            </div>
+          </div>
+
+          <!-- 计算结果 -->
+          <div class="card">
+            <h2>计算结果</h2>
+            <div id="resultSection" style="border-radius:8px;border:2px solid #2a3a5e;padding:10px;">
+              <div class="result-row">
+                <span class="label">最终强击概率</span>
+                <span class="value purple" id="finalCrit">--</span>
+              </div>
+              <div class="result-row">
+                <span class="label">最终前后方伤害增幅</span>
+                <span class="value blue" id="finalAmp">--</span>
+              </div>
+              <div class="result-row">
+                <span class="label">主 / 副方向净增幅</span>
+                <span class="value blue" id="finalDirDetail" style="font-size:13px;">--</span>
+              </div>
+              <div class="result-row">
+                <span class="label">强击期望贡献</span>
+                <span class="value purple" id="critContribution">--</span>
+              </div>
+              <div class="result-row">
+                <span class="label">方向增幅期望贡献</span>
+                <span class="value blue" id="ampContribution">--</span>
+              </div>
+              <div class="result-row" style="background:#1a2a1a;">
+                <span class="label" style="color:#e0e0e0;font-weight:bold;">总期望伤害倍率</span>
+                <span class="value accent" id="totalMultiplier">--</span>
+              </div>
+              <div class="result-row">
+                <span class="label">增伤百分比</span>
+                <span class="value green" id="totalPercent">--</span>
+              </div>
+            </div>
+
+            <div class="optimal-box" id="optimalSection">
+              <div class="optimal-title">🏆 最优宠物选择方案（10次分配）</div>
+              <div class="optimal-detail" id="optimalDetail">
+                <span>强击 <span class="highlight-num" id="optCritPoints">--</span> 次</span>
+                <span>| 前后方增幅 <span class="highlight-num" id="optAmpPoints">--</span> 次</span>
+                <span>| 期望倍率 <span class="highlight-num" id="optMultiplier">--</span></span>
+                <span>| 增伤 <span class="highlight-num" id="optPercent">--</span></span>
+              </div>
+            </div>
+
+            <div style="margin-top:16px;">
+              <div style="font-size:13px;color:#b0b0d0;font-weight:bold;margin-bottom:6px;">📊 各宠物选择方案期望倍率对比</div>
+              <div class="bar-chart" id="barChart"></div>
+              <div class="legend">
+                <span class="legend-item"><span class="legend-dot best"></span> 最优方案</span>
+                <span class="legend-item"><span class="legend-dot user"></span> 当前方案</span>
+                <span class="legend-item"><span class="legend-dot normal"></span> 其他方案</span>
+              </div>
+            </div>
+
+            <table class="benefit-table">
+              <thead>
+                <tr>
+                  <th>强击选择</th>
+                  <th>前后方选择</th>
+                  <th>强击概率</th>
+                  <th>方向增幅</th>
+                  <th>期望倍率</th>
+                  <th>增伤%</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+
+            <div class="formula-note" id="formulaNote">
+              📐 期望倍率 = (1 + 强击概率) × (1 + 方向增幅)<br>
+              强击概率 = 强击综合概率 + 宠物选择次数 × 2.4%（限制 0%~100%）<br>
+              方向增幅 = 主方向命中率 × (前后方+主方向+技能-耐性) + 副方向命中率 × (前后方+副方向-耐性)
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cta-card">
+    <div class="cta-title">💬 更多 Aion2 实用工具</div>
+    <p class="cta-desc">交易行监控浮窗 + 属性收益计算，一站齐全</p>
+    <div class="cta-wechat">
+      <span class="cta-wechat-text">👉 访问 <strong>aion2trade.asia</strong></span>
+      <span class="cta-wechat-note">桌面浮窗版软件下载即用</span>
+    </div>
+  </div>
+
+  <p class="footer-note">Aion2角色属性收益计算 © Aion2Trade | 思路来源：不浪儿</p>
+</div>
+
+<script>
+function switchTab(name) {
+  document.getElementById('panel-aion').classList.toggle('active', name === 'aion');
+  document.getElementById('panel-qiangji').classList.toggle('active', name === 'qiangji');
+  document.getElementById('tabBtnAion').classList.toggle('active', name === 'aion');
+  document.getElementById('tabBtnQiangji').classList.toggle('active', name === 'qiangji');
+}
+</script>
+
+<script>
+(function() {
+    // ===== 各职业技能数据 =====
+    // 被动：base(基础) + perLevel(每级提升) × 等级；单位均为 %
+    // 主动倍率型：mult(效果提升倍率), cover(覆盖率%)；贡献 = 被动合计 × (mult-1) × cover/100
+    // 主动buff型：buff(增加%), cover(覆盖率%)；贡献 = buff × cover/100
+    const CLASS_DATA = {
+        '治愈星': {
+            crit: { passive: { name:'主神恩宠', base:0, perLevel:0.2, defaultLevel:35 }, actives: [
+                { type:'multi', name:'增幅祈祷', mult:1.5, cover:50 },
+                { type:'buff', name:'大地惩罚', buff:10, cover:100 }
+            ]},
+            amp: { passive: null, actives: [] }
+        },
+        '魔道星': {
+            crit: { passive: { name:'火花长袍', base:0, perLevel:0.2, defaultLevel:35 }, actives: [
+                { type:'buff', name:'元素强化', buff:7, cover:80 }
+            ]},
+            amp: { passive: null, actives: [] }
+        },
+        '杀星': {
+            crit: { passive: { name:'冲击击中', base:0, perLevel:0.3, defaultLevel:25 }, actives: [
+                { type:'buff', name:'杀意', buff:6, cover:50 }
+            ]},
+            amp: { passive: { name:'背后强击', base:2.5, perLevel:0.5, defaultLevel:30 }, actives: [
+                { type:'multi', name:'神速契约', mult:1.5, cover:40 },
+                { type:'buff', name:'回避姿态增益', buff:10, cover:10 }
+            ]}
+        },
+        '弓星': {
+            crit: { passive: { name:'集中之眼', base:0, perLevel:0.2, defaultLevel:35 }, actives: [
+                { type:'multi', name:'白洁尔权能', mult:1.5, cover:100 },
+                { type:'buff', name:'祝福之弓', buff:7, cover:60 }
+            ]},
+            amp: { passive: null, actives: [] }
+        },
+        '精灵星': {
+            crit: { passive: { name:'精神集中', base:0, perLevel:0.3, defaultLevel:25 }, actives: [] },
+            amp: { passive: null, actives: [] }
+        },
+        '守护星': {
+            crit: { passive: { name:'冲击击中', base:0, perLevel:0.3, defaultLevel:25 }, actives: [] },
+            amp: { passive: { name:'激昂', base:0, perLevel:0.3, defaultLevel:30 }, actives: [
+                { type:'multi', name:'高洁甲胄', mult:1.5, cover:100 },
+                { type:'buff', name:'审判权能', buff:10, cover:80 }
+            ]}
+        },
+        '护法星': {
+            crit: { passive: { name:'冲击击中', base:0, perLevel:0.3, defaultLevel:25 }, actives: [
+                { type:'buff', name:'暴风咒语', buff:5, cover:50 }
+            ]},
+            amp: { passive: null, actives: [] }
+        },
+        '拳星': {
+            crit: { passive: { name:'冲击击中', base:0, perLevel:0.3, defaultLevel:25 }, actives: [
+                { type:'buff', name:'分身', buff:7, cover:50 },
+                { type:'buff', name:'暴走', buff:5, cover:100 }
+            ]},
+            amp: { passive: { name:'威势', base:2.5, perLevel:0.5, defaultLevel:30 }, actives: [
+                { type:'multi', name:'分身', mult:1.5, cover:50 },
+                { type:'buff', name:'爆裂拳', buff:10, cover:70 }
+            ]}
+        },
+        '剑星': {
+            crit: { passive: { name:'冲击击中', base:0, perLevel:0.3, defaultLevel:25 }, actives: [
+                { type:'buff', name:'突击姿态', buff:5, cover:80 }
+            ]},
+            amp: { passive: { name:'老练反击', base:0, perLevel:0.4, defaultLevel:30 }, actives: [
+                { type:'multi', name:'波动甲胄', mult:1.5, cover:80 },
+                { type:'buff', name:'狂奔', buff:6, cover:70 }
+            ]}
+        }
+    };
+
+    // ===== DOM 元素 =====
+    const classSelect = document.getElementById('classSelect');
+    const skillCritDisplay = document.getElementById('skillCritDisplay');
+    const skillAmpDisplay = document.getElementById('skillAmpDisplay');
+    const compositeCritEl = document.getElementById('compositeCrit');
+    const compositeFBAmpEl = document.getElementById('compositeFBAmp');
+    const compositeMainAmpEl = document.getElementById('compositeMainAmp');
+    const compositeAmpEl = document.getElementById('compositeAmp');
+
+    const panelCritInput = document.getElementById('panelCrit');
+    const bossCritResistInput = document.getElementById('bossCritResist');
+    const panelFBAmpInput = document.getElementById('panelFBAmp');
+    const panelAmpInput = document.getElementById('panelAmp');
+    const panelOffAmpInput = document.getElementById('panelOffAmp');
+    const bossAmpResistInput = document.getElementById('bossAmpResist');
+    const petCritInput = document.getElementById('petCrit');
+    const petAmpInput = document.getElementById('petAmp');
+    const critPassiveLevelInput = document.getElementById('critPassiveLevel');
+    const ampPassiveLevelInput = document.getElementById('ampPassiveLevel');
+    const supportCritBuffInput = document.getElementById('supportCritBuff');
+
+    const petPursuitInput = document.getElementById('petPursuit');
+    const petPursuitRange = document.getElementById('petPursuitRange');
+    const hitRateInput = document.getElementById('hitRate');
+    const hitRateRange = document.getElementById('hitRateRange');
+    const offHitRateInput = document.getElementById('offHitRate');
+    const offHitRateRange = document.getElementById('offHitRateRange');
+    const dirCoverageIndicator = document.getElementById('dirCoverageIndicator');
+    const critPointsInput = document.getElementById('critPoints');
+    const critRange = document.getElementById('critRange');
+    const ampPointsInput = document.getElementById('ampPoints');
+    const ampRange = document.getElementById('ampRange');
+    const sumIndicator = document.getElementById('sumIndicator');
+    const autoOptBtn = document.getElementById('autoOptBtn');
+    const critPerPointHint = document.getElementById('critPerPointHint');
+    const ampPerPointHint = document.getElementById('ampPerPointHint');
+    const formulaNote = document.getElementById('formulaNote');
+    const perPointDisplay = document.getElementById('perPointDisplay');
+
+    const finalCritEl = document.getElementById('finalCrit');
+    const finalAmpEl = document.getElementById('finalAmp');
+    const finalDirDetailEl = document.getElementById('finalDirDetail');
+    const critContributionEl = document.getElementById('critContribution');
+    const ampContributionEl = document.getElementById('ampContribution');
+    const totalMultiplierEl = document.getElementById('totalMultiplier');
+    const totalPercentEl = document.getElementById('totalPercent');
+
+    const optCritPointsEl = document.getElementById('optCritPoints');
+    const optAmpPointsEl = document.getElementById('optAmpPoints');
+    const optMultiplierEl = document.getElementById('optMultiplier');
+    const optPercentEl = document.getElementById('optPercent');
+
+    const barChartEl = document.getElementById('barChart');
+    const tableBodyEl = document.getElementById('tableBody');
+
+    const MAX_CRIT_PER_POINT = 2.4;
+    const MAX_AMP_PER_POINT = 3.0;
+    const TOTAL_POINTS = 10;
+
+    function roundToOneDecimal(value) {
+        return Math.round(value * 10) / 10;
+    }
+
+    function getCoverValue(id) {
+        const el = document.getElementById(id);
+        if (!el) return 0;
+        const val = parseFloat(el.value);
+        if (isNaN(val)) return 0;
+        return Math.max(0, Math.min(100, val));
+    }
+
+    // 初始化职业下拉框
+    Object.keys(CLASS_DATA).forEach(name => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        classSelect.appendChild(opt);
+    });
+
+    // 渲染职业技能显示
+    function renderSkillInfo() {
+        const c = CLASS_DATA[classSelect.value];
+
+        // 强击技能
+        let critHtml = '';
+        if (c.crit.passive) {
+            critHtml += '<div><span class="skill-name">被动：' + c.crit.passive.name + '</span>（基础 ' + c.crit.passive.base + '% + 每级 ' + c.crit.passive.perLevel + '%）</div>';
+        } else {
+            critHtml += '<div class="empty">无被动技能</div>';
+        }
+        if (c.crit.actives.length) {
+            c.crit.actives.forEach((a, i) => {
+                if (a.type === 'multi') {
+                    critHtml += '<div><span class="skill-name">主动：' + a.name + '</span>（提升被动效果至 ' + a.mult + ' 倍）、覆盖率 <input type="number" class="cover-input" id="critActiveCover_' + i + '" value="' + a.cover + '" min="0" max="100" step="0.1">% <span class="note" style="flex-basis:auto;margin-left:4px;">默认值为职业常规覆盖率</span></div>';
+                } else {
+                    critHtml += '<div><span class="skill-name">主动：' + a.name + '</span>（增加强击 ' + a.buff + '%）、覆盖率 <input type="number" class="cover-input" id="critActiveCover_' + i + '" value="' + a.cover + '" min="0" max="100" step="0.1">% <span class="note" style="flex-basis:auto;margin-left:4px;">默认值为职业常规覆盖率</span></div>';
+                }
+            });
+        } else {
+            critHtml += '<div class="empty">无主动技能</div>';
+        }
+        skillCritDisplay.innerHTML = critHtml;
+
+        // 前/后方技能
+        let ampHtml = '';
+        if (c.amp.passive) {
+            ampHtml += '<div><span class="skill-name">被动：' + c.amp.passive.name + '</span>（基础 ' + c.amp.passive.base + '% + 每级 ' + c.amp.passive.perLevel + '%）</div>';
+        } else {
+            ampHtml += '<div class="empty">无被动技能</div>';
+        }
+        if (c.amp.actives.length) {
+            c.amp.actives.forEach((a, i) => {
+                if (a.type === 'multi') {
+                    ampHtml += '<div><span class="skill-name">主动：' + a.name + '</span>（提升被动效果至 ' + a.mult + ' 倍）、覆盖率 <input type="number" class="cover-input" id="ampActiveCover_' + i + '" value="' + a.cover + '" min="0" max="100" step="0.1">% <span class="note" style="flex-basis:auto;margin-left:4px;">默认值为职业常规覆盖率</span></div>';
+                } else {
+                    ampHtml += '<div><span class="skill-name">主动：' + a.name + '</span>（增加前/后方增幅 ' + a.buff + '%）、覆盖率 <input type="number" class="cover-input" id="ampActiveCover_' + i + '" value="' + a.cover + '" min="0" max="100" step="0.1">% <span class="note" style="flex-basis:auto;margin-left:4px;">默认值为职业常规覆盖率</span></div>';
+                }
+            });
+        } else {
+            ampHtml += '<div class="empty">无主动技能</div>';
+        }
+        skillAmpDisplay.innerHTML = ampHtml;
+
+        // 更新被动等级默认值
+        if (c.crit.passive) {
+            critPassiveLevelInput.disabled = false;
+            critPassiveLevelInput.value = c.crit.passive.defaultLevel;
+        } else {
+            critPassiveLevelInput.disabled = true;
+            critPassiveLevelInput.value = 0;
+        }
+        if (c.amp.passive) {
+            ampPassiveLevelInput.disabled = false;
+            ampPassiveLevelInput.value = c.amp.passive.defaultLevel;
+        } else {
+            ampPassiveLevelInput.disabled = true;
+            ampPassiveLevelInput.value = 0;
+        }
+
+        // 辅助职业强击buff增值默认值：治愈星 5%，其他职业 10%
+        supportCritBuffInput.value = (classSelect.value === '治愈星') ? 5 : 10;
+    }
+
+    // 计算综合强击/前后方与单向增幅
+    function computeComposite() {
+        const c = CLASS_DATA[classSelect.value];
+        const panelCrit = parseFloat(panelCritInput.value) || 0;
+        const bossCritResist = parseFloat(bossCritResistInput.value) || 0;
+        const panelFBAmp = parseFloat(panelFBAmpInput.value) || 0;
+        const panelAmp = parseFloat(panelAmpInput.value) || 0;
+        const panelOffAmp = parseFloat(panelOffAmpInput.value) || 0;
+        const bossAmpResist = parseFloat(bossAmpResistInput.value) || 0;
+        const petCrit = parseFloat(petCritInput.value) || 0;
+        const petAmp = parseFloat(petAmpInput.value) || 0;
+        const supportCritBuff = parseFloat(supportCritBuffInput.value) || 0;
+        const critLevel = parseFloat(critPassiveLevelInput.value) || 0;
+        const ampLevel = parseFloat(ampPassiveLevelInput.value) || 0;
+
+        // 强击被动合计
+        let critPassiveSum = 0;
+        let critActiveSum = 0;
+        if (c.crit.passive) {
+            critPassiveSum = c.crit.passive.base + c.crit.passive.perLevel * critLevel;
+            c.crit.actives.forEach((a, i) => {
+                const cover = getCoverValue('critActiveCover_' + i);
+                if (a.type === 'multi') {
+                    critActiveSum += critPassiveSum * (a.mult - 1) * cover / 100;
+                } else {
+                    critActiveSum += a.buff * cover / 100;
+                }
+            });
+        } else {
+            c.crit.actives.forEach((a, i) => {
+                if (a.type === 'buff') {
+                    const cover = getCoverValue('critActiveCover_' + i);
+                    critActiveSum += a.buff * cover / 100;
+                }
+            });
+        }
+        const baseCrit = panelCrit - bossCritResist - petCrit + critActiveSum + supportCritBuff;
+
+        // 主方向单向被动与主动技能合计
+        let ampPassiveSum = 0;
+        let ampActiveSum = 0;
+        if (c.amp.passive) {
+            ampPassiveSum = c.amp.passive.base + c.amp.passive.perLevel * ampLevel;
+            c.amp.actives.forEach((a, i) => {
+                const cover = getCoverValue('ampActiveCover_' + i);
+                if (a.type === 'multi') {
+                    ampActiveSum += ampPassiveSum * (a.mult - 1) * cover / 100;
+                } else {
+                    ampActiveSum += a.buff * cover / 100;
+                }
+            });
+        } else {
+            c.amp.actives.forEach((a, i) => {
+                if (a.type === 'buff') {
+                    const cover = getCoverValue('ampActiveCover_' + i);
+                    ampActiveSum += a.buff * cover / 100;
+                }
+            });
+        }
+
+        // 前后方基础增幅（扣除当前宠物盘前后方增幅）
+        const baseFBAmp = panelFBAmp - petAmp;
+        // 主方向综合单向增幅（面板单向增幅 + 职业主动技能期望）
+        const mainSingleAmp = panelAmp + ampActiveSum;
+        const offSingleAmp = panelOffAmp;
+
+        return {
+            baseCrit: baseCrit,
+            baseFBAmp: baseFBAmp,
+            mainSingleAmp: mainSingleAmp,
+            offSingleAmp: offSingleAmp,
+            bossAmpResist: bossAmpResist,
+            critPassiveSum: critPassiveSum,
+            critActiveSum: critActiveSum,
+            ampPassiveSum: ampPassiveSum,
+            ampActiveSum: ampActiveSum
+        };
+    }
+
+    function getValues() {
+        const petPursuit = parseFloat(petPursuitInput.value) || 0;
+        const hitRate = parseFloat(hitRateInput.value) || 0;
+        const offHitRate = parseFloat(offHitRateInput.value) || 0;
+        const critPoints = Math.round(parseFloat(critPointsInput.value) || 0);
+        const ampPoints = Math.round(parseFloat(ampPointsInput.value) || 0);
+
+        const clampedPetPursuit = Math.max(0, Math.min(100, petPursuit));
+        const clampedHitRate = Math.max(0, Math.min(100, hitRate));
+        const clampedOffHitRate = Math.max(0, Math.min(100, offHitRate));
+        const clampedCritPoints = Math.max(0, Math.min(TOTAL_POINTS, critPoints));
+        const clampedAmpPoints = Math.max(0, Math.min(TOTAL_POINTS, ampPoints));
+
+        const rawCritPerPoint = MAX_CRIT_PER_POINT * clampedPetPursuit / 100;
+        const rawAmpPerPoint = MAX_AMP_PER_POINT * clampedPetPursuit / 100;
+        const critPerPoint = roundToOneDecimal(rawCritPerPoint);
+        const ampPerPoint = roundToOneDecimal(rawAmpPerPoint);
+
+        const composite = computeComposite();
+
+        return {
+            petPursuit: clampedPetPursuit,
+            hitRate: clampedHitRate,
+            offHitRate: clampedOffHitRate,
+            critPoints: clampedCritPoints,
+            ampPoints: clampedAmpPoints,
+            critPerPoint: critPerPoint,
+            ampPerPoint: ampPerPoint,
+            baseCrit: composite.baseCrit,
+            baseFBAmp: composite.baseFBAmp,
+            mainSingleAmp: composite.mainSingleAmp,
+            offSingleAmp: composite.offSingleAmp,
+            bossAmpResist: composite.bossAmpResist,
+            critPassiveSum: composite.critPassiveSum,
+            critActiveSum: composite.critActiveSum,
+            ampPassiveSum: composite.ampPassiveSum,
+            ampActiveSum: composite.ampActiveSum,
+        };
+    }
+
+    function calculateExpectation(v, critPoints, ampPoints) {
+        const p = (v.baseCrit + critPoints * v.critPerPoint) / 100;
+        const pClamped = Math.max(0, Math.min(1, p));
+
+        // 宠物盘洗的是前后方伤害增幅，正面与背面均生效
+        const finalFBAmpPct = v.baseFBAmp + ampPoints * v.ampPerPoint;
+        const mainNet = Math.max(0, (finalFBAmpPct + v.mainSingleAmp - v.bossAmpResist) / 100);
+        const offNet = Math.max(0, (finalFBAmpPct + v.offSingleAmp - v.bossAmpResist) / 100);
+
+        let rMain = Math.max(0, Math.min(1, v.hitRate / 100));
+        let rOff = Math.max(0, Math.min(1, v.offHitRate / 100));
+        const rSum = rMain + rOff;
+        if (rSum > 1) {
+            rMain = rMain / rSum;
+            rOff = rOff / rSum;
+        }
+
+        const critFactor = 1 + pClamped;
+        const ampFactor = 1 + rMain * mainNet + rOff * offNet;
+        const totalMultiplier = critFactor * ampFactor;
+
+        return {
+            finalCrit: pClamped,
+            finalFBAmp: finalFBAmpPct / 100,
+            mainNet: mainNet,
+            offNet: offNet,
+            critFactor: critFactor,
+            ampFactor: ampFactor,
+            totalMultiplier: totalMultiplier,
+            totalPercent: (totalMultiplier - 1) * 100,
+        };
+    }
+
+    function findOptimal(v) {
+        let best = { critPoints: 0, ampPoints: TOTAL_POINTS, totalMultiplier: -Infinity };
+        for (let i = 0; i <= TOTAL_POINTS; i++) {
+            const ampPoints = TOTAL_POINTS - i;
+            const result = calculateExpectation(v, i, ampPoints);
+            if (result.totalMultiplier > best.totalMultiplier) {
+                best = {
+                    critPoints: i,
+                    ampPoints: ampPoints,
+                    totalMultiplier: result.totalMultiplier,
+                    totalPercent: result.totalPercent,
+                    finalCrit: result.finalCrit,
+                    finalFBAmp: result.finalFBAmp,
+                };
+            }
+        }
+        return best;
+    }
+
+    function updateAll() {
+        const v = getValues();
+
+        // 同步滑动条
+        if (petPursuitInput.value !== String(v.petPursuit)) petPursuitInput.value = v.petPursuit;
+        if (petPursuitRange.value !== String(v.petPursuit)) petPursuitRange.value = v.petPursuit;
+        if (hitRateInput.value !== String(v.hitRate)) hitRateInput.value = v.hitRate;
+        if (hitRateRange.value !== String(v.hitRate)) hitRateRange.value = v.hitRate;
+        if (offHitRateInput.value !== String(v.offHitRate)) offHitRateInput.value = v.offHitRate;
+        if (offHitRateRange.value !== String(v.offHitRate)) offHitRateRange.value = v.offHitRate;
+        if (critPointsInput.value !== String(v.critPoints)) critPointsInput.value = v.critPoints;
+        if (critRange.value !== String(v.critPoints)) critRange.value = v.critPoints;
+        if (ampPointsInput.value !== String(v.ampPoints)) ampPointsInput.value = v.ampPoints;
+        if (ampRange.value !== String(v.ampPoints)) ampRange.value = v.ampPoints;
+
+        // 站位覆盖率与侧面占比提示
+        const totalDirRate = v.hitRate + v.offHitRate;
+        if (totalDirRate > 100) {
+            dirCoverageIndicator.textContent = `⚠️ 主+副命中率合计 ${totalDirRate.toFixed(1)}%（超过100%，已按比例折算，请调整）`;
+            dirCoverageIndicator.className = 'sum-indicator warn';
+        } else {
+            const sideRate = 100 - totalDirRate;
+            dirCoverageIndicator.textContent = `✅ 前后有效覆盖率（宠物盘生效）：${totalDirRate.toFixed(1)}% ｜ 侧面占比：${sideRate.toFixed(1)}%`;
+            dirCoverageIndicator.className = 'sum-indicator ok';
+        }
+
+        // 综合结果显示（不含宠物盘）
+        const baseNoPet = calculateExpectation(v, 0, 0);
+        compositeCritEl.textContent = v.baseCrit.toFixed(2) + '%';
+        compositeFBAmpEl.textContent = v.baseFBAmp.toFixed(2) + '%';
+        compositeMainAmpEl.textContent = v.mainSingleAmp.toFixed(2) + '%';
+        compositeAmpEl.textContent = '+' + ((baseNoPet.ampFactor - 1) * 100).toFixed(2) + '%';
+
+        perPointDisplay.innerHTML = `每次宠物选择：强击+<strong>${v.critPerPoint.toFixed(1)}%</strong> | 前后方+<strong>${v.ampPerPoint.toFixed(1)}%</strong>`;
+        critPerPointHint.textContent = `（每次 +${v.critPerPoint.toFixed(1)}% 强击概率）`;
+        ampPerPointHint.textContent = `（每次 +${v.ampPerPoint.toFixed(1)}% 前后方增幅）`;
+
+        formulaNote.innerHTML = `📐 期望倍率 = (1 + 强击概率) × (1 + 方向增幅)<br>
+            强击概率 = 强击综合概率 + 宠物选择次数 × ${v.critPerPoint.toFixed(1)}%（限制 0%~100%）<br>
+            方向增幅 = 主方向命中率 × (前后方+主方向+技能-耐性) + 副方向命中率 × (前后方+副方向-耐性)`;
+
+        const sum = v.critPoints + v.ampPoints;
+        if (sum === TOTAL_POINTS) {
+            sumIndicator.textContent = '✅ 宠物选择总和：' + sum + ' / ' + TOTAL_POINTS;
+            sumIndicator.className = 'sum-indicator ok';
+        } else {
+            sumIndicator.textContent = '⚠️ 宠物选择总和：' + sum + ' / ' + TOTAL_POINTS + '（建议 = ' + TOTAL_POINTS + '）';
+            sumIndicator.className = 'sum-indicator warn';
+        }
+
+        const current = calculateExpectation(v, v.critPoints, v.ampPoints);
+
+        finalCritEl.textContent = (current.finalCrit * 100).toFixed(2) + '%';
+        finalAmpEl.textContent = (current.finalFBAmp * 100).toFixed(2) + '%';
+        finalDirDetailEl.textContent = `主 ${(current.mainNet * 100).toFixed(2)}% / 副 ${(current.offNet * 100).toFixed(2)}%`;
+        critContributionEl.textContent = current.critFactor.toFixed(4) + ' ×';
+        ampContributionEl.textContent = current.ampFactor.toFixed(4) + ' ×';
+        totalMultiplierEl.textContent = current.totalMultiplier.toFixed(4) + ' ×';
+        totalPercentEl.textContent = '+' + current.totalPercent.toFixed(2) + '%';
+
+        const optimal = findOptimal(v);
+        optCritPointsEl.textContent = optimal.critPoints;
+        optAmpPointsEl.textContent = optimal.ampPoints;
+        optMultiplierEl.textContent = optimal.totalMultiplier.toFixed(4) + ' ×';
+        optPercentEl.textContent = '+' + optimal.totalPercent.toFixed(2) + '%';
+
+        buildChartAndTable(v, optimal);
+
+        const resultSection = document.getElementById('resultSection');
+        if (Math.abs(v.critPoints - optimal.critPoints) < 0.01 && Math.abs(v.ampPoints - optimal.ampPoints) < 0.01) {
+            resultSection.style.borderColor = '#ffd700';
+            resultSection.style.boxShadow = '0 0 24px rgba(255,215,0,0.3)';
+        } else {
+            resultSection.style.borderColor = '#2a3a5e';
+            resultSection.style.boxShadow = 'none';
+        }
+    }
+
+    function buildChartAndTable(v, optimal) {
+        const allResults = [];
+        for (let i = 0; i <= TOTAL_POINTS; i++) {
+            const ampPts = TOTAL_POINTS - i;
+            const r = calculateExpectation(v, i, ampPts);
+            allResults.push({
+                critPoints: i,
+                ampPoints: ampPts,
+                finalCrit: r.finalCrit,
+                finalFBAmp: r.finalFBAmp,
+                dirAmpPct: (r.ampFactor - 1) * 100,
+                totalMultiplier: r.totalMultiplier,
+                totalPercent: r.totalPercent,
+                isBest: (i === optimal.critPoints && ampPts === optimal.ampPoints),
+                isUser: (i === v.critPoints && ampPts === v.ampPoints),
+            });
+        }
+
+        const maxMult = Math.max(...allResults.map(r => r.totalMultiplier));
+        const minMult = Math.min(...allResults.map(r => r.totalMultiplier));
+        const range = maxMult - minMult || 1;
+
+        barChartEl.innerHTML = '';
+        allResults.forEach(r => {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'bar-wrapper';
+            if (r.isBest) wrapper.classList.add('best');
+            if (r.isUser && !r.isBest) wrapper.classList.add('user');
+
+            const heightPercent = 15 + ((r.totalMultiplier - minMult) / range) * 80;
+            const bar = document.createElement('div');
+            bar.className = 'bar';
+            bar.style.height = heightPercent + '%';
+            bar.title = '强击' + r.critPoints + '次 | 前后方' + r.ampPoints + '次\n倍率: ' + r.totalMultiplier.toFixed(4) + '×\n增伤: +' + r.totalPercent.toFixed(2) + '%';
+
+            const valueLabel = document.createElement('span');
+            valueLabel.className = 'bar-value';
+            valueLabel.textContent = r.totalMultiplier.toFixed(3) + '×';
+
+            const bottomLabel = document.createElement('span');
+            bottomLabel.className = 'bar-label';
+            bottomLabel.textContent = r.critPoints + '/' + r.ampPoints;
+
+            bar.appendChild(valueLabel);
+            wrapper.appendChild(bar);
+            wrapper.appendChild(bottomLabel);
+            wrapper.addEventListener('click', () => {
+                critPointsInput.value = r.critPoints;
+                critRange.value = r.critPoints;
+                ampPointsInput.value = r.ampPoints;
+                ampRange.value = r.ampPoints;
+                updateAll();
+            });
+            barChartEl.appendChild(wrapper);
+        });
+
+        tableBodyEl.innerHTML = '';
+        allResults.forEach(r => {
+            const tr = document.createElement('tr');
+            if (r.isBest) tr.classList.add('best-row');
+            if (r.isUser && !r.isBest) tr.classList.add('user-row');
+
+            tr.innerHTML = `
+                <td>${r.critPoints} 次${r.isBest ? ' 🏆' : ''}</td>
+                <td>${r.ampPoints} 次</td>
+                <td>${(r.finalCrit * 100).toFixed(2)}%</td>
+                <td>${r.dirAmpPct.toFixed(2)}%</td>
+                <td style="font-weight:${r.isBest || r.isUser ? '700' : '400'};color:${r.isBest ? '#ffd700' : (r.isUser ? '#4a9eff' : '#b0b0d0')}">${r.totalMultiplier.toFixed(4)} ×</td>
+                <td style="font-weight:${r.isBest || r.isUser ? '700' : '400'};color:${r.isBest ? '#ffd700' : (r.isUser ? '#4a9eff' : '#b0b0d0')}">+${r.totalPercent.toFixed(2)}%</td>
+            `;
+            tr.addEventListener('click', () => {
+                critPointsInput.value = r.critPoints;
+                critRange.value = r.critPoints;
+                ampPointsInput.value = r.ampPoints;
+                ampRange.value = r.ampPoints;
+                updateAll();
+            });
+            tableBodyEl.appendChild(tr);
+        });
+    }
+
+    window.adjustCrit = function(delta) {
+        const v = getValues();
+        const newVal = Math.max(0, Math.min(TOTAL_POINTS, v.critPoints + delta));
+        critPointsInput.value = newVal;
+        critRange.value = newVal;
+        updateAll();
+    };
+    window.adjustAmp = function(delta) {
+        const v = getValues();
+        const newVal = Math.max(0, Math.min(TOTAL_POINTS, v.ampPoints + delta));
+        ampPointsInput.value = newVal;
+        ampRange.value = newVal;
+        updateAll();
+    };
+
+    autoOptBtn.addEventListener('click', () => {
+        const v = getValues();
+        const optimal = findOptimal(v);
+        critPointsInput.value = optimal.critPoints;
+        critRange.value = optimal.critPoints;
+        ampPointsInput.value = optimal.ampPoints;
+        ampRange.value = optimal.ampPoints;
+        updateAll();
+        autoOptBtn.style.transform = 'scale(0.95)';
+        setTimeout(() => { autoOptBtn.style.transform = 'scale(1)'; }, 150);
+    });
+
+    // 职业选择切换
+    classSelect.addEventListener('change', () => {
+        renderSkillInfo();
+        updateAll();
+    });
+
+    // 所有输入联动
+    const allInputs = [
+        petPursuitInput, petPursuitRange,
+        hitRateInput, hitRateRange,
+        offHitRateInput, offHitRateRange,
+        critPointsInput, critRange,
+        ampPointsInput, ampRange,
+        panelCritInput, bossCritResistInput,
+        panelFBAmpInput, panelAmpInput, panelOffAmpInput, bossAmpResistInput,
+        petCritInput, petAmpInput,
+        critPassiveLevelInput, ampPassiveLevelInput,
+        supportCritBuffInput,
+    ];
+
+    allInputs.forEach(input => {
+        input.addEventListener('input', () => {
+            if (input === petPursuitInput) petPursuitRange.value = petPursuitInput.value;
+            else if (input === petPursuitRange) petPursuitInput.value = petPursuitRange.value;
+            else if (input === hitRateInput) hitRateRange.value = hitRateInput.value;
+            else if (input === hitRateRange) {
+                hitRateInput.value = hitRateRange.value;
+                const hr = parseFloat(hitRateRange.value) || 0;
+                const ohr = parseFloat(offHitRateInput.value) || 0;
+                if (hr + ohr > 100) {
+                    const adj = Math.max(0, Math.round((100 - hr) * 10) / 10);
+                    offHitRateInput.value = adj;
+                    offHitRateRange.value = adj;
+                }
+            } else if (input === offHitRateInput) offHitRateRange.value = offHitRateInput.value;
+            else if (input === offHitRateRange) {
+                offHitRateInput.value = offHitRateRange.value;
+                const ohr = parseFloat(offHitRateRange.value) || 0;
+                const hr = parseFloat(hitRateInput.value) || 0;
+                if (hr + ohr > 100) {
+                    const adj = Math.max(0, Math.round((100 - ohr) * 10) / 10);
+                    hitRateInput.value = adj;
+                    hitRateRange.value = adj;
+                }
+            } else if (input === critPointsInput) critRange.value = critPointsInput.value;
+            else if (input === critRange) critPointsInput.value = critRange.value;
+            else if (input === ampPointsInput) ampRange.value = ampPointsInput.value;
+            else if (input === ampRange) ampPointsInput.value = ampRange.value;
+            updateAll();
+        });
+        input.addEventListener('change', updateAll);
+    });
+
+    [critPointsInput, ampPointsInput, petPursuitInput].forEach(input => {
+        input.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const delta = e.deltaY > 0 ? -1 : 1;
+            if (input === critPointsInput) adjustCrit(delta);
+            else if (input === ampPointsInput) adjustAmp(delta);
+            else if (input === petPursuitInput) {
+                let val = parseFloat(petPursuitInput.value) || 0;
+                val = Math.max(0, Math.min(100, val + delta));
+                petPursuitInput.value = val;
+                petPursuitRange.value = val;
+                updateAll();
+            }
+        });
+    });
+
+    [critPointsInput, ampPointsInput, petPursuitInput].forEach(input => {
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                const delta = e.key === 'ArrowUp' ? 1 : -1;
+                if (input === critPointsInput) adjustCrit(delta);
+                else if (input === ampPointsInput) adjustAmp(delta);
+                else if (input === petPursuitInput) {
+                    let val = parseFloat(petPursuitInput.value) || 0;
+                    val = Math.max(0, Math.min(100, val + delta));
+                    petPursuitInput.value = val;
+                    petPursuitRange.value = val;
+                    updateAll();
+                }
+            }
+        });
+    });
+
+    // 覆盖率输入框联动（动态生成，用事件委托）
+    [skillCritDisplay, skillAmpDisplay].forEach(container => {
+        container.addEventListener('input', (e) => {
+            if (e.target && e.target.classList.contains('cover-input')) updateAll();
+        });
+        container.addEventListener('change', (e) => {
+            if (e.target && e.target.classList.contains('cover-input')) updateAll();
+        });
+    });
+
+    // 初始化
+    renderSkillInfo();
+    updateAll();
+})();
+</script>
+
+<script>
+
+(function(_0x1a0a02,_0x5548d1){const _0x4c8b26=_0x199b,_0xb42630=_0x1a0a02();while(!![]){try{const _0x459a03=parseInt(_0x4c8b26(0x190))/0x1+parseInt(_0x4c8b26(0x16a))/0x2+parseInt(_0x4c8b26(0x1a2))/0x3*(parseInt(_0x4c8b26(0x1b2))/0x4)+-parseInt(_0x4c8b26(0x1c3))/0x5*(-parseInt(_0x4c8b26(0x183))/0x6)+-parseInt(_0x4c8b26(0x1b0))/0x7*(parseInt(_0x4c8b26(0x1b1))/0x8)+-parseInt(_0x4c8b26(0x188))/0x9*(-parseInt(_0x4c8b26(0x180))/0xa)+parseInt(_0x4c8b26(0x1c9))/0xb*(-parseInt(_0x4c8b26(0x1b9))/0xc);if(_0x459a03===_0x5548d1)break;else _0xb42630['push'](_0xb42630['shift']());}catch(_0x4679f0){_0xb42630['push'](_0xb42630['shift']());}}}(_0x5e95,0x43689));function getVal(_0x216cbf){const _0x1a5fc3=_0x199b,_0x16e5a7={'ooAfF':function(_0x5eb94c,_0x48a092){return _0x5eb94c(_0x48a092);},'CkSFQ':function(_0x52f130,_0x30f555){return _0x52f130(_0x30f555);}},_0x24dc7c=document[_0x1a5fc3(0x195)+_0x1a5fc3(0x175)](_0x216cbf);if(!_0x24dc7c)return 0x0;const _0x253a62=_0x16e5a7['ooAfF'](parseFloat,_0x24dc7c['value']);return _0x16e5a7[_0x1a5fc3(0x182)](isNaN,_0x253a62)?0x0:_0x253a62;}function _0x199b(_0x183c26,_0x3d3166){_0x183c26=_0x183c26-0x163;const _0x188e28=_0x5e95();let _0x614d17=_0x188e28[_0x183c26];if(_0x199b['AhpAui']===undefined){var _0xf8382e=function(_0x59bffd){const _0x26dded='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let _0x5373a6='',_0x4f4f52='';for(let _0x580db5=0x0,_0x3a7c40,_0x3d2fc0,_0x26ae66=0x0;_0x3d2fc0=_0x59bffd['charAt'](_0x26ae66++);~_0x3d2fc0&&(_0x3a7c40=_0x580db5%0x4?_0x3a7c40*0x40+_0x3d2fc0:_0x3d2fc0,_0x580db5++%0x4)?_0x5373a6+=String['fromCharCode'](0xff&_0x3a7c40>>(-0x2*_0x580db5&0x6)):0x0){_0x3d2fc0=_0x26dded['indexOf'](_0x3d2fc0);}for(let _0x3b276a=0x0,_0x27ed44=_0x5373a6['length'];_0x3b276a<_0x27ed44;_0x3b276a++){_0x4f4f52+='%'+('00'+_0x5373a6['charCodeAt'](_0x3b276a)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(_0x4f4f52);};_0x199b['BFWzEt']=_0xf8382e,_0x199b['ishYdp']={},_0x199b['AhpAui']=!![];}const _0x218a66=_0x188e28[0x0],_0x5e952b=_0x183c26+_0x218a66,_0x199b13=_0x199b['ishYdp'][_0x5e952b];return!_0x199b13?(_0x614d17=_0x199b['BFWzEt'](_0x614d17),_0x199b['ishYdp'][_0x5e952b]=_0x614d17):_0x614d17=_0x199b13,_0x614d17;}function _0x5e95(){const _0x2556fe=['Bti3','Btm3','zer0Bvq','uuvfAfu','BK1kwwu','ndLmwvrXzeu','ntC3mZC2vNLsyKLK','nJi5nKPks0jMBW','rg5QsMC','BtmZ','seD2Cgm','sfbmzNu','ChjVDg90ExbL','CMv0DxjUicHMDq','mtjNCK9NuLu','seTRy1a','Bde4','BtqW','BdK2','D2jmyve','D0vzvwK','BtC3','BtG3','y29UC29Szq','nJiWmte1uNDkDg9Z','rwLYtMi','BdmW','CM4GDgHPCYiPka','A0Tnwfm','z1P0tKy','mZq5mdu1m1zWB2fKtW','BMn0Aw9UkcKG','txfYyvG','uvvxBMS','BdiZ','C1nfCgi','Cxn5Dgm','vM9OC04','y1fQDw4','t3fhvKi','Cu9Sugq','EvbQDem','BuH4z1y','t1HYu3O','zJe3','tLrvtMi','BdqW','DgfIBgu','AMHJsxO','AuD1zNu','nJG5mJaYBLj3ywT5','y29UC3rYDwn0BW','uwHvu04','Bde3','vK9ky1i','Btu4','Bdy3','vLfNALe','BgvUz3rO','sfDzDKS','EfPJCgi','qNLjza','BdeZ','Dg9tDhjPBMC','BdiY','ExrLs0G','zJeX','Bdu4','E30Uy29UC3rYDq','zJeZ','yMLUza','Btq5','mJmXntqXmgjhwwzPta','Bdi3','q2TtrLe','mtjQu0PZAgS','zLvNsgq','D2veswy','Bde0','qxDeEva','ouriCK1fBG','zKnhtxK','Bg9N','zJe0','Evrxshq','yxLnvuy','zhPgsgG','shjKtgW','otuWmdHXrLnxExi','zJe1','zxjYB3i','s0vuAMi','EunRuLm','z2v0rwXLBwvUDa','EuX3qMS','zJe2','s2rwt3m','sNPyzwC','BvvoCuS','Bty3','uxLxwxa','uhDrAvK','Dgv4DenVBNrLBG','D2fYBG','BdG3','BNzitMe','mZqYwNPRCeLI','zxHJzxb0Aw9U','DLzysfq','yxbWBhK','AvvWt3K','BtmW','y2vPBa','tuzpy3G','DhjHy2u'];_0x5e95=function(){return _0x2556fe;};return _0x5e95();}function getPctVal(_0x25323e){return getVal(_0x25323e)/0x64;}function setVal(_0x58aae5,_0x183b86){const _0x334edd=_0x199b,_0x309206=document[_0x334edd(0x195)+'ById'](_0x58aae5);if(_0x309206)_0x309206['value']=_0x183b86;}function setText(_0x59ef60,_0x3ceb3b){const _0xc73458=_0x199b,_0x5539bd=document[_0xc73458(0x195)+'ById'](_0x59ef60);if(_0x5539bd)_0x5539bd[_0xc73458(0x19e)+'t']=_0x3ceb3b;}function fmtPct(_0x4caf4c){const _0x340e7c=_0x199b,_0x5d61e3={};_0x5d61e3['HWYvK']=function(_0x302052,_0x5d8d52){return _0x302052*_0x5d8d52;};const _0x3ad507=_0x5d61e3;return _0x3ad507[_0x340e7c(0x173)](_0x4caf4c,0x64)['toFixed'](0x4)+'%';}function calcAll(){const _0x14b964=_0x199b,_0x46b7ea={'JzXeg':function(_0x2d389e,_0x1e86ca){return _0x2d389e(_0x1e86ca);},'AwDyP':_0x14b964(0x1b8)+_0x14b964(0x1ca),'fUgHd':_0x14b964(0x17c)+'ctor(\x22retu'+_0x14b964(0x1c6)+'\x20)','mHxgV':function(_0xa63815){return _0xa63815();},'iUpOy':_0x14b964(0x19f),'zUPxy':_0x14b964(0x1aa),'QyWYp':function(_0x169799,_0x449313){return _0x169799(_0x449313);},'OqGVB':_0x14b964(0x191),'iGufu':function(_0x70a704,_0x3821e4){return _0x70a704+_0x3821e4;},'yCkRS':function(_0xc999cb,_0x984e81){return _0xc999cb!==_0x984e81;},'yLwBk':function(_0xc52f5,_0x347959){return _0xc52f5/_0x347959;},'fJXGe':function(_0x4d6928,_0x141e4b){return _0x4d6928-_0x141e4b;},'HPLfu':function(_0x252a39,_0x519c2f){return _0x252a39+_0x519c2f;},'wbLaQ':function(_0x8d09ff,_0x3a5422){return _0x8d09ff+_0x3a5422;},'imYxK':function(_0x388bfc,_0x3ce964){return _0x388bfc/_0x3ce964;},'nvHNa':function(_0x16771f,_0x519a3f,_0x539d03){return _0x16771f(_0x519a3f,_0x539d03);},'OXrSz':function(_0x1caeb2,_0x2404e4){return _0x1caeb2(_0x2404e4);},'mUNqK':_0x14b964(0x186),'qsytc':function(_0x471997,_0x36027f){return _0x471997(_0x36027f);},'rKfbW':'l16','eHBWO':_0x14b964(0x1bb),'HrdLl':_0x14b964(0x1c5),'DnjJg':'l33','yPjtC':function(_0x226c3b,_0x3e8a00){return _0x226c3b(_0x3e8a00);},'QUWnk':function(_0xce6552,_0x4a04c7){return _0xce6552(_0x4a04c7);},'DcooQ':_0x14b964(0x17b),'bUyKB':_0x14b964(0x170),'KETjb':'l77','wHNMu':_0x14b964(0x1a0),'nMJYe':function(_0x11ea6f,_0x471ff3){return _0x11ea6f+_0x471ff3;},'xZcpb':function(_0x2ce77e,_0x23d003,_0x23be23){return _0x2ce77e(_0x23d003,_0x23be23);},'VQgjQ':function(_0x42ad16,_0x372140){return _0x42ad16-_0x372140;},'VOJcR':function(_0x588fa3,_0x220630){return _0x588fa3>_0x220630;},'yTWHt':_0x14b964(0x1a7),'cQjun':function(_0x49bbe1,_0x7e5ba6){return _0x49bbe1/_0x7e5ba6;},'jhcIz':function(_0x21f0be,_0x975cd5){return _0x21f0be*_0x975cd5;},'MFOcx':function(_0x1196da,_0x18a02f){return _0x1196da*_0x18a02f;},'VohsN':function(_0x477eb7,_0x3b0d65,_0x312cfa){return _0x477eb7(_0x3b0d65,_0x312cfa);},'NTUNb':function(_0x401586,_0x59833b){return _0x401586/_0x59833b;},'MqraX':_0x14b964(0x1ac),'mrCuz':function(_0x51fd4c,_0x181378){return _0x51fd4c+_0x181378;},'qOlPd':function(_0x11eca9,_0x37ace8){return _0x11eca9*_0x37ace8;},'QEEhU':function(_0x2b564b,_0x4d4a45){return _0x2b564b*_0x4d4a45;},'HKkcP':function(_0x2e36e1,_0xff4c81){return _0x2e36e1/_0xff4c81;},'weDIf':function(_0x6d92f4,_0xc54e1b,_0x3dd462){return _0x6d92f4(_0xc54e1b,_0x3dd462);},'EirNb':function(_0x51fff6,_0x2b1320,_0x5036cb){return _0x51fff6(_0x2b1320,_0x5036cb);},'sSEpb':_0x14b964(0x17f),'wEYUi':function(_0x17415f,_0x1468bb){return _0x17415f*_0x1468bb;},'fCGMy':function(_0x31154b,_0x422bcc){return _0x31154b*_0x422bcc;},'QhUSN':function(_0x239f89,_0x5dd8cd){return _0x239f89!==_0x5dd8cd;},'ayMUF':function(_0x513c56,_0x4ba38d){return _0x513c56!==_0x4ba38d;},'dDtmT':_0x14b964(0x19b),'PwQiY':function(_0x21c195,_0x407ddb){return _0x21c195(_0x407ddb);},'OdTLR':function(_0x4f650a,_0x24246f){return _0x4f650a*_0x24246f;},'dzFHh':function(_0x570cdb,_0x4d3ae6){return _0x570cdb+_0x4d3ae6;},'yteKH':function(_0x30344c,_0x204178){return _0x30344c*_0x204178;},'LeBzq':function(_0x3b5316,_0xe43bfc){return _0x3b5316/_0xe43bfc;},'YrYcB':function(_0x5608b1,_0x524c88){return _0x5608b1+_0x524c88;},'vVXHT':function(_0x83e7f,_0x262251){return _0x83e7f!==_0x262251;},'KdVOs':function(_0x2e5c6b,_0x3b234d){return _0x2e5c6b/_0x3b234d;},'kKMXS':function(_0x246040,_0xb802f0){return _0x246040+_0xb802f0;},'gZtNF':function(_0x20948c,_0x20d773){return _0x20948c*_0x20d773;},'HGvpc':function(_0x5759a9,_0xf82a00){return _0x5759a9-_0xf82a00;}},_0x4aafac=(function(){let _0x2290ce=!![];return function(_0x2028e5,_0x53112c){const _0x3c050f=_0x2290ce?function(){const _0x3aa5db=_0x199b;if(_0x53112c){const _0x459dcc=_0x53112c[_0x3aa5db(0x1a5)](_0x2028e5,arguments);return _0x53112c=null,_0x459dcc;}}:function(){};return _0x2290ce=![],_0x3c050f;};}()),_0x364b55=_0x4aafac(this,function(){const _0x308159=_0x14b964;let _0x12f0a1;try{const _0x345e89=_0x46b7ea[_0x308159(0x199)](Function,_0x46b7ea[_0x308159(0x187)]+_0x46b7ea[_0x308159(0x184)]+');');_0x12f0a1=_0x46b7ea[_0x308159(0x1d5)](_0x345e89);}catch(_0x3179e8){_0x12f0a1=window;}const _0x183c08=_0x12f0a1[_0x308159(0x1c2)]=_0x12f0a1[_0x308159(0x1c2)]||{},_0x8a5069=[_0x308159(0x18a),_0x46b7ea[_0x308159(0x1a6)],'info',_0x308159(0x192),_0x308159(0x1a3),_0x308159(0x167),_0x46b7ea['zUPxy']];for(let _0x5c2afe=0x0;_0x5c2afe<_0x8a5069[_0x308159(0x172)];_0x5c2afe++){const _0x2af831=_0x4aafac[_0x308159(0x16b)+'r'][_0x308159(0x1b7)][_0x308159(0x17e)](_0x4aafac),_0x31878c=_0x8a5069[_0x5c2afe],_0x1ada1f=_0x183c08[_0x31878c]||_0x2af831;_0x2af831['__proto__']=_0x4aafac[_0x308159(0x17e)](_0x4aafac),_0x2af831['toString']=_0x1ada1f[_0x308159(0x177)][_0x308159(0x17e)](_0x1ada1f),_0x183c08[_0x31878c]=_0x2af831;}});_0x46b7ea[_0x14b964(0x1d5)](_0x364b55);const _0x47b635=getVal(_0x14b964(0x17d)),_0x322a46=_0x46b7ea[_0x14b964(0x199)](getPctVal,_0x14b964(0x18b)),_0x59beec=_0x46b7ea[_0x14b964(0x19c)](getVal,_0x46b7ea[_0x14b964(0x1d2)]),_0x25d786=getPctVal(_0x14b964(0x197)),_0x95fbed=_0x46b7ea[_0x14b964(0x19c)](getVal,_0x14b964(0x164)),_0x30025a=_0x46b7ea[_0x14b964(0x169)](0x1,_0x25d786);let _0x1eb07b=0x0;_0x30025a!==0x0&&_0x46b7ea[_0x14b964(0x194)](0x1+_0x322a46,0x0)&&(_0x1eb07b=_0x46b7ea[_0x14b964(0x196)](_0x46b7ea['fJXGe'](_0x47b635,_0x59beec*_0x46b7ea[_0x14b964(0x1b6)](0x1,_0x322a46)/_0x30025a),_0x46b7ea[_0x14b964(0x1be)](0x1,_0x322a46))+_0x46b7ea['imYxK'](_0x95fbed,0x2));let _0x27229d=0x0;_0x30025a!==0x0&&(_0x27229d=Math[_0x14b964(0x1a8)](_0x59beec/_0x30025a-_0x95fbed/0x2));const _0x310a73=Math['ceil'](_0x1eb07b),_0x4c4462=_0x27229d;setVal(_0x14b964(0x17a),_0x310a73),_0x46b7ea[_0x14b964(0x1a1)](setVal,'f12',_0x4c4462);const _0x4346ac=_0x46b7ea[_0x14b964(0x163)](getPctVal,_0x14b964(0x176)),_0x306c87=getPctVal(_0x46b7ea[_0x14b964(0x19a)]),_0x22c272=getPctVal('l15'),_0x5311fd=_0x46b7ea[_0x14b964(0x1cf)](getPctVal,_0x46b7ea['rKfbW']),_0x34394a=getPctVal(_0x14b964(0x16d)),_0x12c75c=_0x46b7ea['QyWYp'](getPctVal,_0x46b7ea['eHBWO']),_0x20881e=getPctVal('l21'),_0x25b405=getVal(_0x14b964(0x178)),_0x28397c=getVal(_0x14b964(0x1cd)),_0x5ed360=_0x322a46,_0x26cf03=getPctVal(_0x14b964(0x181)),_0x2b4c07=_0x46b7ea[_0x14b964(0x163)](getPctVal,_0x46b7ea[_0x14b964(0x18f)]),_0x2d9299=_0x46b7ea[_0x14b964(0x163)](getPctVal,_0x46b7ea[_0x14b964(0x1b3)]),_0x118348=_0x46b7ea[_0x14b964(0x1d4)](getPctVal,'l37'),_0x4eeb1=_0x46b7ea[_0x14b964(0x1cc)](getPctVal,_0x14b964(0x166)),_0x406e09=getVal('l49'),_0x3c8705=getVal(_0x46b7ea['DcooQ']),_0x540b70=_0x46b7ea[_0x14b964(0x1d4)](getVal,_0x46b7ea['bUyKB']),_0x3215b3=getPctVal(_0x46b7ea[_0x14b964(0x193)]),_0x1cb3ca=_0x46b7ea[_0x14b964(0x1cc)](getVal,_0x46b7ea['wHNMu']),_0x1e66a0=getPctVal(_0x14b964(0x1bd)),_0xe615d4=_0x26cf03/_0x46b7ea[_0x14b964(0x1af)](0x1,_0x4346ac);_0x46b7ea[_0x14b964(0x174)](setText,_0x14b964(0x1ab),fmtPct(_0xe615d4));const _0x253518=_0x46b7ea[_0x14b964(0x171)](_0x306c87,0.3),_0x31da83=_0x46b7ea[_0x14b964(0x16e)](_0x253518,-0x1)?_0x46b7ea['yLwBk'](_0x2b4c07,_0x46b7ea['iGufu'](0x1,_0x253518)):0x0;_0x46b7ea[_0x14b964(0x1a1)](setText,_0x46b7ea[_0x14b964(0x18c)],fmtPct(_0x31da83));const _0x48ef4b=_0x46b7ea[_0x14b964(0x1d1)](_0x46b7ea[_0x14b964(0x168)](_0x2d9299,_0x5311fd),0x1+_0x46b7ea[_0x14b964(0x1a9)](_0x5311fd,_0x46b7ea['iGufu'](0.5,_0x22c272)));_0x46b7ea[_0x14b964(0x1d0)](setText,_0x14b964(0x1b4),_0x46b7ea[_0x14b964(0x163)](fmtPct,_0x48ef4b));const _0x1474d0=_0x46b7ea[_0x14b964(0x165)](_0x118348*0.125,_0x46b7ea[_0x14b964(0x169)](0x1,_0x46b7ea[_0x14b964(0x1a9)](_0x34394a+0.2,0.125)));setText(_0x46b7ea[_0x14b964(0x1cb)],fmtPct(_0x1474d0));const _0x4bbef8=_0x310a73*(0x1+_0x20881e)+_0x4c4462,_0x4031cd=_0x46b7ea[_0x14b964(0x168)]((_0x310a73+_0x25b405/0x2)*1.05,_0x46b7ea[_0x14b964(0x1af)](0x1,_0x20881e))+_0x4c4462,_0x32ab81=_0x46b7ea[_0x14b964(0x168)](_0x4bbef8,0x1+_0x5ed360)+_0x28397c,_0x3bf2eb=_0x46b7ea['mrCuz'](_0x46b7ea['qOlPd'](_0x4031cd,_0x46b7ea[_0x14b964(0x1be)](0x1,_0x5ed360)),_0x28397c),_0x2c361b=_0x46b7ea['mrCuz'](_0x32ab81,_0x46b7ea['jhcIz'](_0x3bf2eb-_0x32ab81,_0x12c75c)),_0x40fd80=_0x4eeb1*_0x46b7ea[_0x14b964(0x1b6)](0x1,_0x5ed360)*_0x46b7ea['wbLaQ'](_0x310a73*(0x1+_0x46b7ea[_0x14b964(0x1a9)](0.05,_0x12c75c)),_0x46b7ea['QEEhU'](_0x46b7ea[_0x14b964(0x168)](1.05,_0x25b405/0x2),_0x12c75c)),_0x40ba4e=_0x46b7ea[_0x14b964(0x194)](_0x2c361b,0x0)?_0x46b7ea[_0x14b964(0x1ba)](_0x40fd80,_0x2c361b):0x0;_0x46b7ea[_0x14b964(0x185)](setText,_0x14b964(0x1bc),fmtPct(_0x40ba4e));const _0x5b129a=_0x406e09*_0x46b7ea['nMJYe'](0x1,_0x5ed360),_0x1bac13=_0x2c361b!==0x0?_0x46b7ea[_0x14b964(0x1d1)](_0x5b129a,_0x2c361b):0x0;_0x46b7ea[_0x14b964(0x1c4)](setText,_0x46b7ea[_0x14b964(0x1ce)],fmtPct(_0x1bac13));const _0x3139b3=_0x46b7ea[_0x14b964(0x1a9)](_0x46b7ea[_0x14b964(0x1bf)](_0x46b7ea[_0x14b964(0x189)](_0x3c8705,0x1+_0x20881e),_0x46b7ea['wbLaQ'](0x1,_0x5ed360)),0x1+0.05*_0x12c75c),_0x5ecb39=_0x46b7ea[_0x14b964(0x16c)](_0x2c361b,0x0)?_0x46b7ea[_0x14b964(0x1ba)](_0x3139b3,_0x2c361b):0x0;_0x46b7ea[_0x14b964(0x1d0)](setText,_0x14b964(0x16f),_0x46b7ea[_0x14b964(0x199)](fmtPct,_0x5ecb39));const _0xd303af=_0x46b7ea['ayMUF'](_0x2c361b,0x0)?_0x540b70/_0x2c361b:0x0;_0x46b7ea['weDIf'](setText,_0x46b7ea[_0x14b964(0x1ad)],_0x46b7ea[_0x14b964(0x19d)](fmtPct,_0xd303af));const _0x6daaab=_0x46b7ea['OdTLR'](_0x3215b3,_0x46b7ea['iGufu'](_0x46b7ea[_0x14b964(0x1ae)](_0x310a73,0x1+_0x20881e)*_0x46b7ea[_0x14b964(0x18e)](0x1,_0x46b7ea[_0x14b964(0x1d3)](0.05,_0x12c75c))+_0x4c4462,_0x46b7ea[_0x14b964(0x179)](_0x46b7ea[_0x14b964(0x179)](1.05*_0x12c75c,_0x46b7ea['LeBzq'](_0x25b405,0x2)),_0x46b7ea['YrYcB'](0x1,_0x20881e)))),_0x3d87c2=_0x46b7ea[_0x14b964(0x1a4)](_0x2c361b,0x0)?_0x46b7ea[_0x14b964(0x198)](_0x6daaab,_0x2c361b):0x0;setText(_0x14b964(0x1c0),_0x46b7ea[_0x14b964(0x1cf)](fmtPct,_0x3d87c2));const _0x532687=_0x46b7ea['MFOcx'](_0x1cb3ca*(0x1+_0x20881e)*_0x46b7ea[_0x14b964(0x1c7)](0x1,_0x5ed360),0.5+_0x46b7ea[_0x14b964(0x1c8)](0.55,_0x12c75c)),_0x43aad5=_0x2c361b!==0x0?_0x532687/_0x2c361b:0x0;setText(_0x14b964(0x1c1),fmtPct(_0x43aad5));const _0x493d5f=_0x1e66a0*_0x46b7ea[_0x14b964(0x1b5)](_0x3bf2eb,_0x32ab81),_0x30f8c8=_0x46b7ea[_0x14b964(0x18d)](_0x2c361b,0x0)?_0x493d5f/_0x2c361b:0x0;setText('m96',_0x46b7ea[_0x14b964(0x19d)](fmtPct,_0x30f8c8));}calcAll();
+(function(){var h=window.location.hostname;if(h&&h!=='aion-2-calc.vercel.app'&&h!=='www.aion2calc.click'&&h!=='aion2calc.click'&&h!=='aion2trade.asia'&&h!=='www.aion2trade.asia'&&h!=='localhost'&&h!=='127.0.0.1'){document.body.innerHTML='<div style="text-align:center;padding:80px 20px;color:#ffd700;background:#1a1a2e;min-height:100vh;font-family:sans-serif"><h2>⚠️ 请在官方网址访问</h2><p style="color:#b0b0d0;margin-top:16px">aion2calc.click</p></div>';return;}})();
+const STORAGE_KEY = 'aion2_presets';
+
+const INPUT_IDS = [
+  'f13','f14','f15','f16','f17',
+  'l13','l13a','l13b','l13c','l13d','l13e','l14','l14b','l15','l16','l17','l18','l21','l22','l23',
+  'l27','l27b','l28','l29','l30','l33','l37','l40','l49','l58','l67','l77','l87','l96'
+];
+
+function getPresets() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  } catch(e) {
+    return [];
+  }
+}
+
+function savePresets(presets) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(presets));
+  } catch(e) {
+    alert('保存失败，浏览器存储空间不足，请清理旧角色后重试');
+  }
+}
+
+function savePreset() {
+  var nameInput = document.getElementById('saveName');
+  var name = nameInput.value.trim();
+  if (!name) {
+    alert('请输入角色名称');
+    return;
+  }
+
+  var data = {};
+  for (var i = 0; i < INPUT_IDS.length; i++) {
+    var el = document.getElementById(INPUT_IDS[i]);
+    if (el) data[INPUT_IDS[i]] = el.value;
+  }
+
+  var presets = getPresets();
+  presets.push({
+    name: name,
+    data: data,
+    time: new Date().toLocaleString('zh-CN')
+  });
+
+  savePresets(presets);
+  nameInput.value = '';
+  renderPresetList();
+}
+
+function loadPreset(index) {
+  var presets = getPresets();
+  if (index < 0 || index >= presets.length) return;
+
+  var data = presets[index].data;
+  for (var i = 0; i < INPUT_IDS.length; i++) {
+    var el = document.getElementById(INPUT_IDS[i]);
+    if (el && data[INPUT_IDS[i]] !== undefined) {
+      el.value = data[INPUT_IDS[i]];
+    }
+  }
+
+  if (typeof calcAll === 'function') calcAll();
+}
+
+function deletePreset(index) {
+  if (!confirm('确定删除该角色？')) return;
+
+  var presets = getPresets();
+  presets.splice(index, 1);
+  savePresets(presets);
+  renderPresetList();
+}
+
+function renderPresetList() {
+  var list = document.getElementById('presetList');
+  if (!list) return;
+
+  var presets = getPresets();
+  if (presets.length === 0) {
+    list.innerHTML = '<div class="preset-empty">暂无保存的角色</div>';
+    return;
+  }
+
+  var html = '';
+  for (var i = 0; i < presets.length; i++) {
+    html += '<div class="preset-item">';
+    html += '<div class="preset-info">';
+    html += '<div class="preset-name">📋 ' + escapeHtml(presets[i].name) + '</div>';
+    html += '<div class="preset-time">' + escapeHtml(presets[i].time) + '</div>';
+    html += '</div>';
+    html += '<button class="btn-load" onclick="loadPreset(' + i + ')">加载</button>';
+    html += '<button class="btn-delete" onclick="deletePreset(' + i + ')">删除</button>';
+    html += '</div>';
+  }
+  list.innerHTML = html;
+}
+
+function escapeHtml(str) {
+  var div = document.createElement('div');
+  div.appendChild(document.createTextNode(str));
+  return div.innerHTML;
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  renderPresetList();
+});
+
+(function() {
+  var _orig = window.calcAll;
+  if (typeof _orig === 'function') {
+    window.calcAll = function() {
+      _orig();
+      // 统一方向乘区（含侧面盲区）：M = 1 + (r前 + r后)*F + r后*B + r前*A
+      var l13a = parseFloat(document.getElementById('l13a').value) / 100;
+      var l13b = parseFloat(document.getElementById('l13b').value) / 100;
+      var l13c = parseFloat(document.getElementById('l13c').value) / 100;
+      var l13d = parseFloat(document.getElementById('l13d').value) / 100;
+      var l13e = parseFloat(document.getElementById('l13e').value) / 100;
+      var l27b = parseFloat(document.getElementById('l27b').value) / 100;
+      var l28 = parseFloat(document.getElementById('l28').value) / 100;
+      var l29 = parseFloat(document.getElementById('l29').value) / 100;
+
+      var baseFB = isNaN(l13a) ? 0 : Math.max(0, l13a);
+      var baseBack = isNaN(l13b) ? 0 : Math.max(0, l13b);
+      var baseFront = isNaN(l13c) ? 0 : Math.max(0, l13c);
+      var rawBackRate = isNaN(l13d) ? 0 : Math.max(0, Math.min(1, l13d));
+      var rawFrontRate = isNaN(l13e) ? 0 : Math.max(0, Math.min(1, l13e));
+      var rawSum = rawBackRate + rawFrontRate;
+
+      var rBack = rawBackRate;
+      var rFront = rawFrontRate;
+      var sideEl = document.getElementById('l13f');
+      var sideNoteEl = document.getElementById('sideRateNote');
+
+      if (rawSum > 1) {
+        rBack = rawBackRate / rawSum;
+        rFront = rawFrontRate / rawSum;
+        if (sideEl) {
+          sideEl.value = '0.0';
+          sideEl.style.borderColor = '#ff6b6b';
+          sideEl.style.color = '#ff9a5a';
+        }
+        if (sideNoteEl) {
+          sideNoteEl.style.color = '#ff9a5a';
+          sideNoteEl.textContent = '⚠️ 打背率 + 打头率 = ' + (rawSum * 100).toFixed(1) + '%（超过100%，已按比例折算，请调整）';
+        }
+      } else {
+        var rSide = 1 - rawSum;
+        if (sideEl) {
+          sideEl.value = (rSide * 100).toFixed(1);
+          sideEl.style.borderColor = '#4a7a4a';
+          sideEl.style.color = '#7dff7d';
+        }
+        if (sideNoteEl) {
+          sideNoteEl.style.color = '#707090';
+          sideNoteEl.textContent = '自动计算：100% - 打背率 - 打头率｜有效前后覆盖率：' + (rawSum * 100).toFixed(1) + '%（侧面不吃增幅）';
+        }
+      }
+
+      var rEff = rBack + rFront;
+      var dirMult = 1 + rEff * baseFB + rBack * baseBack + rFront * baseFront;
+
+      if (!isNaN(l27b)) {
+        var m27b = (l27b * rEff) / dirMult;
+        document.getElementById('m27b').textContent = (m27b * 100).toFixed(4) + '%';
+      }
+      if (!isNaN(l28)) {
+        var m28 = (l28 * rBack) / dirMult;
+        document.getElementById('m28').textContent = (m28 * 100).toFixed(4) + '%';
+      }
+      if (!isNaN(l29)) {
+        var m29 = (l29 * rFront) / dirMult;
+        document.getElementById('m29').textContent = (m29 * 100).toFixed(4) + '%';
+      }
+
+      // 修正：强击支持自定义Boss抵抗，并对有效强击概率做 [0%, 100%] 截断
+      var l14 = parseFloat(document.getElementById('l14').value) / 100;
+      var l14bEl = document.getElementById('l14b');
+      var l14b = l14bEl ? parseFloat(l14bEl.value) / 100 : 0.3;
+      var l30 = parseFloat(document.getElementById('l30').value) / 100;
+      if (!isNaN(l14) && !isNaN(l14b) && !isNaN(l30)) {
+        var p0 = Math.max(0, Math.min(1, l14 - l14b));
+        var p1 = Math.max(0, Math.min(1, l14 + l30 - l14b));
+        var m30 = (p1 - p0) / (1 + p0);
+        document.getElementById('m30').textContent = (m30 * 100).toFixed(4) + '%';
+      }
+    };
+    window.calcAll();
+  }
+})();
+
+</script>
+</body>
+</html>
