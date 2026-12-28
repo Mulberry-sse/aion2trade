@@ -76,16 +76,15 @@
   .ghct svg{width:16px; height:16px; fill:currentColor; color:#6b7280; transition:color .3s;}
   .ghbtn:hover .ghct svg{color:#fde047;}
   .ghn{font-variant-numeric:tabular-nums; letter-spacing:.05em;}
-  /* From Uiverse.io by vaibhavchandranv - https://uiverse.io/vaibhavchandranv/serious-mule-45
-     MIT License, Copyright (c) vaibhavchandranv (vaibhav chandra)
-     頂欄 GitHub Star 按鈕: 黑底膠囊, hover 放大, 星星旋轉變黃並帶光暈 */
-  #ghstar{border-radius:100px; font-weight:700; overflow:visible; transition:all .5s ease;}
-  #ghstar:hover{background:#000; box-shadow:0 1px 2px rgba(0,0,0,.4); scale:1.1;}
-  #ghstar:active{scale:1;}
-  #ghstar .gtxt{transition:all 1s ease;}
-  #ghstar:hover .gtxt{filter:drop-shadow(0 0 5px rgba(255,255,255,.2)) drop-shadow(0 0 10px rgba(255,255,255,.4));}
-  #ghstar .gstar{display:inline-block; width:18px; height:18px; fill:currentColor; transition:all 1s ease;}
-  #ghstar:hover .gstar{fill:#ffff00; scale:1.1; rotate:360deg; filter:drop-shadow(0 0 5px rgba(255,208,0,.8)) drop-shadow(0 0 10px rgba(255,208,0,.6));}
+  /* From Uiverse.io by EcheverriaJesus - https://uiverse.io/EcheverriaJesus/kind-badger-70
+     MIT License, Copyright (c) EcheverriaJesus (Jesus)
+     頂欄 GitHub 按鈕: 描線圖標, hover 放大變藍, 上方彈出白色 "GitHub" 提示框 */
+  #ghstar{position:relative; display:inline-flex; align-items:center; margin-left:10px; vertical-align:middle; color:var(--txt); text-decoration:none;}
+  #ghstar .ghb{display:inline-flex; align-items:center; justify-content:center; padding:4px; background:transparent; border:0; cursor:pointer; color:inherit;}
+  #ghstar .ghic{width:26px; height:26px; stroke:currentColor; transition:transform .2s, stroke .2s;}
+  #ghstar:hover .ghic{transform:scale(1.25); stroke:#3b82f6;}
+  #ghstar .ghtip{position:absolute; top:-56px; left:50%; transform:translateX(-50%) scale(0); transform-origin:left center; z-index:20; padding:8px 12px; border-radius:8px; border:1px solid #d1d5db; background:#fff; color:#111827; font-size:14px; font-weight:700; white-space:nowrap; box-shadow:0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1); transition:all .3s ease-in-out; pointer-events:none;}
+  #ghstar:hover .ghtip{transform:translateX(-50%) scale(1);}
   #craftbar{display:flex; flex-direction:column; gap:6px;}
   #qqbar{display:flex;align-items:center;justify-content:center;gap:6px;background:#141c2b;border:1px solid #2a3a55;border-radius:10px;padding:9px 10px;font-size:12.5px;color:var(--txt);cursor:pointer;user-select:none;}
   #qqbar:hover{border-color:var(--blue);}
@@ -620,7 +619,7 @@
   頂欄星空背景圖層, 樣式見 <style> 內 tsky 區塊 -->
   <div class="tsky" aria-hidden="true"><div class="tsky1"></div><div class="tsky2"></div><div class="tsky3"></div></div>
   <div class="hdrrow">
-  <div class="title"><img class="hdrlogo" src="/logo_wordmark.png?v=2" alt="Aion2trade"><span id="apptitle" style="display:none">Aion2 交易行行情</span><span id="feedst"></span><span id="salesst"></span><span id="stline"><span id="vst"></span><small id="lastupd"></small><small id="updhint" data-l="upd30">約每1分鐘更新基納看板 · 每15分鐘左右更新交易行看板</small></span><a id="ghstar" class="ghbtn" href="https://github.com/Mulberry-sse/aion2trade" target="_blank" rel="noopener" title="開源項目, 給個 Star 支持一下"><span class="gtxt" data-l="ghstar_t">在 GitHub 上 Star</span><svg class="gstar" aria-hidden="true" fill="currentColor" viewBox="0 0 47.94 47.94" xmlns="http://www.w3.org/2000/svg"><path d="M26.285,2.486l5.407,10.956c0.376,0.762,1.103,1.29,1.944,1.412l12.091,1.757c2.118,0.308,2.963,2.91,1.431,4.403l-8.749,8.528c-0.608,0.593-0.886,1.448-0.742,2.285l2.065,12.042c0.362,2.109-1.852,3.717-3.746,2.722l-10.814-5.685c-0.752-0.395-1.651-0.395-2.403,0l-10.814,5.685c-1.894,0.996-4.108-0.613-3.746-2.722l2.065-12.042c0.144-0.837-0.134-1.692-0.742-2.285l-8.749-8.528c-1.532-1.494-0.687-4.096,1.431-4.403l12.091-1.757c0.841-0.122,1.568-0.65,1.944-1.412l5.407-10.956C22.602,0.567,25.338,0.567,26.285,2.486z"></path></svg><span class="ghct"><svg viewBox="0 0 24 24" aria-hidden="true"><path clip-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006 5.404.434c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.434 2.082-5.005Z" fill-rule="evenodd"></path></svg><span id="ghstarn" class="ghn">6</span></span></a><span id="titlebrk" aria-hidden="true"></span></div>
+  <div class="title"><img class="hdrlogo" src="/logo_wordmark.png?v=2" alt="Aion2trade"><span id="apptitle" style="display:none">Aion2 交易行行情</span><span id="feedst"></span><span id="salesst"></span><span id="stline"><span id="vst"></span><small id="lastupd"></small><small id="updhint" data-l="upd30">約每1分鐘更新基納看板 · 每15分鐘左右更新交易行看板</small></span><a id="ghstar" href="https://github.com/Mulberry-sse/aion2trade" target="_blank" rel="noopener" title="開源項目, 給個 Star 支持一下"><button type="button" class="ghb" aria-label="GitHub"><svg class="ghic" stroke-linejoin="round" stroke-linecap="round" stroke-width="2" stroke="currentColor" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg></button><span class="ghtip">GitHub</span><span id="ghstarn" hidden>6</span></a><span id="titlebrk" aria-hidden="true"></span></div>
   <div class="controls">
     <div class="grp" id="wmgrp"><button id="wmbtn70" data-sid="70" data-l="mkt70"></button><button id="wmbtn60" data-sid="60" data-l="mkt60"></button><button id="wmbtn80" data-sid="80" data-l="mkt80b"></button><button id="wmbtn90" data-sid="90" data-l="mkt90b"></button></div>
     <div class="grp" id="mkttype" title="切換下方區服下拉的市場類型"><button data-m="ah" data-l="mt_ah"></button><button data-m="exch" data-l="mt_exch"></button></div>
