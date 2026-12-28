@@ -33,10 +33,12 @@ h1 .hlogo { height: 30px; width: auto; vertical-align: -5px; margin-right: 8px; 
 #panel-aion .form-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
 #panel-aion .form-row label { min-width: 160px; font-size: 14px; color: #9aa5b8; }
 #panel-aion .form-row .note { font-size: 12px; color: #9aa5b8; margin-left: 8px; }
-/* From Uiverse.io by Rodrypaladin - https://uiverse.io/Rodrypaladin/bitter-cobra-27
-   MIT License, Copyright (c) Rodrypaladin (David Rodríguez) */
-#panel-aion input[type="number"] { width: 120px; padding: 6px 10px; border: 4px solid transparent; border-radius: 6px; background: linear-gradient(#0e1d33,#0e1d33) padding-box, linear-gradient(to right bottom,#e300ff,#ff00aa,#ff5956,#ffb900,#fffe00) border-box; color: #dfe6f1; font-size: 14px; text-align: right; transition: all 0.2s; }
-#panel-aion input[type="number"]:focus { outline: none; }
+/* From Uiverse.io by cohencoo - https://uiverse.io/cohencoo/proud-husky-84
+   MIT License, Copyright (c) cohencoo (Cohen)
+    adaptation: 懸浮外環改用粗線條彩虹漸層 (3px), offset 間距以透明 border + 三層背景實現;
+   間距底色 = 卡片底 #030712, focus 時間距 3px→5px、底色變亮 */
+#panel-aion input[type="number"] { width: 120px; padding: 5px 9px; height: 38px; border: 6px solid transparent; border-radius: 10px; background-image: linear-gradient(#0e1d33,#0e1d33), linear-gradient(#030712,#030712), linear-gradient(to right bottom,#e300ff,#ff00aa,#ff5956,#ffb900,#fffe00); background-origin: padding-box, border-box, border-box; background-clip: padding-box, border-box, border-box; background-size: 100% 100%, calc(100% - 6px) calc(100% - 6px), auto; background-position: center; background-repeat: no-repeat; color: #dfe6f1; font-size: 14px; text-align: right; transition: border-width 0.25s, background-image 0.25s; }
+#panel-aion input[type="number"]:focus { outline: none; border-width: 8px; background-image: linear-gradient(#182a47,#182a47), linear-gradient(#030712,#030712), linear-gradient(to right bottom,#e300ff,#ff00aa,#ff5956,#ffb900,#fffe00); }
 #panel-aion input.yellow { color: #f7b731; font-weight: bold; }
 #panel-aion input.result { color: #4cb877; font-weight: bold; pointer-events: none; }
 #panel-aion .pct-suffix { color: #9aa5b8; font-weight: bold; font-size: 14px; margin-left: 4px; }
@@ -75,8 +77,8 @@ h1 .hlogo { height: 30px; width: auto; vertical-align: -5px; margin-right: 8px; 
 #panel-qiangji .form-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
 #panel-qiangji .form-row label { min-width: 170px; font-size: 14px; color: #9aa5b8; }
 #panel-qiangji .form-row .note { font-size: 12px; color: #9aa5b8; flex-basis: 100%; margin-left: 0; }
-#panel-qiangji input[type="number"] { width: 120px; padding: 6px 10px; border: 4px solid transparent; border-radius: 6px; background: linear-gradient(#0e1d33,#0e1d33) padding-box, linear-gradient(to right bottom,#e300ff,#ff00aa,#ff5956,#ffb900,#fffe00) border-box; color: #dfe6f1; font-size: 14px; text-align: right; transition: all 0.2s; }
-#panel-qiangji input[type="number"]:focus { outline: none; }
+#panel-qiangji input[type="number"] { width: 120px; padding: 5px 9px; height: 38px; border: 6px solid transparent; border-radius: 10px; background-image: linear-gradient(#0e1d33,#0e1d33), linear-gradient(#030712,#030712), linear-gradient(to right bottom,#e300ff,#ff00aa,#ff5956,#ffb900,#fffe00); background-origin: padding-box, border-box, border-box; background-clip: padding-box, border-box, border-box; background-size: 100% 100%, calc(100% - 6px) calc(100% - 6px), auto; background-position: center; background-repeat: no-repeat; color: #dfe6f1; font-size: 14px; text-align: right; transition: border-width 0.25s, background-image 0.25s; }
+#panel-qiangji input[type="number"]:focus { outline: none; border-width: 8px; background-image: linear-gradient(#182a47,#182a47), linear-gradient(#030712,#030712), linear-gradient(to right bottom,#e300ff,#ff00aa,#ff5956,#ffb900,#fffe00); }
 #panel-qiangji input.yellow { color: #f7b731; font-weight: bold; }
 #panel-qiangji input.center { text-align: center; }
 #panel-qiangji input:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -94,11 +96,14 @@ h1 .hlogo { height: 30px; width: auto; vertical-align: -5px; margin-right: 8px; 
 #panel-qiangji .skill-info { font-size: 12px; color: #9aa5b8; line-height: 1.8; padding: 10px 12px; background: #0e1d33; border-radius: 8px; border-left: 3px solid #4a3a6e; margin-bottom: 12px; }
 #panel-qiangji .skill-info .skill-name { color: #dfe6f1; font-weight: bold; }
 #panel-qiangji .skill-info .empty { color: #4d5972; }
-#panel-qiangji .cover-input { width: 52px; padding: 2px 6px; background: linear-gradient(#0e1d33,#0e1d33) padding-box, linear-gradient(to right bottom,#e300ff,#ff00aa,#ff5956,#ffb900,#fffe00) border-box; border: 4px solid transparent; border-radius: 4px; color: #dfe6f1; font-size: 12px; text-align: center; }
-#panel-qiangji .cover-input:focus { outline: none; }
+#panel-qiangji .cover-input { width: 52px; padding: 2px 5px; background-image: linear-gradient(#0e1d33,#0e1d33), linear-gradient(#030712,#030712), linear-gradient(to right bottom,#e300ff,#ff00aa,#ff5956,#ffb900,#fffe00); background-origin: padding-box, border-box, border-box; background-clip: padding-box, border-box, border-box; background-size: 100% 100%, calc(100% - 6px) calc(100% - 6px), auto; background-position: center; background-repeat: no-repeat; border: 6px solid transparent; border-radius: 8px; color: #dfe6f1; font-size: 12px; text-align: center; transition: border-width 0.25s, background-image 0.25s; }
+#panel-qiangji .cover-input:focus { outline: none; border-width: 8px; background-image: linear-gradient(#182a47,#182a47), linear-gradient(#030712,#030712), linear-gradient(to right bottom,#e300ff,#ff00aa,#ff5956,#ffb900,#fffe00); }
 /* Uiverse input placeholder slide animation */
 input::placeholder { transition: all 0.5s ease-in, transform 0.2s ease-in 0.6s; }
 input:focus::placeholder { padding-left: 165px; transform: translateY(-50px); }
+/* proud-husky 樣式套用到 text 輸入框 (#saveName / #l13f), credit 見上方 input 區塊 */
+#saveName, #l13f { height: 38px; border: 6px solid transparent; border-radius: 10px; background-image: linear-gradient(#0e1d33,#0e1d33), linear-gradient(#030712,#030712), linear-gradient(to right bottom,#e300ff,#ff00aa,#ff5956,#ffb900,#fffe00); background-origin: padding-box, border-box, border-box; background-clip: padding-box, border-box, border-box; background-size: 100% 100%, calc(100% - 6px) calc(100% - 6px), auto; background-position: center; background-repeat: no-repeat; transition: border-width 0.25s, background-image 0.25s; }
+#saveName:focus, #l13f:focus { outline: none; border-width: 8px; background-image: linear-gradient(#182a47,#182a47), linear-gradient(#030712,#030712), linear-gradient(to right bottom,#e300ff,#ff00aa,#ff5956,#ffb900,#fffe00); }
 #panel-qiangji .composite-result { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #0e1d33; border-radius: 8px; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
 #panel-qiangji .composite-result .clabel { font-size: 14px; color: #dfe6f1; font-weight: bold; }
 #panel-qiangji .composite-result .cvalue { font-size: 16px; color: #4cb877; font-weight: bold; }
@@ -194,7 +199,7 @@ input:focus::placeholder { padding-left: 165px; transform: translateY(-50px); }
     <div class="save-section" style="max-width:1400px;margin:20px auto;background:linear-gradient(#030712,#030712) padding-box,linear-gradient(90deg,#2dd4bf,#3b82f6,#a855f7) border-box;border-radius:12px;padding:20px;border:1px solid transparent">
       <h3 style="color:#dfe6f1;font-size:18px;margin-bottom:16px;padding-bottom:8px;border-bottom:2px solid #f7b731">💾 角色管理</h3>
       <div class="save-controls" style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
-        <input type="text" id="saveName" class="save-name-input" placeholder="角色名称（如：杀星1）" maxlength="20" style="flex:1;min-width:200px;padding:8px 12px;border:4px solid transparent;border-radius:6px;background:linear-gradient(#0e1d33,#0e1d33) padding-box,linear-gradient(to right bottom,#e300ff,#ff00aa,#ff5956,#ffb900,#fffe00) border-box;color:#dfe6f1;font-size:14px">
+        <input type="text" id="saveName" class="save-name-input" placeholder="角色名称（如：杀星1）" maxlength="20" style="flex:1;min-width:200px;padding:5px 12px;color:#dfe6f1;font-size:14px">
         <button class="btn-save" onclick="savePreset()" style="padding:8px 20px;background:#f7b731;color:#0b0f17;border:none;border-radius:6px;font-size:14px;font-weight:bold;cursor:pointer">💾 保存</button>
       </div>
       <div class="preset-list" id="presetList" style="display:flex;flex-wrap:wrap;gap:10px">
@@ -281,7 +286,7 @@ input:focus::placeholder { padding-left: 165px; transform: translateY(-50px); }
         </div>
         <div class="form-row">
           <label>侧面占比</label>
-          <span class="pct-wrap"><input type="text" id="l13f" class="result" value="15.0" readonly style="width:120px;padding:6px 10px;border:4px solid transparent;border-radius:6px;text-align:right;font-size:14px;background:linear-gradient(#0e1d33,#0e1d33) padding-box,linear-gradient(to right bottom,#e300ff,#ff00aa,#ff5956,#ffb900,#fffe00) border-box"><span class="pct-suffix" style="color:#4cb877">%</span></span>
+          <span class="pct-wrap"><input type="text" id="l13f" class="result" value="15.0" readonly style="width:120px;padding:5px 9px;text-align:right;font-size:14px"><span class="pct-suffix" style="color:#4cb877">%</span></span>
           <span class="note" id="sideRateNote">自动计算：100% - 打背率 - 打头率（侧面不吃前/后/前后方增幅）</span>
         </div>
         <div class="form-row">
