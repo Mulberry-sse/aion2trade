@@ -27,7 +27,11 @@ h1 .hlogo { height: 30px; width: auto; vertical-align: -5px; margin-right: 8px; 
 #panel-aion .container { max-width: 1400px; margin: 0 auto; }
 #panel-aion .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 @media (max-width: 1000px) { #panel-aion .main-grid { grid-template-columns: 1fr; } }
-#panel-aion .card { background: linear-gradient(#030712,#030712) padding-box, linear-gradient(90deg,#2dd4bf,#3b82f6,#a855f7) border-box; border-radius: 12px; padding: 20px; border: 1px solid transparent; }
+/* From Uiverse.io by csozidev - https://uiverse.io/csozidev/bad-chipmunk-3
+   MIT License, Copyright (c) csozidev (Csőke Zalán)
+   adaptation: 卡片漸層邊框改 137deg 粉→青, hover 時粉色光暈加強; 內底保持 #030712 */
+#panel-aion .card { background: linear-gradient(#030712,#030712) padding-box, linear-gradient(137deg,#ff00b3,#00d4ff) border-box; border-radius: 12px; padding: 20px; border: 2px solid transparent; filter: drop-shadow(0 0 30px rgba(209,38,197,0.5)); transition: filter 0.3s ease; }
+#panel-aion .card:hover { filter: drop-shadow(0 0 30px rgba(209,38,197,1)); }
 #panel-aion .card h2 { color: #dfe6f1; font-size: 18px; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid #f7b731; }
 #panel-aion .card h3 { color: #dfe6f1; font-size: 15px; margin: 16px 0 10px; }
 #panel-aion .form-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
@@ -72,7 +76,8 @@ h1 .hlogo { height: 30px; width: auto; vertical-align: -5px; margin-right: 8px; 
 #panel-qiangji .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
 @media (max-width: 900px) { #panel-qiangji .main-grid { grid-template-columns: 1fr; } }
 #panel-qiangji .col { display: flex; flex-direction: column; gap: 20px; }
-#panel-qiangji .card { background: linear-gradient(#030712,#030712) padding-box, linear-gradient(90deg,#2dd4bf,#3b82f6,#a855f7) border-box; border-radius: 12px; padding: 20px; border: 1px solid transparent; }
+#panel-qiangji .card { background: linear-gradient(#030712,#030712) padding-box, linear-gradient(137deg,#ff00b3,#00d4ff) border-box; border-radius: 12px; padding: 20px; border: 2px solid transparent; filter: drop-shadow(0 0 30px rgba(209,38,197,0.5)); transition: filter 0.3s ease; }
+#panel-qiangji .card:hover { filter: drop-shadow(0 0 30px rgba(209,38,197,1)); }
 #panel-qiangji .card h2 { color: #dfe6f1; font-size: 18px; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid #f7b731; }
 #panel-qiangji .form-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
 #panel-qiangji .form-row label { min-width: 170px; font-size: 14px; color: #9aa5b8; }
