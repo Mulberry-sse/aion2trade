@@ -1233,6 +1233,13 @@ async function checkUpdate(manual){
   const meta = await fetchUpdMeta();
   if (!meta){ if (st && manual) st.innerHTML = esc(tr("upd_cur")) + ": <b>" + esc(cur) + "</b> ・ " + esc(tr("upd_fail")); return; }
   UPD = vcmp(meta.version, cur) > 0 ? meta : null;
+  /* 開機自動更新: 直接下載→重啟, 不用點按钮。必须放在 !st 檢查之前 —
+     開機時設定面板还没渲染, updstat 不存在。
+     護欄: 同一目標版本只自動追一次 (upd_done), 防止下載到舊檔時無限重啟迴圈。 */
+  if (UPD && manual === false){
+    let done = ""; try{ done = localStorage.getItem("upd_done") || ""; }catch(e){}
+    if (done !== UPD.version){ doUpgrade(); return; }
+  }
   if (!st) return;
   if (!UPD){ st.innerHTML = esc(tr("upd_cur")) + ": <b>" + esc(cur) + "</b> ・ " + esc(tr("upd_latest")); return; }
   st.innerHTML = esc(tr("upd_found")) + " <b>v" + esc(UPD.version) + "</b>（目前 v" + esc(cur) + "）" +
@@ -1244,12 +1251,18 @@ async function checkUpdate(manual){
 function doUpgrade(){
   const st = $("updstat");
   if (st) st.textContent = tr("upd_down");
+  try{ localStorage.setItem("upd_try", UPD ? UPD.version : ""); }catch(e){}
   tauriIpc("apply_update", {url: UPD.url}).catch(() => {});
 }
+let updRestarting = false;
 function updStage(s){
   if (s === "ready"){
     const st = $("updstat");
     if (st) st.textContent = tr("upd_ready");
+    /* 彈窗頁也收得到 upd 事件 — 只讓主窗口重啟, 否則會生出兩份新進程 */
+    if (POPMODE || updRestarting) return;
+    updRestarting = true;
+    try{ localStorage.setItem("upd_done", localStorage.getItem("upd_try") || ""); }catch(e){}
     tauriIpc("restart_app").catch(() => {});
   } else if (typeof s === "string" && s.startsWith("error:")){
     const st = $("updstat");
