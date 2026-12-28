@@ -580,6 +580,7 @@ body.mini .mndots{top:10px; right:12px}
     <button class="toolbtn" id="brktool"><img class="tico" src="/ui_icons/weapon.png?v=2" alt=""><span data-i18n="tool_brk">突7模擬器</span></button>
     <button class="toolbtn" id="feetool"><img class="tico" src="/ui_icons/coins.png?v=2" alt=""><span data-i18n="tool_fee">手續費計算機</span></button>
     <button class="toolbtn" id="arctool"><img class="tico" src="/ui_icons/arc_inc.png?v=3" alt=""><span data-i18n="tool_arc">主神祈願模擬器</span></button>
+    <button class="toolbtn" id="calctool"><img class="tico" src="/a2/svg/forecast.svg" alt=""><span data-i18n="tool_calc">屬性收益計算器</span></button>
   </div>
   <div style="display:flex;gap:5px;margin-top:6px;">
     <button class="pgbtn" id="pgitem"><img src="/a2/svg/wiki.svg" alt="" style="width:16px;height:16px;vertical-align:-3px"><span data-i18n="pg_item">物品百科</span></button>
@@ -749,6 +750,7 @@ const TR = {
   tool_brk:{t:"突7模擬器",c:"突7模拟器",e:"+7 Simulator",k:"+7 시뮬레이터"},
   tool_fee:{t:"手續費計算機",c:"手续费计算器",e:"Fee Calc",k:"수수료 계산기"},
   tool_arc:{t:"主神祈願模擬器",c:"主神祈愿模拟器",e:"Wish Simulator",k:"소원 시뮬레이터"},
+  tool_calc:{t:"屬性收益計算器",c:"属性收益计算器",e:"Stat Calc",k:"속성 수익 계산기"},
   tool_watch:{t:"交易行行情",c:"交易行情",e:"Trade House Watch",k:"거래소 시세"},
   wk_spot:{t:"只顯點擊的物品",c:"只显点击的物品",e:"Only the clicked item",k:"클릭한 아이템만"},
   wk_focus:{t:"聚焦 ",c:"聚焦 ",e:"Focus ",k:"포커스 "},
@@ -3808,6 +3810,12 @@ function arcView(){
 }
 function authPost(u, obj){ return fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(obj)}).then(r=>r.json()); }
 $("arctool").onclick = () => openPanel("tool_arc", arcView);
+/* 屬性收益計算器: 桌面版開獨立視窗 (open_calc, 1.4.5); 瀏覽器開新分頁 */
+$("calctool").onclick = () => {
+  const u = location.origin + "/calc";
+  if (isDesktop()) tauriIpc("open_calc").catch(() => window.open(u, "_blank"));
+  else window.open(u, "_blank");
+};
 
 /* ---------- 交易行行情 (watch): 桌面版专用。引擎 emit "watch" → 拉全量快照重绘;
    显示逻辑对齐 C# WatchForm (聚焦/全部两种模式 + 偏离% + 千分位截断) ---------- */
