@@ -27,7 +27,7 @@ h1 .hlogo { height: 30px; width: auto; vertical-align: -5px; margin-right: 8px; 
 #panel-aion .container { max-width: 1400px; margin: 0 auto; }
 #panel-aion .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 @media (max-width: 1000px) { #panel-aion .main-grid { grid-template-columns: 1fr; } }
-#panel-aion .card { background: #0e1d33; border-radius: 12px; padding: 20px; border: 1px solid #232d3f; }
+#panel-aion .card { background: linear-gradient(#0e1d33,#0e1d33) padding-box, linear-gradient(90deg,#2dd4bf,#3b82f6,#a855f7) border-box; border-radius: 12px; padding: 20px; border: 1px solid transparent; }
 #panel-aion .card h2 { color: #dfe6f1; font-size: 18px; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid #f7b731; }
 #panel-aion .card h3 { color: #dfe6f1; font-size: 15px; margin: 16px 0 10px; }
 #panel-aion .form-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
@@ -68,7 +68,7 @@ h1 .hlogo { height: 30px; width: auto; vertical-align: -5px; margin-right: 8px; 
 #panel-qiangji .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
 @media (max-width: 900px) { #panel-qiangji .main-grid { grid-template-columns: 1fr; } }
 #panel-qiangji .col { display: flex; flex-direction: column; gap: 20px; }
-#panel-qiangji .card { background: #0e1d33; border-radius: 12px; padding: 20px; border: 1px solid #232d3f; }
+#panel-qiangji .card { background: linear-gradient(#0e1d33,#0e1d33) padding-box, linear-gradient(90deg,#2dd4bf,#3b82f6,#a855f7) border-box; border-radius: 12px; padding: 20px; border: 1px solid transparent; }
 #panel-qiangji .card h2 { color: #dfe6f1; font-size: 18px; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid #f7b731; }
 #panel-qiangji .form-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
 #panel-qiangji .form-row label { min-width: 170px; font-size: 14px; color: #9aa5b8; }
@@ -182,7 +182,7 @@ h1 .hlogo { height: 30px; width: auto; vertical-align: -5px; margin-right: 8px; 
 
   <!-- ===== 工具一：Aion2角色属性收益计算 ===== -->
   <div class="tool-panel active" id="panel-aion">
-    <div class="save-section" style="max-width:1400px;margin:20px auto;background:#0e1d33;border-radius:12px;padding:20px;border:1px solid #232d3f">
+    <div class="save-section" style="max-width:1400px;margin:20px auto;background:linear-gradient(#0e1d33,#0e1d33) padding-box,linear-gradient(90deg,#2dd4bf,#3b82f6,#a855f7) border-box;border-radius:12px;padding:20px;border:1px solid transparent">
       <h3 style="color:#dfe6f1;font-size:18px;margin-bottom:16px;padding-bottom:8px;border-bottom:2px solid #f7b731">💾 角色管理</h3>
       <div class="save-controls" style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
         <input type="text" id="saveName" class="save-name-input" placeholder="角色名称（如：杀星1）" maxlength="20" style="flex:1;min-width:200px;padding:8px 12px;border:2px solid #232d3f;border-radius:6px;background:#0f1520;color:#dfe6f1;font-size:14px">
