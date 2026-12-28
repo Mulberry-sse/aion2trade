@@ -144,11 +144,19 @@ img{-webkit-user-drag:none; user-select:none;}
 .mksec:last-child{border-bottom:0}
 .mksech{display:flex; align-items:center; gap:6px; padding:6px 8px; font-size:12px; color:var(--tx2); cursor:pointer; user-select:none}
 .mksech:hover{color:var(--ac)}
-.mkarr{font-size:9px; display:inline-block}
+.mkarr{font-size:9px; display:inline-block; width:14px}
 .mksec.open .mkarr{transform:rotate(90deg)}
-.mko{padding:5px 8px 5px 24px; font-size:12px; color:var(--tx); cursor:pointer}
+.mko{padding:5px 8px 5px 28px; font-size:12px; color:var(--tx); cursor:pointer; display:flex; align-items:center; gap:6px}
 .mko:hover{background:var(--bg2); color:var(--ac)}
 .mknote{font-size:11px; color:var(--tx2); padding:4px 2px}
+/* 添加卡片樹状選單: 地區->種族->伺服器 */
+.mkplus{border:1px solid var(--line); background:var(--bg2); color:var(--tx2); border-radius:4px; font-size:10px; line-height:1.4; padding:0 6px; cursor:pointer; font-family:inherit; flex:none}
+.mkbrb .mknm{flex:0 0 5.5em}
+.mkplus:hover{border-color:var(--ac); color:var(--ac)}
+.mkbrh{display:flex; align-items:center; gap:6px; padding:5px 8px 5px 24px; font-size:12px; color:var(--tx); cursor:pointer; user-select:none}
+.mkbrh:hover{background:var(--bg2)}
+.mkbr.open .mkarr{transform:rotate(90deg)}
+.mkbrb .mko{padding-left:44px}
 /* 關注清單 */
 .addbox{margin-bottom:6px}
 #q{
@@ -733,6 +741,7 @@ const TR = {
   watch_note:{t:"全市場最低價",c:"全市场最低价",e:"Lowest price market-wide",k:"전 시장 최저가"},
   w_mkt_all:{t:"全市場",c:"全市场",e:"All markets",k:"전 시장"},
   w_g_srv:{t:"交易行區服",c:"交易行区服",e:"AH servers",k:"거래소 서버"},
+  w_g_krsrv:{t:"韓服區服",c:"韩服区服",e:"KR servers",k:"KR 서버"},
   ph_search:{t:"＋ 搜尋物品，加入關注…",c:"＋ 搜索物品，加入关注…",e:"+ Search items to watch",k:"+ 관심 아이템 검색…"},
   loading:{t:"載入中…",c:"加载中…",e:"Loading…",k:"불러오는 중…"},
   tool_craft:{t:"打造計算機",c:"打造计算器",e:"Crafting Calc",k:"제작 계산기"},
@@ -740,6 +749,23 @@ const TR = {
   tool_brk:{t:"突7模擬器",c:"突7模拟器",e:"+7 Simulator",k:"+7 시뮬레이터"},
   tool_fee:{t:"手續費計算機",c:"手续费计算器",e:"Fee Calc",k:"수수료 계산기"},
   tool_arc:{t:"主神祈願模擬器",c:"主神祈愿模拟器",e:"Wish Simulator",k:"소원 시뮬레이터"},
+  tool_watch:{t:"交易行行情",c:"交易行情",e:"Trade House Watch",k:"거래소 시세"},
+  wk_spot:{t:"只顯點擊的物品",c:"只显点击的物品",e:"Only the clicked item",k:"클릭한 아이템만"},
+  wk_focus:{t:"聚焦 ",c:"聚焦 ",e:"Focus ",k:"포커스 "},
+  wk_hint:{t:"點交易行物品 → 只顯那件",c:"点交易行物品 → 只显那件",e:"Click a trade-house item → show only it",k:"거래소 아이템 클릭 → 그 아이템만"},
+  wk_all:{t:"全部顯示",c:"全部显示",e:"Show all",k:"전체 표시"},
+  wk_c_item:{t:"物品",c:"物品",e:"Item",k:"아이템"},
+  wk_c_cur:{t:"當前最低",c:"当前最低",e:"Now",k:"현재 최저"},
+  wk_c_low:{t:"7天最低",c:"7天最低",e:"7d low",k:"7일 최저"},
+  wk_c_dev:{t:"偏離",c:"偏离",e:"Dev",k:"편차"},
+  wk_c_sale:{t:"在售",c:"在售",e:"Listed",k:"판매"},
+  wk_kr:{t:"韓服",c:"韩服",e:"KR",k:"한서버"},
+  wk_tw:{t:"臺服",c:"台服",e:"TW",k:"대만서버"},
+  wk_idn:{t:"已識別",c:"已识别",e:"found",k:"인식된"},
+  wk_low7:{t:"7天低價",c:"7天低价",e:"7d-low",k:"7일 최저가"},
+  wk_cnt:{t:"件",c:"件",e:"items",k:"건"},
+  wk_wait:{t:"等待識別…",c:"等待识别…",e:"Waiting…",k:"인식 대기…"},
+  wk_needapp:{t:"僅限桌面版应用 (需抓包+金鑰)",c:"仅限桌面版应用 (需抓包+密钥)",e:"Desktop app only (needs capture + keys)",k:"데스크톱 앱 전용 (캡처+키 필요)"},
   fee_intro:{t:"2% 上架費固定必扣; 世界/本地成交時再扣 20%/10%。輸入掛單賣價, 立刻算出三種管道的手續費與實到手基納; 輸入目標實收可反算要掛多少價 (反算只算世界/本地, 不含上架2%)。",c:"2% 上架费固定必扣; 世界/本地成交时再扣 20%/10%。输入挂单卖价, 立刻算出三种管道的手续费与实到手基纳; 输入目标实收可反算要挂多少价 (反算只算世界/本地, 不含上架2%)。",e:"The 2% listing fee is always deducted; world/local trades add 20%/10% on sale. Enter a listing price to instantly see fee + net kinah for all three channels; enter a target net to reverse-calculate the price (world/local only, excl. 2%).",k:"2% 등록 수수료는 필수 공제, 세계/지역 거래 시 20%/10% 추가 공제. 판매가 입력 시 3개 채널의 수수료·실수령 키나 즉시 계산; 목표 실수령 입력 시 등록가 역산 (세계/지역만, 2% 제외)."},
   fee_price:{t:"賣價",c:"卖价",e:"Price",k:"판매가"},
   fee_ph_price:{t:"輸入基納賣價",c:"输入基纳卖价",e:"Listing price",k:"판매가 입력"},
@@ -853,6 +879,7 @@ const TR = {
   k_bybig:{t:"種族・平台",c:"种族・平台",e:"Race + platform",k:"종족・플랫폼"},
   k_bysrvb:{t:"平台・區服",c:"平台・区服",e:"Platform + server",k:"플랫폼・서버"},
   k_sec_gen:{t:"基本",c:"基本",e:"Basic",k:"기본"},
+  k_sec_cross:{t:"跨地區彙總",c:"跨地区汇总",e:"Cross-region totals",k:"지역별 통합"},
   k_filter:{t:"搜尋…",c:"搜索…",e:"Search…",k:"검색…"},
   k_addcard:{t:"添加卡片",c:"添加卡片",e:"Add card",k:"카드 추가"},
   k_pick:{t:"選擇要追蹤的走勢…",c:"选择要追踪的走势…",e:"Pick a series to track…",k:"추적할 시세를 선택…"},
@@ -1166,6 +1193,17 @@ function settingsView(){
 /* ---------- 在線升級 ---------- */
 let APPV = "";
 function isDesktop(){ return !!(window.__TAURI__ && window.__TAURI__.core); }
+/* 無感模式联动: 浮窗預設 WS_EX_NOACTIVATE (點擊不搶遊戲焦点→音樂不切斷);
+   輸入框/下拉需要鍵盤時把啟用權暫時交還浮窗, 焦点離開再收回。
+   彈窗頁(pop=1)不參與 — 它自己的 exstyle 在 Rust 端已處理。 */
+const POPMODE = /(^|[?&])pop=1(&|$)/.test(location.search);
+function ovAct(on){ if (!POPMODE && isDesktop()) tauriIpc("overlay_activate", { on: on }).catch(() => {}); }
+/* 只有文字輸入才需要啟用權; 按鈕/下拉(滑鼠操作)不搶 */
+function isTextTarget(t){ return !!(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)); }
+document.addEventListener("focusin", e => { if (isTextTarget(e.target)) ovAct(true); });
+document.addEventListener("focusout", () => {
+  setTimeout(() => { if (!isTextTarget(document.activeElement)) ovAct(false); }, 0);
+});
 async function getAppV(){
   if (APPV) return APPV;
   if (!isDesktop()){ APPV = "web"; return APPV; }
@@ -1416,6 +1454,7 @@ async function loadMeta(){
   NAME = {}; MNAME = {};
   for (const it of (META.items || [])) NAME[it[0]] = it;
   for (const m of (META.markets || [])) MNAME[m.id] = m.name;
+  for (const r of ((META.krregions || []).concat(META.krxregions || []))) if (!MNAME[r.sid]) MNAME[r.sid] = r.n;
   return META;
 }
 function chgHtml(c){ return pct(c); }
@@ -1443,24 +1482,40 @@ let WATCH = [];
 /* 關注卡價格範圍: 0=全市場最低價, 否則指定 sid (世界 70/60 或具體區服) */
 let WATCH_MKT = 0;
 try{ WATCH_MKT = +localStorage.getItem("watch_mkt") || 0; }catch(e){}
-function wMktSave(){ try{ localStorage.setItem("watch_mkt", String(WATCH_MKT)); }catch(e){} }
+/* 選中區服是否韓服 (1-18 韓/臺同sid, 靠此旗標決定價格查韓服还是臺服數據) */
+let WATCH_KR = false;
+try{ WATCH_KR = localStorage.getItem("watch_mkt_kr") === "1"; }catch(e){}
+function wMktSave(){ try{ localStorage.setItem("watch_mkt", String(WATCH_MKT)); localStorage.setItem("watch_mkt_kr", WATCH_KR ? "1" : "0"); }catch(e){} }
 function wMktRender(){
   const s = $("wmkt"); if (!s || !META) return;
   const mkts = META.markets || [], regs = META.regions || [];
-  const nm = id => { const m = mkts.find(x => x.id === id); return m ? m.name : (id === 70 ? "魔族(世界)" : id === 60 ? "天族(世界)" : "#" + id); };
+  const kregs = META.krregions || [];
+  const nm = id => { const m = mkts.find(x => x.id === id); if (m) return m.name;
+    if (id === 70) return "魔族(世界)"; if (id === 60) return "天族(世界)";
+    const r = kregs.find(x => x.sid === id);
+    return r ? r.n : "#" + id; };
   s.innerHTML = `<option value="0">${esc(tr("w_mkt_all"))}</option>`
     + [70,60].map(id => `<option value="${id}">${esc(nm(id))}</option>`).join("")
     + (regs.length ? `<optgroup label="${esc(tr("w_g_srv"))}">` + regs.map(r =>
-        `<option value="${r.sid}">${r.f === "M" ? "魔· " : "天· "}${esc(r.n || r.sid)}</option>`).join("") + `</optgroup>` : "");
+        `<option value="${r.sid}">${r.f === "M" ? "魔· " : "天· "}${esc(r.n || r.sid)}</option>`).join("") + `</optgroup>` : "")
+    + (kregs.length ? `<optgroup label="${esc(tr("w_g_krsrv"))}">` + kregs.map(r =>
+        `<option value="${r.sid}" data-kr="1">${r.f === "M" ? "魔· " : "天· "}${esc(r.n || r.sid)}</option>`).join("") + `</optgroup>` : "");
   s.value = String(WATCH_MKT || 0);
+  if (WATCH_KR){   /* 同sid重複時挑韓服組那筆 (文字相同, 只差數據來源) */
+    const o = Array.from(s.options).find(x => x.value === s.value && x.dataset.kr === "1");
+    if (o) s.value = o.value, o.selected = true;
+  }
   if (s.selectedIndex < 0){ WATCH_MKT = 0; s.value = "0"; }
-  s.title = WATCH_MKT ? nm(WATCH_MKT) : tr("watch_note");
+  s.title = WATCH_MKT ? (WATCH_KR ? "韓服 · " : "") + nm(WATCH_MKT) : tr("watch_note");
   s.onchange = wMktChg;
 }
 function wMktChg(){
   WATCH_MKT = +(($("wmkt") || {}).value || 0) || 0;
+  const o = ($("wmkt") || {}).options ? $("wmkt").options[$("wmkt").selectedIndex] : null;
+  WATCH_KR = !!(o && o.dataset.kr === "1");
   wMktSave(); wMktRender();
   fillPrices().catch(() => {});
+  if (isDesktop()) tauriIpc("watch_set_server", { server: WATCH_MKT }).catch(()=>{});
 }
 
 async function fillPrices(){
@@ -1483,7 +1538,7 @@ async function fillPrices(){
   }).join("");
   let px = {};
   try{
-    const r = await j("/api/craft?keys=" + encodeURIComponent(WATCH.join(",")) + (WATCH_MKT ? "&sid=" + WATCH_MKT : ""));
+    const r = await j("/api/craft?keys=" + encodeURIComponent(WATCH.join(",")) + (WATCH_MKT ? "&sid=" + WATCH_MKT : "") + (WATCH_MKT && WATCH_KR ? "&kr=1" : ""));
     px = r.prices || {};
   }catch(e){}
   for (const row of box.querySelectorAll(".wrow")){
@@ -1754,6 +1809,7 @@ function mkLabel(sel){
   if (sel === "ji") return tr("tile_jina1");
   if (sel.slice(0,4) === "mkt:") return sel.slice(4) + "・" + tr("tile_avg");
   if (sel.slice(0,4) === "big:") return sel.slice(4);
+  if (sel.slice(0,4) === "fac:") { const n = sel.slice(4); return n.indexOf("跨服") >= 0 ? n : n + "（跨地區）"; }
   if (sel.slice(0,3) === "sb:"){
     const p = sel.slice(3).split("|");
     const num = mkSrvNum(p[1], p[0]);
@@ -1765,7 +1821,7 @@ function mkLabel(sel){
 function mkSrvNum(srv, race){
   try{
     const f = String(race).slice(0,1) === "魔" ? "M" : "T";
-    const r = ((META && META.regions) || []).find(x => x.f === f && (x.n === srv || String(x.n||"").indexOf(srv + " ") === 0 || String(x.n||"").indexOf(srv + "　") === 0));
+    const r = ((META && (META.regions || []).concat(META.krregions || [])) || []).find(x => x.f === f && (x.n === srv || String(x.n||"").indexOf(srv + " ") === 0 || String(x.n||"").indexOf(srv + "　") === 0));
     if (!r) return "";
     let m = /([魔天]\d+)(?:服|區)?\s*$/.exec(r.n || "");
     if (!m) m = /([魔天]\d+)(?:服|區)?\s*$/.exec(MNAME[r.sid] || MNAME[String(r.sid)] || "");
@@ -1834,55 +1890,84 @@ function mkOpenAdd(){
   const wrap = $("mkpopwrap"); if (!wrap) return;
   if (wrap.dataset.open) mkCloseAdd(); else mkRenderAdd();
 }
+function mkAddCard(v){
+  if (!MK.cards.includes(v)){ MK.cards.push(v); mkSaveCards(); mkDraw(); }
+  const wrap = $("mkpopwrap"); if (!wrap || !wrap.dataset.open) return;
+  const old = wrap.querySelector("#mkfilter"); const q = old ? old.value : "";
+  mkRenderAdd();
+  const fi = wrap.querySelector("#mkfilter");
+  if (fi){ fi.value = q; if (q) fi.dispatchEvent(new Event("input")); fi.focus(); }
+}
 function mkRenderAdd(){
   const wrap = $("mkpopwrap"); if (!wrap) return;
   try{
-  const latest = {};
-  const facSet = new Set(), regSet = new Set(), bigSet = new Set(), sbSet = new Set();
+  /* 最新快照分組: reg=平台, fac=種族, big=種族×平台, srvbig=big內伺服器 */
+  const regSet = new Set(), facSet = new Set();
+  const regBigs = {}, bigSrv = {};
   for (const s of (MK.hist||[])){
     for (const k in (s.fac||{})) facSet.add(k);
     for (const k in (s.reg||{})) regSet.add(k);
-    for (const k in (s.srv||{})) latest["srv:"+k] = s.srv[k];
-    for (const k in (s.big||{})){ bigSet.add(k); latest["big:"+k] = s.big[k]; }
-    for (const b in (s.srvbig||{})) for (const k in (s.srvbig[b])){ const v = "sb:"+b+"|"+k; sbSet.add(v); latest[v] = s.srvbig[b][k]; }
+    for (const k in (s.big||{})){
+      const m = /[（(]([^）)]*)[）)]/.exec(k);
+      if (m){ const a = regBigs[m[1]] = regBigs[m[1]] || []; if (a.indexOf(k) < 0) a.push(k); }
+    }
+    for (const b in (s.srvbig||{})){
+      const o = bigSrv[b] = bigSrv[b] || {};
+      for (const k in (s.srvbig[b]||{})) o[k] = 1;
+    }
   }
-  const sec = (id, title, keys, open) => keys.length ? `<div class="mksec${open?" open":""}" data-sec="${id}"><div class="mksech"><span class="mkarr">▶</span><span>${esc(title)}</span><span style="margin-left:auto">${keys.length}</span></div><div class="mksecb"${open?"":" hidden"}>` + keys.map(k=>`<div class="mko" data-v="${esc(k)}">${esc(mkLabel(k))}</div>`).join("") + `</div></div>` : "";
+  const sec = (id, title, keys, open) => keys.length ? `<div class="mksec${open?" open":""}" data-sec="${id}"><div class="mksech"><span class="mkarr">▶</span><span>${esc(title)}</span><span style="margin-left:auto;width:24px;text-align:right;flex:none">${keys.length}</span></div><div class="mksecb"${open?"":" hidden"}>` + keys.map(k=>`<div class="mko" data-v="${esc(k)}">${esc(mkLabel(k))}</div>`).join("") + `</div></div>` : "";
   const notIn = a => a.filter(k => !MK.cards.includes(k));
-  const facOrd = ["魔族","天族","跨服專區"];
-  const facKeys = notIn([...facSet].map(k=>"fac:"+k)).sort((a,b)=>(facOrd.indexOf(a.slice(4))+99)-(facOrd.indexOf(b.slice(4))+99)||a.localeCompare(b,"zh"));
+  const facOrd = n => { const i = ["魔族","天族","跨服專區"].indexOf(n); return i<0?9:i; };
+  const addBtn = v => MK.cards.includes(v) ? "" : `<button class="mkplus" data-add="${esc(v)}" title="${esc(tr("k_addcard"))}">＋</button>`;
   const prevOpen = {};
   wrap.querySelectorAll(".mksec.open").forEach(el => { prevOpen[el.dataset.sec] = 1; });
+  const prevBr = {};
+  wrap.querySelectorAll(".mkbr.open").forEach(el => { prevBr[el.dataset.b] = 1; });
+  const facKeys = notIn([...facSet].map(k=>"fac:"+k)).sort((a,b)=>facOrd(a.slice(4))-facOrd(b.slice(4)));
   const genKeys = [];
   if (!MK.cards.includes("ji")) genKeys.push("ji");
   if (!MK.cards.includes("v")) genKeys.push("v");
   const mktNames = Object.keys(MNAME).map(k => MNAME[k]).filter((n,i,a) => a.indexOf(n)===i && n.indexOf("(世界)")>=0 && !MK.cards.includes("mkt:"+n)).map(n => "mkt:" + n);
-  const bigKeys = notIn([...bigSet].map(k=>"big:"+k)).sort((a,b)=>mkBigOrd(a.slice(4))-mkBigOrd(b.slice(4))||a.slice(4).localeCompare(b.slice(4),"zh"));
-  const sbKeys = notIn([...sbSet]).sort((a,b)=>{
-    const pa=a.slice(3).split("|"), pb=b.slice(3).split("|");
-    return mkBigOrd(pa[0])-mkBigOrd(pb[0])||mkNumOrd(pa[1],pa[0])-mkNumOrd(pb[1],pb[0])||a.localeCompare(b,"zh");
+  /* 樹状: 平台 section(＋加整體) -> 種族 branch(＋加種族×平台) -> 伺服器 row */
+  const plats = [...new Set([...regSet, ...Object.keys(regBigs)])].sort((a,b)=>{
+    const i = PLAT_ORD.indexOf(a), j = PLAT_ORD.indexOf(b);
+    return (i<0?50:i)-(j<0?50:j) || a.localeCompare(b,"zh");
   });
-  const regOrd = n => { const i = PLAT_ORD.indexOf(n); return i<0?50:i; };
-  const regKeys = notIn([...regSet].map(k=>"reg:"+k)).sort((a,b)=>regOrd(a.slice(4))-regOrd(b.slice(4)));
-  const srvKeys = notIn(Object.keys(latest).filter(k=>k.slice(0,4)==="srv:")).sort((a,b)=>a.slice(4).localeCompare(b.slice(4),"zh"));
+  let treeHtml = "";
+  for (const p of plats){
+    const sid = "p:"+p, opn = !!prevOpen[sid];
+    const bigs = (regBigs[p]||[]).slice().sort((a,b)=>facOrd(a.split("（")[0])-facOrd(b.split("（")[0])||a.localeCompare(b,"zh"));
+    const body = bigs.map(bk => {
+      const pre = "sb:"+bk+"|";
+      const srvs = notIn(Object.keys(bigSrv[bk]||{}).map(sv=>pre+sv)).sort((a,b)=>{
+        const na=a.slice(pre.length), nb=b.slice(pre.length);
+        return mkNumOrd(na,bk)-mkNumOrd(nb,bk)||na.localeCompare(nb,"zh");
+      });
+      const bopn = !!prevBr[bk];
+      return `<div class="mkbr${bopn?" open":""}" data-b="${esc(bk)}"><div class="mkbrh"><span class="mkarr">▶</span><span>${esc(bk)}</span>${addBtn(bk)}${srvs.length?`<span style="margin-left:auto;width:24px;text-align:right;flex:none;font-size:10px;color:var(--tx2)">${srvs.length}</span>`:""}</div>`
+        + (srvs.length ? `<div class="mkbrb"${bopn?"":" hidden"}>` + srvs.map(sk=>{ const sv = sk.slice(pre.length); const num = mkSrvNum(sv, bk); return `<div class="mko" data-v="${esc(sk)}"><span class="mknm">${esc(sv)}</span>${num ? `<span class="mknum">・${esc(num)}</span>` : ""}</div>`; }).join("") + `</div>` : "")
+        + `</div>`;
+    }).join("");
+    treeHtml += `<div class="mksec${opn?" open":""}" data-sec="${esc(sid)}"><div class="mksech"><span class="mkarr">▶</span><span>${esc(p)}</span>${addBtn("reg:"+p)}<span style="margin-left:auto;width:24px;text-align:right;flex:none">${bigs.length}</span></div><div class="mksecb"${opn?"":" hidden"}>` + body + `</div></div>`;
+  }
   let html = `<div class="mkbox"><input id="mkfilter" class="mkfilter" placeholder="${esc(tr("k_filter"))}" autocomplete="off"><div class="mklist">`;
   html += sec("gen", tr("k_sec_gen"), genKeys, prevOpen.gen);
   html += sec("avg", tr("tile_avg"), mktNames, prevOpen.avg);
-  html += sec("big", tr("k_bybig"), bigKeys, prevOpen.big);
-  html += sec("sb", tr("k_bysrvb"), sbKeys, prevOpen.sb);
-  html += sec("fac", tr("k_byfac"), facKeys, prevOpen.fac);
-  html += sec("reg", tr("k_byreg"), regKeys, prevOpen.reg);
-  html += sec("srv", tr("k_bysrv"), srvKeys, prevOpen.srv);
+  html += treeHtml;
+  html += sec("cross", tr("k_sec_cross"), facKeys, prevOpen.cross);
   html += `</div></div>`;
   wrap.innerHTML = html;
   wrap.dataset.open = "1";
   wrap.onclick = function(e){
+    const add = e.target.closest(".mkplus");
+    if (add && add.dataset.add){ mkAddCard(add.dataset.add); return; }
     const h = e.target.closest(".mksech");
     if (h){ const s = h.parentElement; const open = s.classList.toggle("open"); const b = s.querySelector(".mksecb"); if (b) b.hidden = !open; return; }
+    const bh = e.target.closest(".mkbrh");
+    if (bh){ const br = bh.parentElement; const open = br.classList.toggle("open"); const b = br.querySelector(".mkbrb"); if (b) b.hidden = !open; return; }
     const o = e.target.closest(".mko");
-    if (o && o.dataset.v){
-      MK.cards.push(o.dataset.v); mkSaveCards(); mkDraw(); mkRenderAdd();
-      const fi = wrap.querySelector("#mkfilter"); if (fi) fi.focus();
-    }
+    if (o && o.dataset.v) mkAddCard(o.dataset.v);
   };
   const fi = wrap.querySelector("#mkfilter");
   if (fi){
@@ -1891,6 +1976,15 @@ function mkRenderAdd(){
       wrap.querySelectorAll(".mksec").forEach(s => {
         let any = false;
         s.querySelectorAll(".mko").forEach(o => { const hit = !q || o.textContent.toLowerCase().indexOf(q) >= 0; o.hidden = !hit; if (hit) any = true; });
+        s.querySelectorAll(".mkbr").forEach(br => {
+          const hdr = br.querySelector(".mkbrh"), body = br.querySelector(".mkbrb");
+          const hdrHit = !q || !hdr || hdr.textContent.toLowerCase().indexOf(q) >= 0;
+          const bodyHit = !!q && !!body && Array.from(body.querySelectorAll(".mko")).some(o => !o.hidden);
+          const vis = !q || hdrHit || bodyHit;
+          br.hidden = !vis;
+          if (bodyHit){ br.classList.add("open"); if (body) body.hidden = false; }
+          if (vis) any = true;
+        });
         s.hidden = !!q && !any;
         if (q && any){ s.classList.add("open"); const b = s.querySelector(".mksecb"); if (b) b.hidden = false; }
       });
@@ -1943,6 +2037,7 @@ function startTimers(){
 }
 
 async function boot(){
+  if (POP){ popInit(); return; }   /* 1.3.2: 行情迷你彈窗 (?pop=1) — 不安裝登入、不畫主介面 */
   if (!tok()){ showLogin(); return; }
   let me;
   try{ me = await j("/api/auth/me?token=" + encodeURIComponent(tok())); }
@@ -3700,6 +3795,194 @@ function arcView(){
 }
 function authPost(u, obj){ return fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(obj)}).then(r=>r.json()); }
 $("arctool").onclick = () => openPanel("tool_arc", arcView);
+
+/* ---------- 交易行行情 (watch): 桌面版专用。引擎 emit "watch" → 拉全量快照重绘;
+   显示逻辑对齐 C# WatchForm (聚焦/全部两种模式 + 偏离% + 千分位截断) ---------- */
+const POP = new URLSearchParams(location.search).get("pop") === "1";   /* 1.3.2: 獨立行情迷你彈窗 (?pop=1 → watchpop 視窗) */
+let WK = null;          // watch_state 快照
+let WK_SPOT = true;     // 只显点击的物品 (C# _spot 默认勾选)
+let WK_SIG = "";        // 数据签名: 没变不重绘, 保住滚动位置
+let WK_FIT = false;     // 数据到达后补一次窗口高度适配 (openPanel 时的 fitPanelH 测的是占位符)
+
+function wkFmt(n){ return Math.trunc(n).toLocaleString("en-US"); }   // C# Fmt: 截断+千分位
+
+function wkName(k){
+  return (WK.names && WK.names[k]) || (NAME[k] && NAME[k][1]) || "?";
+}
+function wkRow(k, mp, sc){
+  const lo = (WK.low7 || {})[k];
+  if (mp === 0 && lo && lo.cur && lo.cur !== 0) mp = lo.cur;   // 本地没抓到 summary 价: 线上当前最低兜底
+  let diff = "", dc = "";
+  if (lo && mp !== 0){
+    const d = (lo.low != null && lo.low !== 0) ? (mp - lo.low) / lo.low * 100 : 0;
+    diff = (d >= 0 ? "+" : "") + d.toFixed(1) + "%";
+    dc = d < 0 ? "#7ee0a6" : "#f6bd60";
+  }
+  const full = wkName(k);
+  const nm = full.length > 20 ? full.slice(0, 20) : full;
+  const td = "padding:3px 4px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
+  return `<tr><td style="${td}text-align:left;" title="${esc(full)}">${esc(nm)}</td>` +
+    `<td style="${td}text-align:right;color:var(--tx2);font-size:10px;">${esc(k)}</td>` +
+    `<td style="${td}text-align:right;">${mp !== 0 ? wkFmt(mp) : "-"}</td>` +
+    `<td style="${td}text-align:right;">${lo && lo.low != null ? wkFmt(lo.low) : "-"}</td>` +
+    `<td style="${td}text-align:right;color:${dc};">${diff}</td>` +
+    `<td style="${td}text-align:right;">${sc >= 0 ? sc : "-"}</td></tr>`;
+}
+function wkSig(){
+  if (!WK) return "";
+  const it = WK.items || {};
+  const lo = WK.low7 || {};
+  return [WK.kr, WK.cap || "", WK.focus || "", WK.error || "",
+    Object.keys(it).map(k => k + ":" + it[k].ts).join(","),
+    Object.keys(lo).map(k => k + ":" + lo[k].low + "/" + lo[k].cur).join(","),
+    Object.keys(WK.names || {}).length].join("|");
+}
+function wkRender(){
+  if (!WK) return;
+  const pb = $("pbody");
+  const keepTop = pb.scrollTop;
+  const items = WK.items || {};
+  const ik = Object.keys(items);
+  let mode, rows = "";
+  if (WK_SPOT){
+    const k = WK.focus;
+    if (k){
+      const r = items[k];
+      rows = wkRow(k, r ? r.price : 0, r ? r.sale : -1);
+      let nm = wkName(k);
+      if (nm.length > 14) nm = nm.slice(0, 14);
+      mode = tr("wk_focus") + esc(nm);
+    } else mode = esc(tr("wk_hint"));
+  } else {
+    ik.sort((a, b) => items[b].ts - items[a].ts);
+    rows = ik.map(k => wkRow(k, items[k].price, items[k].sale)).join("");
+    mode = esc(tr("wk_all"));
+  }
+  if (WK.error) mode = `<span style="color:#f6bd60;">${esc(WK.error)}</span>`;
+  const d = new Date(), p2 = x => String(x).padStart(2, "0");
+  const status = "[" + tr(WK.kr ? "wk_kr" : "wk_tw") + "] " + esc(WK.cap || "") + " | " + mode +
+    " | " + tr("wk_idn") + " " + ik.length + " " + tr("wk_cnt") +
+    " | " + tr("wk_low7") + " " + Object.keys(WK.low7 || {}).length + " " + tr("wk_cnt") +
+    " | " + p2(d.getHours()) + ":" + p2(d.getMinutes()) + ":" + p2(d.getSeconds());
+  const th = "padding:3px 4px;border-bottom:1px solid var(--line);color:var(--tx2);font-weight:600;text-align:right;white-space:nowrap;overflow:hidden;";
+  pb.innerHTML =
+    `<div style="font-size:11px;color:var(--tx2);line-height:1.5;word-break:break-all;">${status}</div>` +
+    `<table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:6px;table-layout:fixed;">` +
+    `<colgroup><col style="width:34%"><col style="width:15%"><col style="width:14%"><col style="width:14%"><col style="width:13%"><col style="width:10%"></colgroup>` +
+    `<tr><th style="${th}text-align:left;">${esc(tr("wk_c_item"))}</th><th style="${th}">key</th><th style="${th}">${esc(tr("wk_c_cur"))}</th><th style="${th}">${esc(tr("wk_c_low"))}</th><th style="${th}">${esc(tr("wk_c_dev"))}</th><th style="${th}">${esc(tr("wk_c_sale"))}</th></tr>` +
+    (rows || `<tr><td colspan="6" style="padding:14px 4px;text-align:center;color:var(--tx2);">${esc(tr("wk_wait"))}</td></tr>`) +
+    `</table>` +
+    `<label style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;cursor:pointer;"><input type="checkbox" id="wk_spot_cb" ${WK_SPOT ? "checked" : ""} style="accent-color:#f6bd60;">${esc(tr("wk_spot"))}</label>`;
+  const cb = $("wk_spot_cb");
+  if (cb) cb.onchange = () => { WK_SPOT = cb.checked; wkRender(); if (WK_SPOT) setWinH(HOME_H); else requestAnimationFrame(fitPanelH); };   /* scrollHeight 不會小於視口,縮回只能直接设 */
+  pb.scrollTop = keepTop;
+  if (!WK_FIT && (Object.keys(items).length || WK.focus)){ WK_FIT = true; requestAnimationFrame(fitPanelH); }
+}
+async function wkRefresh(){
+  if (!isDesktop()) return;
+  try{ WK = await tauriIpc("watch_state"); }catch(e){ return; }
+  const sig = wkSig();
+  if (sig === WK_SIG) return;
+  WK_SIG = sig;
+  if ($("panel").classList.contains("open") && pTitles.length && pTitles[pTitles.length-1] === "tool_watch") wkRender();
+}
+function wkView(){
+  WK_SIG = ""; WK_FIT = false;
+  $("pbody").innerHTML = isDesktop()
+    ? `<div class="pnote">${esc(tr("wk_wait"))}</div>`
+    : `<div class="pnote">${esc(tr("wk_needapp"))}</div>`;
+  wkRefresh();
+}
+function wkAutoOpen(){
+  if (!isDesktop() || !LOGGED) return;
+  if ($("panel").classList.contains("open")){
+    if (pTitles.length && pTitles[pTitles.length-1] === "tool_watch") return;   /* 已是行情面板 */
+    openPanel("tool_watch", wkView);   /* 其他面板開著 → 疊上去,↩ 可回原面板 */
+    return;
+  }
+  if (MINI){   /* 輪播狀態 → 先展開(還原390寬),同點輪播本體;關面板後 ✕ 仍收合回輪播 */
+    MINI = false; MNEXP = true;
+    document.body.classList.remove("mini");
+    $("main").style.display = "flex";
+    mnStop();
+    applyLock();
+    setWinH(HOME_H);
+  }
+  openPanel("tool_watch", wkView);
+}
+/* 1.3.2 起:自動彈出改獨立視窗 (watch/pop.rs 建 watchpop, 載入本頁 ?pop=1);
+   wkAutoOpen 保留備用, 主窗口不再自動打開行情面板。 */
+function popInit(){
+  const st = document.createElement("style");
+  st.textContent = `
+    html.popmode,html.popmode body{background:transparent!important}
+    body.popmode{overflow:hidden}
+    body.popmode > *:not(#popwrap){display:none!important}
+    #popwrap{position:fixed;inset:0}
+    #popcard{position:absolute;inset:0;box-sizing:border-box;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+    #popname{font-size:14px;font-weight:700;color:var(--tx);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
+    .poprow{display:flex;align-items:baseline;gap:8px;font-size:12px}
+    .poprow span{color:var(--tx2);flex:none;width:62px}
+    .poprow b{color:var(--tx);font-family:Consolas,monospace;font-size:13px}
+    .poprow i{font-style:normal;font-size:11.5px;font-weight:700}
+    #popfoot{margin-top:auto;font-size:10px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #popcard.idle #popname{color:var(--tx2);font-weight:400}
+    #popcard.idle .poprow{display:none}
+  `;
+  document.head.appendChild(st);
+  document.documentElement.classList.add("popmode");
+  document.body.classList.add("popmode");
+  const w = document.createElement("div");
+  w.id = "popwrap";
+  w.innerHTML = `<div id="popcard" class="idle">
+    <div id="popname">在遊戲裡點交易行物品…</div>
+    <div class="poprow"><span>${esc(tr("wk_c_cur"))}</span><b id="popprice">-</b></div>
+    <div class="poprow"><span>${esc(tr("wk_c_low"))}</span><b id="poplow">-</b><i id="popdev"></i></div>
+    <div class="poprow"><span>${esc(tr("wk_c_sale"))}</span><b id="popsale">-</b></div>
+    <div id="popfoot">引擎連接中…</div>
+  </div>`;
+  document.body.appendChild(w);
+  popTick();
+  setInterval(popTick, 1500);   // 輪詢兜底
+  if (window.__TAURI__ && window.__TAURI__.event) window.__TAURI__.event.listen("watch", () => popTick());   // focus/low7/server 事件即時刷
+}
+let popSig = "";
+async function popTick(){
+  let c;
+  try{ c = await tauriIpc("watch_card"); }catch(e){ return; }
+  if (!c) return;
+  const sig = JSON.stringify(c);
+  if (sig === popSig) return;
+  popSig = sig;
+  const card = $("popcard");
+  if (!card) return;
+  if (!c.focus){
+    card.classList.add("idle");
+    $("popname").textContent = "在遊戲裡點交易行物品…";
+    $("popfoot").textContent = `${c.kr?"韓服":"臺服"} · 引擎運行中 · 已識別 ${c.n_items} 件`;
+    return;
+  }
+  card.classList.remove("idle");
+  $("popname").textContent = c.name || c.focus;
+  $("popprice").textContent = c.price==null ? "-" : wkFmt(c.price);
+  $("poplow").textContent = c.low==null ? "-" : wkFmt(c.low);
+  const devEl = $("popdev");
+  const dev = (c.price!=null && c.low!=null && c.low>0) ? (c.price-c.low)/c.low*100 : null;
+  devEl.textContent = dev==null ? "" : (dev>=0?"+":"") + dev.toFixed(1) + "%";
+  devEl.style.color = dev==null ? "var(--tx2)" : (dev>0 ? "#f7b731" : "#7ee0a6");
+  $("popsale").textContent = c.sale==null ? "-" : String(c.sale);
+  const t = new Date();
+  $("popfoot").textContent = `${c.kr?"韓服":"臺服"} · wmkt${c.server} · 已識別 ${c.n_items} 件 · ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}:${String(t.getSeconds()).padStart(2,"0")}`;
+}
+if (!POP && window.__TAURI__ && window.__TAURI__.event){
+  window.__TAURI__.event.listen("watch", () => { wkRefresh(); });   /* 1.3.2: focus 不再自動開主窗口面板 (彈窗接管) */
+}
+setInterval(() => {   // 3s 轮询兜底 (僅在行情面板開著時)
+  if (isDesktop() && $("panel").classList.contains("open") && pTitles.length && pTitles[pTitles.length-1] === "tool_watch") wkRefresh();
+}, 3000);
+if (!POP && isDesktop()) tauriIpc("watch_set_server", { server: WATCH_MKT }).catch(()=>{});   // 啟動時同步已選市場 (彈窗窗口不同步)
+// 1.3.3: 移除啟動補檢查(wkBootChk) — 自動顯示由彈窗窗口(watchpop)負責,
+// 其 popTick 首次輪詢天然撿到既有 focus;主窗行情面板只在使用者點「行情」工具時開啟。
 
 
 applySettings();

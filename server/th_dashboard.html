@@ -620,6 +620,7 @@
   <div class="controls">
     <div class="grp" id="wmgrp"><button id="wmbtn70" data-sid="70" data-l="mkt70"></button><button id="wmbtn60" data-sid="60" data-l="mkt60"></button><button id="wmbtn80" data-sid="80" data-l="mkt80b"></button><button id="wmbtn90" data-sid="90" data-l="mkt90b"></button></div>
     <div class="grp" id="mkttype" title="切換下方區服下拉的市場類型"><button data-m="ah" data-l="mt_ah"></button><button data-m="exch" data-l="mt_exch"></button></div>
+    <div class="grp" id="reggrp" title="切換數據區域 (臺服 ⇄ 韓服)"><button data-r="tw" class="on">臺服</button><button data-r="kr">韓服</button></div>
     <select id="regselm" title="魔族區服"></select>
     <select id="regselT" title="天族區服"></select>
     <div class="grp" id="hrgrp">
@@ -984,6 +985,9 @@ const MARKETS_CN = {"魔族(世界)":"mkt70", "天族(世界)":"mkt60", "兌換�
 
 /* ================= state ================= */
 let META=null, INDICES=null, chart=null, WATCH=new Set(), WATCHINFO=[];
+// 臺服/韓服 區域切換: REGK="kr" 時行情API改为 /api/kr/... (後端獨立索引+獨立挂單快取), 臺服URL完全不變
+let REGK = (()=>{ try{ return localStorage.getItem("th_reg")==="kr" ? "kr" : "tw"; }catch(e){ return "tw"; } })();
+let APIP = REGK==="kr" ? "/kr" : "";
 let cur = {key:null, sid:70, sid2:null, hours:24, bucket:1800, redUp:true, mode:null};  // sid2=疊加市場: 兩邊種族下拉各選一種族地區, 最後操作者=主市場sid, 另一邊=sid2
 /* 市場類型: ah=交易行(區服下拉=11xxx/12xxx), exch=兌換所(區服下拉=1xxx天/2xxx魔) */
 let MKTYPE = (()=>{ try{ return localStorage.getItem("th_mkttype")==="exch" ? "exch" : "ah"; }catch(e){ return "ah"; } })();
@@ -2140,7 +2144,7 @@ async function updateWatch(){
     watchCache[w.key] = {};
     for (const sid of sids){
       try{
-        const pts = await j(`/api/series?key=${w.key}&server=${sid}&hours=24`);
+        const pts = await j(`/api${APIP}/series?key=${w.key}&server=${sid}&hours=24`);
         if (pts.length){
           const last=pts[pts.length-1][1], first=pts[0][1];
           watchCache[w.key][sid] = {p:last, chg:last-first};
@@ -2325,7 +2329,7 @@ window.selGrade = function(c1,c2,g){
 /* ================= index chips ================= */
 let JIDX = null;  // 基納大盤 (首頁chip): {ok, v:全場匯率萬/元, n, chg:24時%, updated}
 async function loadIndices(){
-  try{ INDICES = await j("/api/indices"); }catch(e){}
+  try{ INDICES = await j(`/api${APIP}/indices`); }catch(e){}
   try{ const d = await j("/api/jina_index"); JIDX = (d && d.ok) ? d : JIDX; }catch(e){}
   drawIndices();
 }
@@ -2387,7 +2391,7 @@ async function drawSales(){
   try{
     // 雙種族模式: 兩個市場的挂單合并, 依單價排序, 物品名前標注來源市場
     const sids = cur.sid2 ? [cur.sid, cur.sid2] : [cur.sid];
-    const results = await Promise.all(sids.map(sd=>j(`/api/sales?key=${cur.key}&server=${sd}`).catch(()=>[])));
+    const results = await Promise.all(sids.map(sd=>j(`/api${APIP}/sales?key=${cur.key}&server=${sd}`).catch(()=>[])));
     const rows = [];
     for (let i=0;i<sids.length;i++) for (const r of (results[i]||[])) rows.push({...r, _sid:sids[i]});
     rows.sort((a,b)=>(a.unit_price||0)-(b.unit_price||0));
@@ -2441,15 +2445,15 @@ async function refreshAll(){
   $("lastupd").textContent = t("updated")+" "+new Date().toLocaleTimeString(LOCALE[LANG]);
   try{
     cur.series = cur.mode
-      ? await j(`/api/indexseries?server=${cur.sid}&tag=${encodeURIComponent(cur.mode.tag)}&hours=${cur.hours}&bucket=${cur.bucket}`)
-      : await j(`/api/series?key=${cur.key}&server=${cur.sid}&hours=${cur.hours}&bucket=${cur.bucket}`);
+      ? await j(`/api${APIP}/indexseries?server=${cur.sid}&tag=${encodeURIComponent(cur.mode.tag)}&hours=${cur.hours}&bucket=${cur.bucket}`)
+      : await j(`/api${APIP}/series?key=${cur.key}&server=${cur.sid}&hours=${cur.hours}&bucket=${cur.bucket}`);
   }catch(e){ cur.series=[]; $("lastupd").textContent = t("fetch_fail")+": "+e.message; }
   cur.series2 = null;
   if (cur.sid2){
     try{
       cur.series2 = cur.mode
-        ? await j(`/api/indexseries?server=${cur.sid2}&tag=${encodeURIComponent(cur.mode.tag)}&hours=${cur.hours}&bucket=${cur.bucket}`)
-        : await j(`/api/series?key=${cur.key}&server=${cur.sid2}&hours=${cur.hours}&bucket=${cur.bucket}`);
+        ? await j(`/api${APIP}/indexseries?server=${cur.sid2}&tag=${encodeURIComponent(cur.mode.tag)}&hours=${cur.hours}&bucket=${cur.bucket}`)
+        : await j(`/api${APIP}/series?key=${cur.key}&server=${cur.sid2}&hours=${cur.hours}&bucket=${cur.bucket}`);
     }catch(e){}
   }
   if (!cur.mode) await loadQL();
@@ -2642,21 +2646,45 @@ window.mktTypeSet = function(m){
   MKTYPE = m;
   cur.sid2 = null;   // 兩模式的地區 sid 不重疊, 切換時疊加市場失效
   try{ localStorage.setItem("th_mkttype", m); }catch(e){}
-  const ok = m==="ah"
-    ? (cur.sid===70||cur.sid===60||(cur.sid>=11001&&cur.sid<=11018)||(cur.sid>=12001&&cur.sid<=12018))
-    : (cur.sid===80||cur.sid===90||(cur.sid>=1001&&cur.sid<=1018)||(cur.sid>=2001&&cur.sid<=2018));
+  const ok = m==="ah" ? (cur.sid===70||cur.sid===60||_regOkAH(cur.sid))
+                      : (cur.sid===80||cur.sid===90||_regOkEX(cur.sid));
   if (!ok) cur.sid = (m==="ah") ? 70 : 90;
   mktTypeApply();
   syncWorld();
   renderItems($("search").value);
   refreshAll();
 };
+/* ================= 臺服/韓服 區域切換 ================= */
+function _regMax(){ return REGK==="kr" ? 21 : 18; }   // 韓服每種族21區, 臺服18區
+function _regOkAH(s){ const M=_regMax(); return (s>=11001&&s<=11000+M)||(s>=12001&&s<=12000+M); }
+function _regOkEX(s){ const M=_regMax(); return (s>=1001&&s<=1000+M)||(s>=2001&&s<=2000+M); }
+window.regKeySet = async function(r){
+  if (REGK===r) return;
+  REGK = r; APIP = (r==="kr") ? "/kr" : "";
+  try{ localStorage.setItem("th_reg", r); }catch(e){}
+  const paint = ()=>document.querySelectorAll("#reggrp button").forEach(b=>b.classList.toggle("on", b.dataset.r===REGK));
+  paint();
+  let m = null;
+  try{ m = await j("/api" + APIP + "/meta"); }catch(e){}
+  if (!m){   // 拉不到新區域的META -> 還原, 不留半切換狀態
+    REGK = (r==="kr") ? "tw" : "kr"; APIP = REGK==="kr" ? "/kr" : ""; paint();
+    return;
+  }
+  META = m;
+  cur.sid2 = null;
+  cur.sid = (MKTYPE==="ah") ? 70 : 90;   // 世界市場id兩區相同, 直接回到世界市場
+  mktTypeApply();
+  syncWorld();
+  renderItems($("search").value);
+  refreshAll();
+  loadIndices();
+};
 function syncWorld(){ document.querySelectorAll("#wmgrp button").forEach(x=>x.classList.toggle("on", +x.dataset.sid===cur.sid)); }
 async function init(){
   renderLangBtns();
   renderAuth(); restoreAuth();
   $("authgrp").onclick = e=>{ if (!e.target.closest("button")) return; AUTH_USER ? showUserMenu() : showAuthModal(); };
-  try{ META = await j("/api/meta"); }
+  try{ META = await j("/api" + APIP + "/meta"); }
   catch(e){ document.body.innerHTML = `<div style="padding:40px;text-align:center">${t("no_meta")}: ${e.message}<br>${t("check_svcs")}</div>`; return; }
   const lw = loadLocalWatch();
   if (lw) WATCH = new Set(lw);
@@ -2670,6 +2698,8 @@ async function init(){
   // 背景預取基納比價數據 (~2MB, gzip後~300KB): 使用者點開基納比價時即開即用, 不用等下載
   setTimeout(()=>{ if(!JINA) craftRmbLoadJina(); }, 3000);
   $("mkttype").onclick = e=>{ const b = e.target.closest("button"); if (b) mktTypeSet(b.dataset.m); };
+  $("reggrp").onclick = e=>{ const b = e.target.closest("button"); if (b) regKeySet(b.dataset.r); };
+  document.querySelectorAll("#reggrp button").forEach(b=>b.classList.toggle("on", b.dataset.r===REGK));
   mktTypeApply();
   syncWorld();
   // world-market buttons (standalone options for sid 70/60)
@@ -2702,9 +2732,7 @@ async function init(){
       $(self==="regselm" ? "regselT" : "regselm").value = "";   // 另一種族復位, 確保不疊加
     } else {
       // 該下拉被還原成佔位: 回到該種族的世界市場(self 決定清掉的是哪邊)
-      const regOk = MKTYPE==="ah"
-        ? s=>(s>=11001&&s<=11018)||(s>=12001&&s<=12018)
-        : s=>(s>=1001&&s<=1018)||(s>=2001&&s<=2018);
+      const regOk = MKTYPE==="ah" ? _regOkAH : _regOkEX;
       if (regOk(cur.sid)) cur.sid = (MKTYPE==="ah") ? (self==="regselm"?70:60) : (self==="regselm"?90:80);
     }
     cur.sid2 = null;
@@ -2744,7 +2772,7 @@ async function init(){
   let _isig = META.items.map(i=>(i[5]||[]).join(",")).join("|");
   setInterval(async()=>{
     try{
-      META = await j("/api/meta");
+      META = await j("/api" + APIP + "/meta");
       const sig = META.items.map(i=>(i[5]||[]).join(",")).join("|");
       if (sig!==_isig){ _isig = sig; renderItems($("search").value); }  // only rebuild list when listings change
     }catch(e){}
