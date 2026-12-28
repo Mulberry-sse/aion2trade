@@ -94,9 +94,13 @@ h1 .hlogo { height: 30px; width: auto; vertical-align: -5px; margin-right: 8px; 
 #panel-qiangji .step-btns { display: inline-flex; gap: 6px; }
 #panel-qiangji .step-btns button { width: 34px; height: 34px; background: #0e1d33; border: 2px solid #232d3f; border-radius: 6px; color: #9aa5b8; font-size: 16px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; font-weight: bold; }
 #panel-qiangji .step-btns button:hover { border-color: #f7b731; color: #f7b731; background: #32270d; }
-#panel-qiangji .range-slider { width: 100%; -webkit-appearance: none; appearance: none; height: 6px; border-radius: 3px; background: #232d3f; outline: none; margin-top: 8px; cursor: pointer; }
-#panel-qiangji .range-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #f7b731; cursor: pointer; border: 2px solid #0b0f17; box-shadow: 0 0 8px rgba(247,183,49,0.4); }
-#panel-qiangji .range-slider::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #f7b731; cursor: pointer; border: 2px solid #0b0f17; }
+/* From Uiverse.io by PriyanshuGupta28 - https://uiverse.io/PriyanshuGupta28/bright-swan-54
+   MIT License, Copyright (c) PriyanshuGupta28 (Priyanshu Gupta)
+   adaptation: 軌道/滑塊改用大卡片邊框的 137deg 粉→青漸層, 光暈用卡片粉色 glow, hover 時加強 */
+#panel-qiangji .range-slider { width: 100%; -webkit-appearance: none; appearance: none; height: 10px; border-radius: 5px; background-color: #4158D0; background-image: linear-gradient(137deg, #ff00b3 0%, #00d4ff 100%); outline: none; opacity: 0.7; -webkit-transition: .2s; transition: opacity .2s, filter 0.3s ease; margin-top: 8px; cursor: pointer; filter: drop-shadow(0 0 8px rgba(209,38,197,0.5)); }
+#panel-qiangji .range-slider:hover { opacity: 1; filter: drop-shadow(0 0 8px rgba(209,38,197,1)); }
+#panel-qiangji .range-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%; background-color: #4c00ff; background-image: linear-gradient(160deg, #ff00b3 0%, #00d4ff 100%); cursor: pointer; }
+#panel-qiangji .range-slider::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background-color: #0093E9; background-image: linear-gradient(160deg, #ff00b3 0%, #00d4ff 100%); cursor: pointer; }
 #panel-qiangji .range-labels { display: flex; justify-content: space-between; font-size: 11px; color: #9aa5b8; margin-top: 4px; }
 #panel-qiangji .skill-info { font-size: 12px; color: #9aa5b8; line-height: 1.8; padding: 10px 12px; background: #0e1d33; border-radius: 8px; border-left: 3px solid #4a3a6e; margin-bottom: 12px; }
 #panel-qiangji .skill-info .skill-name { color: #dfe6f1; font-weight: bold; }
