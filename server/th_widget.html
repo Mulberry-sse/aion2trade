@@ -772,7 +772,7 @@ const TR = {
   cp_err_range:{t:"請核對：角色等級須為 50–55 整數，總裝等須為 3500–7500 整數。",c:"请核对：角色等级须为 50–55 整数，总装等须为 3500–7500 整数。",e:"Check: level must be a whole number 50–55 and total item level 3500–7500.",k:"확인: 레벨은 50–55, 총 장비 레벨은 3500–7500의 정수여야 합니다."},
   cp_level:{t:"角色等級",c:"角色等级",e:"Level",k:"레벨"},
   cp_gear:{t:"總裝等",c:"总装等",e:"Total Item Level",k:"총 장비 레벨"},
-  cp_est_label:{t:"臺服預估戰力",c:"台服预估战力",e:"Estimated CP (TW)",k:"대만 예상 전투력"},
+  cp_est_label:{t:"預估戰力",c:"预估战力",e:"Estimated CP",k:"예상 전투력"},
   cp_note_gap:{t:"樣本中同為 7275 裝等的兩名 55 級角色戰力相差 452,111 點——單憑裝等無法解釋全部差距；也請不要把兩個預估值相減當作單件裝備的收益。",c:"样本中同为 7275 装等的两名 55 级角色战力相差 452,111 点——单凭装等无法解释全部差距；也不要把两个预估值相减当作单件装备的收益。",e:"Two Lv55 characters at 7275 item level differed by 452,111 CP in the sample — item level alone explains neither; do not subtract two estimates as one item's gain.",k:"표본에서 같은 7275 장비 레벨의 55 레벨 캐릭터 두 명의 전투력 차이는 452,111점 — 장비 레벨만으로 설명되지 않으며, 추정치 뺄셈을 장비 1개의 기여로 쓰지 마세요."},
   cp_enter:{t:"請先輸入角色等級與總裝等。",c:"请先输入角色等级与总装等。",e:"Enter level and total item level first.",k:"레벨과 총 장비 레벨을 먼저 입력하세요."},
   cp_kr_note:{t:"韓服守護力（데바니온）一般節點的 18 種效果加權估算。每個節點分數先四捨五入、再相加；淨增減可為負值。",c:"韩服守护力（데바니온）一般节点的 18 种效果加权估算。每个节点分数先四舍五入、再相加；净增减可为负值。",e:"KR Daevanion normal-node subset: 18 supported effects. Each node is rounded once, then summed; net delta may be negative.",k:"한서버 수호력(데바니온) 일반 노드 18종 효과의 가중치 추정입니다. 노드별 점수는 먼저 반올림한 뒤 합산하며, 증감은 음수일 수 있습니다."},
@@ -3578,6 +3578,8 @@ function cpErrText(e){
 }
 function cpErrHtml(e){ return `<div style="color:#e5534b;font-size:12px;margin-top:2px;line-height:1.7;">${esc(cpErrText(e))}</div>`; }
 let CP_TAB = "tw";
+let CP_CUR_SRC = "manual"; /* 變更前戰力來源: manual=使用者實測 / est=由臺服預估填入 */
+function cpCurBadgePaint(){ const b = $("cp_cur_badge"); if (b) b.innerHTML = cpBadge(CP_CUR_SRC === "est" ? "est" : "act"); }
 const CP_INP = "flex:1;min-width:110px;background:var(--bg3);border:1px solid var(--line);color:var(--tx);padding:6px 10px;border-radius:8px;font-size:15px;font-family:Consolas,monospace;box-sizing:border-box;";
 function cpTwHtml(){
   return `
@@ -3608,6 +3610,8 @@ function cpTwCalc(){
         <div style="font-family:Consolas,monospace;font-size:22px;font-weight:700;color:var(--tx);margin-top:3px;">${cpFmt(cp)} <span style="font-size:12px;color:var(--tx2);font-weight:400;">≈ ${(cp / 1000).toFixed(1)}K</span></div>
         <div style="font-size:11px;color:var(--tx2);margin-top:4px;line-height:1.6;">${esc(tr("cp_note_gap"))}</div>
       </div>`;
+    const curInp = $("cp_cur");
+    if (curInp){ CP_CUR_SRC = "est"; curInp.value = cp; cpCurBadgePaint(); cpKrCalc(); }
   } catch (e){ out.innerHTML = cpErrHtml(e); }
 }
 function cpRowHtml(eff, amt){
@@ -3624,7 +3628,7 @@ function cpKrHtml(){
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
       <span style="font-size:13px;flex:none;">${esc(tr("cp_measured"))}</span>
       <input id="cp_cur" type="number" min="1" step="1" placeholder="${esc(tr("cp_measured_ph"))}" style="${CP_INP}">
-      ${cpBadge("act")}
+      <span id="cp_cur_badge">${cpBadge("act")}</span>
     </div>
     <div style="font-size:12.5px;font-weight:600;margin:8px 2px 0;">${esc(tr("cp_removed"))}</div>
     <div id="cp_rm_rows"></div>
@@ -3670,7 +3674,7 @@ function cpKrCalc(){
         <div style="border-top:1px dashed var(--line);margin-top:8px;padding-top:7px;">
           <div style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--tx2);">${esc(tr("cp_after_label"))} ${cpBadge("est")}</div>
           <div style="font-family:Consolas,monospace;font-size:22px;font-weight:700;color:var(--tx);margin-top:3px;">${cpFmt(after)}</div>
-          <div style="font-size:11px;color:var(--tx2);margin-top:3px;">${esc(tr("cp_after_formula"))}: <span style="font-family:Consolas,monospace;">${cpFmt(cur)}</span> ${cpBadge("act")} ${delta >= 0 ? "+" : "-"} <span style="font-family:Consolas,monospace;">${cpFmt(Math.abs(delta))}</span></div>
+          <div style="font-size:11px;color:var(--tx2);margin-top:3px;">${esc(tr("cp_after_formula"))}: <span style="font-family:Consolas,monospace;">${cpFmt(cur)}</span> ${cpBadge(CP_CUR_SRC === "est" ? "est" : "act")} ${delta >= 0 ? "+" : "-"} <span style="font-family:Consolas,monospace;">${cpFmt(Math.abs(delta))}</span></div>
         </div>`;
     } else {
       html += `<div style="font-size:11.5px;color:var(--tx2);margin-top:6px;">${esc(tr("cp_no_cp"))}</div>`;
@@ -3712,7 +3716,7 @@ function cpRender(){
   $("cp_tab_kr").onclick = () => { CP_TAB = "kr"; paintTabs(); };
   $("cp_lv").addEventListener("input", cpTwCalc);
   $("cp_gl").addEventListener("input", cpTwCalc);
-  $("cp_cur").addEventListener("input", cpKrCalc);
+  $("cp_cur").addEventListener("input", () => { CP_CUR_SRC = "manual"; cpCurBadgePaint(); cpKrCalc(); });
   $("cp_rm_add").onclick = () => { $("cp_rm_rows").insertAdjacentHTML("beforeend", cpRowHtml("extra_atk", "")); cpKrCalc(); };
   $("cp_ad_add").onclick = () => { $("cp_ad_rows").insertAdjacentHTML("beforeend", cpRowHtml("damage_amp_pp", "")); cpKrCalc(); };
   cpBindRows("cp_rm_rows"); cpBindRows("cp_ad_rows");
