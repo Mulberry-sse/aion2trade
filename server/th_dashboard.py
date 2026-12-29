@@ -214,6 +214,17 @@ def _notify_list():
     with _notify_lock:
         return _notify_list_locked()
 
+# SSE 實時推送: 每個在線客戶端一個隊列, 新通知入庫後廣播喚醒
+_ntf_streams, _ntf_streams_lock = [], threading.Lock()
+def _notify_broadcast():
+    with _ntf_streams_lock:
+        qs = list(_ntf_streams)
+    for q in qs:
+        try:
+            q.put_nowait(1)
+        except Exception:
+            pass
+
 # ── 幸運抽獎 (lottery.json: 獎品配置 + 抽獎周期 + 中獎名單) ──
 LOTTERY_PATH = os.path.join(DST, "lottery.json")
 _lot_lock = threading.Lock()
@@ -2406,6 +2417,7 @@ def _news_push_loop():
                                            "url": ("/news/a/" + aid) if aid else str(x.get("link") or "")})
             NOTIFY["items"] = NOTIFY["items"][:50]
             _notify_save()
+            _notify_broadcast()
         seen |= cur
         _news_seen_save(seen)
 
@@ -3261,6 +3273,39 @@ class H(BaseHTTPRequestHandler):
     def _json(self, obj):
         self._send(200, "application/json; charset=utf-8", json.dumps(obj, ensure_ascii=False).encode("utf-8"))
 
+    def _ntf_stream(self):
+        """SSE 實時通知流: 新通知秒級推送, 25 秒心跳防代理斷連; X-Accel-Buffering:no 防 nginx 緩衝"""
+        import queue as _q
+        q = _q.Queue(maxsize=8)
+        self.protocol_version = "HTTP/1.1"
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Accel-Buffering", "no")
+        self.end_headers()
+        def _w(s):
+            self.wfile.write(s.encode("utf-8"))
+            self.wfile.flush()
+        try:
+            _w(": hb\n\n")
+            with _ntf_streams_lock:
+                _ntf_streams.append(q)
+            _w("event: hello\ndata: {}\n\n")
+            while True:
+                try:
+                    q.get(timeout=25)
+                    _w("event: ntf\ndata: {}\n\n")
+                except _q.Empty:
+                    _w(": hb\n\n")
+        except Exception:
+            pass
+        finally:
+            with _ntf_streams_lock:
+                try:
+                    _ntf_streams.remove(q)
+                except ValueError:
+                    pass
+
     def _icon(self, iid):
         """物品圖標: 本地快取 th_out/icons/<id>.<ext>, 無則從官方 CDN 下載 (按需)"""
         if not re.fullmatch(r"\d{5,12}", iid):
@@ -3729,6 +3774,7 @@ class H(BaseHTTPRequestHandler):
                                                            "ts": time.strftime("%Y-%m-%d %H:%M:%S")})
                                 NOTIFY["items"] = NOTIFY["items"][:50]
                                 _notify_save()
+                    _notify_broadcast()
                     self._json({"ok": 0, "error": err} if err else {"ok": 1, "items": _notify_list_locked()})
                 elif u.path == "/api/admin/reload":
                     w = str(body.get("what", "all"))
@@ -4388,6 +4434,8 @@ class H(BaseHTTPRequestHandler):
                     self._json(dict(SITE))
             elif u.path == "/api/notifications":
                 self._json({"ok": 1, "items": _notify_list()})
+            elif u.path == "/api/notifications/stream":
+                self._ntf_stream()
             elif u.path == "/api/lottery/status":
                 self._json(_lot_status(auth_user((q.get("token") or [""])[0])))
             elif u.path == "/api/ads":
@@ -4485,6 +4533,8 @@ if __name__ == "__main__":
     log(f"索引已載入: {IDX.total_rows} 行, 最新 {IDX.last_ts or '(無)'}")
     _bind = os.environ.get("TH_BIND", "0.0.0.0")   # 架好反向代理後可設 TH_BIND=127.0.0.1 關閉對外直連
     srv = ThreadingHTTPServer((_bind, PORT), H)
+    srv.daemon_threads = True    # SSE 長連接線程不阻礙進程退出/重啟
+    srv.block_on_close = False
     if "--no-open" not in sys.argv:
         threading.Timer(0.8, lambda: webbrowser.open(f"http://127.0.0.1:{PORT}/")).start()
     log(f"儀表板: http://127.0.0.1:{PORT}/   (Ctrl+C 關閉)")

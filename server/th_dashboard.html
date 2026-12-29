@@ -2054,7 +2054,9 @@ function ntfBadge(){
   const b = $("ntbell"); if (!b) return;
   const seen = ntfSeen(), n = NTF_ITEMS.filter(x => (x.id||0) > seen).length;
   b.classList.toggle("ntf-hide", n <= 0);
-  if (n > 0) b.style.setProperty("--nbdg", n > 99 ? "99+" : String(n));
+  /* --nbdg 必須帶引號: content:var(--nbdg) 收到裸數字 6 時是無效值, 紅點徽章不會生成 */
+  if (n > 0) b.style.setProperty("--nbdg", JSON.stringify(n > 99 ? "99+" : String(n)));
+  try{ b.setAttribute("aria-label", t("ntf_t") + (n > 0 ? " (" + n + ")" : "")); }catch(e){}
 }
 function ntfRender(){
   const box = $("ntflist"); if (!box) return;
@@ -2070,11 +2072,24 @@ function ntfRender(){
 }
 async function ntfLoad(){
   if (NTF_LOADED) return; NTF_LOADED = 1;
-  try{ const r = await j("/api/notifications"); if (r && r.ok && Array.isArray(r.items)){ NTF_ITEMS = r.items; ntfBadge(); ntfRender(); } }
-  catch(e){ NTF_LOADED = 0; }
+  try{
+    const r = await j("/api/notifications");
+    if (r && r.ok && Array.isArray(r.items)){ NTF_ITEMS = r.items; ntfBadge(); ntfRender(); ntfSSE(); }
+    else NTF_LOADED = 0;
+  }
+  catch(e){ NTF_LOADED = 0; setTimeout(()=>{ if (AUTH_USER && !NTF_LOADED) ntfLoad(); }, 8000); }  /* 失敗自動重試 */
 }
 async function ntfRefresh(){
   try{ const r = await j("/api/notifications"); if (r && r.ok && Array.isArray(r.items)){ NTF_ITEMS = r.items; ntfBadge(); if ($("ntfpanel").style.display === "block") ntfRender(); } }catch(e){}
+}
+/* SSE 實時推送: 新通知秒級到達鈴鐺; 斷線時 EventSource 自動重連; 另有 60 秒輪詢兜底 */
+let NTF_ES = null;
+function ntfSSE(){
+  if (NTF_ES || typeof EventSource === "undefined") return;
+  try{
+    NTF_ES = new EventSource("/api/notifications/stream");
+    NTF_ES.addEventListener("ntf", () => ntfRefresh());
+  }catch(e){ NTF_ES = null; }
 }
 window.ntfToggle = function(ev){
   if (ev) ev.stopPropagation();
@@ -2095,7 +2110,9 @@ window.ntfToggle = function(ev){
     let tp = Math.round(r.bottom + 6);
     if (tp + ph > window.innerHeight - 8) tp = Math.max(8, Math.round(r.top - ph - 6));
     p.style.top = tp + "px";
-    try{ localStorage.setItem(NTF_SEEN_KEY, String(Date.now())); }catch(e){}
+    /* seen 用「最大通知id」而不是 Date.now(): 客戶端時鐘不准時也能正確判斷未讀 */
+    const mx = NTF_ITEMS.reduce((m, x) => Math.max(m, x.id || 0), 0);
+    try{ localStorage.setItem(NTF_SEEN_KEY, String(mx)); }catch(e){}
     ntfBadge();
   }
   p.style.display = show ? "block" : "none";
@@ -2104,7 +2121,8 @@ document.addEventListener("click", e=>{
   const p = $("ntfpanel");
   if (p && p.style.display === "block" && !e.target.closest("#ntbell") && !e.target.closest("#ntfpanel")) p.style.display = "none";
 });
-setInterval(()=>{ if (AUTH_USER && NTF_LOADED) ntfRefresh(); }, 300000);
+setInterval(()=>{ if (AUTH_USER) ntfRefresh(); }, 60000);   /* SSE 兜底輪詢 (原 5 分鐘太慢) */
+document.addEventListener("visibilitychange", ()=>{ if (!document.hidden && AUTH_USER) ntfRefresh(); });  /* 回到頁面立即補一次 */
 /* 手機: 鈴鐺/資訊/抽獎百科榜單攻略 無縫疊成右緣一列 (鈴鐺貼在資訊上方) */
 function ntfPlace(){
   const b = $("ntbell"), ns = $("newstab"), rt = $("rtabs");

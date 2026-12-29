@@ -2453,6 +2453,14 @@ function ntfBadge(){
   const w = $("who"); if (w) w.classList.toggle("ntfnew", n > 0);
 }
 async function ntfLoad(){ try { const r = await j("/api/notifications"); NTF_ITEMS = r.items || []; ntfBadge(); } catch(e){} }
+/* SSE 實時推送: 新通知秒級到達; 斷線自動重連; 60 秒輪詢兜底 */
+let NTF_ES = null;
+function ntfSSE(){
+  if (NTF_ES || typeof EventSource === "undefined") return;
+  try{ NTF_ES = new EventSource("/api/notifications/stream"); NTF_ES.addEventListener("ntf", () => ntfLoad()); }catch(e){ NTF_ES = null; }
+}
+ntfSSE();
+document.addEventListener("visibilitychange", ()=>{ if (!document.hidden) ntfLoad(); });
 function ntfFmt(x){
   if (typeof x === "number" && x > 1e12){ try { return new Date(x).toLocaleString(); } catch(e){} }
   return x || "";
@@ -2473,7 +2481,7 @@ $("mmsg").onclick = () => {
   if (mx > NTF_SEEN){ NTF_SEEN = mx; try { localStorage.setItem("th_ntf_seen", String(mx)); } catch(e){} }
   ntfBadge();
 };
-ntfLoad(); setInterval(ntfLoad, 300000);
+ntfLoad(); setInterval(ntfLoad, 60000);
 
 /* ================= 完整版工具 (自 th_dashboard.html 移植) ================= */
 /* ---------- 共用: 繁简归一 / 分類常量 / 小工具 ---------- */
