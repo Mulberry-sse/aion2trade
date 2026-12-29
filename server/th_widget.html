@@ -1009,6 +1009,10 @@ const TR = {
   c_needcraft:{t:"約需打造",c:"约需打造",e:"need ",k:"필요 제작 "},
   c_times:{t:"次",c:"次",e:"x",k:"회"},
   c_craftable:{t:"可打造",c:"可打造",e:"Craftable",k:"제작 가능"},
+  c_srvlbl:{t:"配方版本:",c:"配方版本:",e:"Recipe version:",k:"제작 버전:"},
+  c_srv_twkr:{t:"臺/韓",c:"台/韩",e:"TW/KR",k:"대/한"},
+  c_srv_gl:{t:"國際服",c:"国际服",e:"Global",k:"글로벌"},
+  c_gl_missing:{t:"國際服配方尚未匯入, 請稍後再試",c:"国际服配方尚未导入, 请稍后再试",e:"Global recipes not loaded yet",k:"글로벌 레시피 아직 준비 중"},
   c_inheritable:{t:"可繼承",c:"可继承",e:"Inheritable",k:"계승 가능"},
   c_inh:{t:"繼承",c:"继承",e:"Inherit",k:"계승"},
   c_total:{t:"總成本",c:"总成本",e:"Total cost",k:"총 비용"},
@@ -2720,30 +2724,65 @@ let CRAFTD_READY = false;
 let CRAFT_R, CRAFT_N, CRAFT_CAT, CRAFT_QR, NAME_FIX, CN_FIX, CRAFT_G;
 let INHERIT_R, INHERIT_N;
 window.__DT = "__DATA_TOKEN__";
-async function ensureCraftData(){
-  if (CRAFTD_READY) return;
-  const t0 = (window.__DT && window.__DT.slice(0,2)!=="__") ? window.__DT : "";
-  const h = t0 ? {"X-Data-Token": t0} : {};
-  let c, id;
-  try{
-    const [rc, ri] = await Promise.all([fetch("/api/data/craft",{headers:h}), fetch("/api/data/inherit",{headers:h})]);
-    if (!rc.ok || !ri.ok) throw new Error("HTTP " + rc.status + "/" + ri.status);
-    c = await rc.json(); id = await ri.json();
-  }catch(e){
-    const td = await j("/api/data/token");           // token 過期或首次: 跟伺服器取新的
-    if (!td.ok || !td.t) throw new Error("配方資料載入失敗");
-    window.__DT = td.t;
-    const h2 = {"X-Data-Token": td.t};
-    const [rc2, ri2] = await Promise.all([fetch("/api/data/craft",{headers:h2}), fetch("/api/data/inherit",{headers:h2})]);
-    if (!rc2.ok || !ri2.ok) throw new Error("HTTP " + rc2.status + "/" + ri2.status);
-    c = await rc2.json(); id = await ri2.json();
-  }
+/* 配方按伺服器緩存: ""=臺/韓 | "gl"=國際服 (兩套配方不同, 各自快取) */
+let _cdP = {};
+async function _fetchCraftData(srv){
+  if (_cdP[srv]) return _cdP[srv];
+  _cdP[srv] = (async ()=>{
+    const t0 = (window.__DT && window.__DT.slice(0,2)!=="__") ? window.__DT : "";
+    const h = t0 ? {"X-Data-Token": t0} : {};
+    const _q = srv ? "?srv="+srv : "";
+    const _bad = (rc, ri)=> (srv==="gl" && (rc.status===404 || ri.status===404)) ? "gl_missing" : "HTTP " + rc.status + "/" + ri.status;
+    let c, id;
+    try{
+      const [rc, ri] = await Promise.all([fetch("/api/data/craft"+_q,{headers:h}), fetch("/api/data/inherit"+_q,{headers:h})]);
+      if (!rc.ok || !ri.ok) throw new Error(_bad(rc, ri));
+      c = await rc.json(); id = await ri.json();
+    }catch(e){
+      if (e.message==="gl_missing") throw e;
+      const td = await j("/api/data/token");           // token 過期或首次: 跟伺服器取新的
+      if (!td.ok || !td.t) throw new Error("配方資料載入失敗");
+      window.__DT = td.t;
+      const h2 = {"X-Data-Token": td.t};
+      const [rc2, ri2] = await Promise.all([fetch("/api/data/craft"+_q,{headers:h2}), fetch("/api/data/inherit"+_q,{headers:h2})]);
+      if (!rc2.ok || !ri2.ok) throw new Error(_bad(rc2, ri2));
+      c = await rc2.json(); id = await ri2.json();
+    }
+    return {c, id};
+  })().catch(e=>{ _cdP[srv]=null; throw e; });
+  const {c, id} = await _cdP[srv];
   CRAFT_R=c.craft_r; CRAFT_N=c.craft_n; CRAFT_CAT=c.craft_cat; CRAFT_QR=c.craft_qr;
   NAME_FIX=c.name_fix; CN_FIX=c.cn_fix; CRAFT_G=c.craft_g;
   INHERIT_R=id.inherit_r; INHERIT_N=id.inherit_n;
   CRAFT_HIDE = null;
   CRAFTD_READY = true;
 }
+async function ensureCraftData(srv){ await _fetchCraftData(srv || ""); }
+/* ===== 配方伺服器切換: 臺/韓 <-> 國際服 ===== */
+let CRAFT_SRV_F = "";
+try{ CRAFT_SRV_F = localStorage.getItem("craft_srv")==="gl" ? "gl" : ""; }catch(e){}
+function craftSrvRender(){
+  const a=$("srv-twkr"), b=$("srv-gl");
+  if (a) a.className = "gchip"+(CRAFT_SRV_F?"":" on");
+  if (b) b.className = "gchip"+(CRAFT_SRV_F==="gl"?" on":"");
+}
+function craftSrvLoad(){
+  const _b=$("craftcats");
+  if (_b) _b.innerHTML = `<div style="padding:12px;color:var(--tx2);font-size:12px;">${esc(tr("c_reloading"))}</div>`;
+  return _fetchCraftData(CRAFT_SRV_F).then(()=>{
+    craftMktRender(); renderCraftCats(); craftCalc();
+  }).catch(e=>{
+    const _b2=$("craftcats");
+    if (_b2) _b2.innerHTML = `<div style="padding:12px;font-size:12px;">${e.message==="gl_missing"?esc(tr("c_gl_missing")):`${esc(tr("c_recfail"))} (${esc(e.message)})`} <span onclick="craftSrvLoad()" style="color:#60a5fa;cursor:pointer;text-decoration:underline;">${esc(tr("j_retry"))}</span></div>`;
+  });
+}
+window.craftSrvChg = function(srv){
+  srv = (srv==="gl") ? "gl" : "";
+  if (srv===CRAFT_SRV_F) return;
+  CRAFT_SRV_F = srv;
+  try{ localStorage.setItem("craft_srv", srv); }catch(e){}
+  craftSrvRender(); craftSrvLoad();
+};
 let CRAFT_ROWS = [];
 try{ CRAFT_ROWS = JSON.parse(localStorage.getItem("craft_rows")||"[]"); if(!Array.isArray(CRAFT_ROWS)) CRAFT_ROWS=[]; }catch(e){}
 function craftSaveRows(){ try{ localStorage.setItem("craft_rows", JSON.stringify(CRAFT_ROWS)); }catch(e){} }
@@ -3200,6 +3239,11 @@ function craftView(){
     + `</div>`
     + `<div id="craftcatwrap" style="margin-top:6px;">`
     +   `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:2px 2px 6px;">`
+    +     `<span style="font-size:12px;flex:none;">${esc(tr("c_srvlbl"))}</span>`
+    +     `<span id="srv-twkr" class="gchip on" onclick="craftSrvChg('')">${esc(tr("c_srv_twkr"))}</span>`
+    +     `<span id="srv-gl" class="gchip" onclick="craftSrvChg('gl')">${esc(tr("c_srv_gl"))}</span>`
+    +   `</div>`
+    +   `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:2px 2px 6px;">`
     +     `<span id="craftbrlabel" style="font-size:11px;color:var(--tx2);">${esc(tr("c_brcraft_lab"))}</span>`
     +     `<span style="margin-left:auto;display:flex;gap:4px;flex:none;">`
     +       `<span id="br-craft" class="gchip on" onclick="setCraftBrowser('craft')"><img src="/a2/svg/craft.svg" alt="" style="width:14px;height:14px;vertical-align:-3px"> ${esc(tr("c_craftable"))}</span>`
@@ -3221,6 +3265,7 @@ function craftView(){
   craftRmbInit();
   $("craftsearch").oninput = craftSugg;
   CRAFT_BROWSER = "craft";
+  craftSrvRender();
   renderCraftCats(); craftRenderRows(); craftCalc();
   craftDataBoot();
 }
@@ -3228,7 +3273,7 @@ function craftView(){
 async function craftDataBoot(){
   const _b = $("craftcats");
   if (_b && !CRAFTD_READY) _b.innerHTML = `<div style="padding:12px;color:var(--tx2);font-size:12px;">${esc(tr("c_reloading"))}</div>`;
-  try{ await ensureCraftData(); }
+  try{ await ensureCraftData(CRAFT_SRV_F); }
   catch(e){
     const _b2 = $("craftcats");
     if (_b2) _b2.innerHTML = `<div style="padding:12px;font-size:12px;">${esc(tr("c_recfail"))} (${esc(e.message)}) <span onclick="craftDataBoot()" style="color:#60a5fa;cursor:pointer;text-decoration:underline;">${esc(tr("j_retry"))}</span></div>`;

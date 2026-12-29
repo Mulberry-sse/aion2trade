@@ -1202,21 +1202,51 @@ async function loadVisits(){
 let CRAFT_R, CRAFT_N, CRAFT_CAT, CRAFT_QR, NAME_FIX, CN_FIX, CRAFT_G;
 let INHERIT_R, INHERIT_N;
 window.__DT = "__DATA_TOKEN__";
-let _cdP = null;
-function loadCraftData(){
-  if (_cdP) return _cdP;
+/* 配方按伺服器緩存: ""=臺/韓 | "gl"=國際服 (兩套配方不同, 各自快取) */
+let _cdP = {};
+function loadCraftData(srv){
+  srv = srv || "";
+  if (_cdP[srv]) return _cdP[srv];
   const _h = {"X-Data-Token": (window.__DT && window.__DT.slice(0,2)!=="__") ? window.__DT : ""};
-  _cdP = Promise.all([
-    fetch("/api/data/craft",{headers:_h}).then(r=>{ if(!r.ok) throw new Error("craft:"+r.status); return r.json(); }),
-    fetch("/api/data/inherit",{headers:_h}).then(r=>{ if(!r.ok) throw new Error("inherit:"+r.status); return r.json(); })
+  const _q = srv ? "?srv="+srv : "";
+  const _fail = (pre)=> (r)=>{ if(!r.ok) throw new Error((srv==="gl" && r.status===404) ? "gl_missing" : pre+":"+r.status); return r.json(); };
+  _cdP[srv] = Promise.all([
+    fetch("/api/data/craft"+_q,{headers:_h}).then(_fail("craft")),
+    fetch("/api/data/inherit"+_q,{headers:_h}).then(_fail("inherit"))
   ]).then(([c,i])=>{
     CRAFT_R=c.craft_r; CRAFT_N=c.craft_n; CRAFT_CAT=c.craft_cat; CRAFT_QR=c.craft_qr;
     NAME_FIX=c.name_fix; CN_FIX=c.cn_fix; CRAFT_G=c.craft_g;
     INHERIT_R=i.inherit_r; INHERIT_N=i.inherit_n;
     return true;
-  }).catch(e=>{ _cdP=null; throw e; });
-  return _cdP;
+  }).catch(e=>{ _cdP[srv]=null; throw e; });
+  return _cdP[srv];
 }
+/* ===== 配方伺服器切換: 臺/韓 <-> 國際服 ===== */
+let CRAFT_SRV_F = "";
+try{ CRAFT_SRV_F = localStorage.getItem("craft_srv")==="gl" ? "gl" : ""; }catch(e){}
+function craftSrvRender(){
+  const a=$("srv-twkr"), b=$("srv-gl");
+  if (a) a.className = "gchip"+(CRAFT_SRV_F?"":" on");
+  if (b) b.className = "gchip"+(CRAFT_SRV_F==="gl"?" on":"");
+}
+function craftSrvLoad(){
+  const _b=$("craftcats");
+  if (_b) _b.innerHTML = `<div style="padding:12px;color:var(--dim);font-size:12px;">配方資料載入中…</div>`;
+  return loadCraftData(CRAFT_SRV_F).then(()=>{
+    CRAFT_HIDE = null;
+    renderCraftCats(); craftCalc();
+  }).catch(e=>{
+    const _b2=$("craftcats");
+    if (_b2) _b2.innerHTML = `<div style="padding:12px;font-size:12px;">${e.message==="gl_missing"?"國際服配方尚未匯入, 請稍後再試":`配方資料載入失敗 (${e.message})`} <span onclick="craftSrvLoad()" style="color:#60a5fa;cursor:pointer;text-decoration:underline;">重試</span></div>`;
+  });
+}
+window.craftSrvChg = function(srv){
+  srv = (srv==="gl") ? "gl" : "";
+  if (srv===CRAFT_SRV_F) return;
+  CRAFT_SRV_F = srv;
+  try{ localStorage.setItem("craft_srv", srv); }catch(e){}
+  craftSrvRender(); craftSrvLoad();
+};
 /*__CRAFT_DATA_END__*/
 /* ================= 打造計算機 ================= */
 const IMG_HAMMER = '<img src="/a2/svg/hammer.svg" alt="" style="width:13px;height:13px;vertical-align:-2px">';
@@ -1368,6 +1398,11 @@ function openCraft(){
   modal(`<button class="mx" onclick="closeModal()" title="關閉">✕</button>
   <h3><img class="tico" src="/ui_icons/calculator.png?v=2" alt=""> 打造計算機</h3>
   <div style="font-size:12px;color:var(--dim);margin-bottom:8px;">在下方分類列表中選擇可打造物品, 或切換 🛡️ 繼承裝備 清單 (僅配方表項目, 顯示配方表单层: 底子+材料+費用), 或搜索新增材料, 按最低挂單價加總</div>
+  <div style="margin-bottom:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+    <span style="font-size:13px;flex:none;">配方版本:</span>
+    <span id="srv-twkr" class="gchip on" style="cursor:pointer;" onclick="craftSrvChg('')">臺/韓</span>
+    <span id="srv-gl" class="gchip" style="cursor:pointer;" onclick="craftSrvChg('gl')">國際服</span>
+  </div>
   <div style="margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
     <span style="font-size:13px;flex:none;">計價市場:</span>
     <select id="craftwld" onchange="craftWldChg()" style="flex:1;min-width:130px;"></select>
@@ -1416,6 +1451,7 @@ function openCraft(){
   if (!CRAFT_WLD && !CRAFT_REG) CRAFT_WLD = 70;
   try{ const _q = new URLSearchParams(location.search); if(_q.get("crace")) CRAFT_RACE = _q.get("crace"); if(_q.get("csrv")) CRAFT_SRV = _q.get("csrv"); }catch(e){}
   craftMktRender();
+  craftSrvRender();
   craftRmbInit();
   $("craftsearch").oninput = craftSugg;
   CRAFT_BROWSER = "craft";
@@ -1426,10 +1462,11 @@ function openCraft(){
 async function craftDataBoot(){
   const _b = $("craftcats");
   if (_b && typeof CRAFT_R === "undefined") _b.innerHTML = `<div style="padding:12px;color:var(--dim);font-size:12px;">配方資料載入中…</div>`;
-  try{ await loadCraftData(); }
+  try{ await loadCraftData(CRAFT_SRV_F); }
   catch(e){
     const _b2 = $("craftcats");
-    if (_b2) _b2.innerHTML = `<div style="padding:12px;font-size:12px;">配方資料載入失敗 (${e.message}) <span onclick="craftDataBoot()" style="color:#60a5fa;cursor:pointer;text-decoration:underline;">重試</span></div>`;
+    const _msg = e.message==="gl_missing" ? "國際服配方尚未匯入, 請稍後再試" : `配方資料載入失敗 (${e.message})`;
+    if (_b2) _b2.innerHTML = `<div style="padding:12px;font-size:12px;">${_msg} <span onclick="craftDataBoot()" style="color:#60a5fa;cursor:pointer;text-decoration:underline;">重試</span></div>`;
     return;
   }
   renderCraftCats(); craftCalc();

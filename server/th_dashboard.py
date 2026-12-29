@@ -2785,6 +2785,9 @@ def _load_data_json(fn):
 
 DATA_CRAFT = _load_data_json("data_craft.json")
 DATA_INHERIT = _load_data_json("data_inherit.json")
+# 國際服配方 (與臺/韓配方不同): 檔案不存在時 /api/data/*?srv=gl 回 404
+DATA_CRAFT_GL = _load_data_json("data_craft_gl.json")
+DATA_INHERIT_GL = _load_data_json("data_inherit_gl.json")
 
 # ---- /api/data/* 工作階段 token: 首頁渲染時簽發, 30分鐘有效, 防裸 curl 整包扒資料 ----
 _DT_LOCK = threading.Lock()
@@ -4136,10 +4139,15 @@ class H(BaseHTTPRequestHandler):
                 elif not _dt_ok(_tok):
                     self._send(401, "text/plain; charset=utf-8", "401 need data token (open homepage first)".encode("utf-8"))
                 else:
-                    _d = DATA_CRAFT if u.path == "/api/data/craft" else DATA_INHERIT
+                    _is_gl = (q.get("srv") or [""])[0] == "gl"
+                    if u.path == "/api/data/craft":
+                        _d = DATA_CRAFT_GL if _is_gl else DATA_CRAFT
+                    else:
+                        _d = DATA_INHERIT_GL if _is_gl else DATA_INHERIT
                     if _d is None:
-                        self._send(500, "application/json; charset=utf-8",
-                                   b'{"ok":0,"error":"data file missing"}')
+                        _msg = "gl data missing" if _is_gl else "data file missing"
+                        self._send(404 if _is_gl else 500, "application/json; charset=utf-8",
+                                   ('{"ok":0,"error":"%s"}' % _msg).encode("utf-8"))
                     else:
                         self._json(_d)
             elif u.path == "/api/indices":
