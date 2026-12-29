@@ -599,7 +599,7 @@ body.mini .mndots{top:10px; right:12px}
     <button class="pgbtn" id="pgnews"><img src="/a2/svg/news.svg" alt="" style="width:16px;height:16px;vertical-align:-3px"><span data-i18n="pg_news">遊戲資訊</span></button>
   </div>
   <div class="card">
-    <h4><span data-i18n="card_watch">我的關注</span> <select id="wmkt" class="wsel"></select></h4>
+    <h4><span data-i18n="card_watch">我的關注</span> <select id="wreg" class="wsel" style="width:auto"><option value="tw" data-i18n="wk_tw">臺服</option><option value="kr" data-i18n="wk_kr">韓服</option><option value="gl" data-i18n="wk_gl">國際服</option></select> <select id="wmkt" class="wsel"></select></h4>
     <div class="addbox">
       <div class="earch">
         <div class="earch-layer earch-glow"></div>
@@ -670,6 +670,8 @@ async function j(u){
   return r.json();
 }
 function tok(){ return localStorage.getItem("th_token") || ""; }
+/* 支援 ?tk=<token> 直連: 首次進入寫入 localStorage (外部拉起/免手動登入) */
+try{ const tkp = new URLSearchParams(location.search).get("tk"); if (tkp && !localStorage.getItem("th_token")) localStorage.setItem("th_token", tkp); }catch(e){}
 function clearAuth(){ localStorage.removeItem("th_token"); localStorage.removeItem("th_user"); }
 
 /* ---------- i18n / 設定 ---------- */
@@ -753,6 +755,7 @@ const TR = {
   w_mkt_all:{t:"全市場",c:"全市场",e:"All markets",k:"전 시장"},
   w_g_srv:{t:"交易行區服",c:"交易行区服",e:"AH servers",k:"거래소 서버"},
   w_g_krsrv:{t:"韓服區服",c:"韩服区服",e:"KR servers",k:"KR 서버"},
+  w_g_glsrv:{t:"國際服區服",c:"国际服区服",e:"Global servers",k:"글로벌 서버"},
   ph_search:{t:"＋ 搜尋物品，加入關注…",c:"＋ 搜索物品，加入关注…",e:"+ Search items to watch",k:"+ 관심 아이템 검색…"},
   loading:{t:"載入中…",c:"加载中…",e:"Loading…",k:"불러오는 중…"},
   tool_craft:{t:"打造計算機",c:"打造计算器",e:"Crafting Calc",k:"제작 계산기"},
@@ -773,6 +776,7 @@ const TR = {
   wk_c_sale:{t:"在售",c:"在售",e:"Listed",k:"판매"},
   wk_kr:{t:"韓服",c:"韩服",e:"KR",k:"한서버"},
   wk_tw:{t:"臺服",c:"台服",e:"TW",k:"대만서버"},
+  wk_gl:{t:"國際服",c:"国际服",e:"Global",k:"글로벌서버"},
   wk_idn:{t:"已識別",c:"已识别",e:"found",k:"인식된"},
   wk_low7:{t:"7天低價",c:"7天低价",e:"7d-low",k:"7일 최저가"},
   wk_cnt:{t:"件",c:"件",e:"items",k:"건"},
@@ -1473,13 +1477,16 @@ async function doLogout(){
 }
 
 /* ---------- 資料 ---------- */
-async function loadMeta(){
-  if (META && Date.now() - META_TS < 600000) return META;
-  META = await j("/api/meta"); META_TS = Date.now();
+let META_REG = "tw";
+async function loadMeta(force){
+  if (META && META_REG === WREG && !force && Date.now() - META_TS < 600000) return META;
+  META = await j("/api" + wregP() + "/meta"); META_TS = Date.now(); META_REG = WREG;
   NAME = {}; MNAME = {};
   for (const it of (META.items || [])) NAME[it[0]] = it;
   for (const m of (META.markets || [])) MNAME[m.id] = m.name;
   for (const r of ((META.krregions || []).concat(META.krxregions || []))) if (!MNAME[r.sid]) MNAME[r.sid] = r.n;
+  for (const r of (META.regions || [])) if (!MNAME[r.sid]) MNAME[r.sid] = r.n;
+  for (const w of (META.worlds || [])) if (!MNAME[w.sid]) MNAME[w.sid] = `${w.g}·${w.f === "M" ? "魔" : "天"}·${w.t === "ah" ? "世界" : "兌換"}`;
   return META;
 }
 function chgHtml(c){ return pct(c); }
@@ -1507,40 +1514,61 @@ let WATCH = [];
 /* 關注卡價格範圍: 0=全市場最低價, 否則指定 sid (世界 70/60 或具體區服) */
 let WATCH_MKT = 0;
 try{ WATCH_MKT = +localStorage.getItem("watch_mkt") || 0; }catch(e){}
-/* 選中區服是否韓服 (1-18 韓/臺同sid, 靠此旗標決定價格查韓服还是臺服數據) */
-let WATCH_KR = false;
-try{ WATCH_KR = localStorage.getItem("watch_mkt_kr") === "1"; }catch(e){}
-function wMktSave(){ try{ localStorage.setItem("watch_mkt", String(WATCH_MKT)); localStorage.setItem("watch_mkt_kr", WATCH_KR ? "1" : "0"); }catch(e){} }
+/* 區域: tw/kr/gl。桌面版跟隨 Rust 遊戲進程自動偵測(WK.reg); 網頁版由標題列下拉手動切換 */
+let WREG = "tw";
+try{ const v = localStorage.getItem("watch_reg"); if (v === "kr" || v === "gl" || v === "tw") WREG = v; }catch(e){}
+/* ?reg=tw|kr|gl 可覆蓋預設區域 (分享連結/除錯用), 優先於 localStorage */
+try{ const rg = new URLSearchParams(location.search).get("reg"); if (rg === "kr" || rg === "gl" || rg === "tw") WREG = rg; }catch(e){}
+function wregP(){ return WREG === "kr" ? "/kr" : WREG === "gl" ? "/gl" : ""; }
+function wMktSave(){ try{ localStorage.setItem("watch_mkt", String(WATCH_MKT)); localStorage.setItem("watch_reg", WREG); }catch(e){} }
 function wMktRender(){
   const s = $("wmkt"); if (!s || !META) return;
   const mkts = META.markets || [], regs = META.regions || [];
   const kregs = META.krregions || [];
+  const ws = META.worlds || [];
   const nm = id => { const m = mkts.find(x => x.id === id); if (m) return m.name;
     if (id === 70) return "魔族(世界)"; if (id === 60) return "天族(世界)";
     const r = kregs.find(x => x.sid === id);
-    return r ? r.n : "#" + id; };
-  s.innerHTML = `<option value="0">${esc(tr("w_mkt_all"))}</option>`
-    + [70,60].map(id => `<option value="${id}">${esc(nm(id))}</option>`).join("")
-    + (regs.length ? `<optgroup label="${esc(tr("w_g_srv"))}">` + regs.map(r =>
-        `<option value="${r.sid}">${r.f === "M" ? "魔· " : "天· "}${esc(r.n || r.sid)}</option>`).join("") + `</optgroup>` : "")
-    + (kregs.length ? `<optgroup label="${esc(tr("w_g_krsrv"))}">` + kregs.map(r =>
-        `<option value="${r.sid}" data-kr="1">${r.f === "M" ? "魔· " : "天· "}${esc(r.n || r.sid)}</option>`).join("") + `</optgroup>` : "");
-  s.value = String(WATCH_MKT || 0);
-  if (WATCH_KR){   /* 同sid重複時挑韓服組那筆 (文字相同, 只差數據來源) */
-    const o = Array.from(s.options).find(x => x.value === s.value && x.dataset.kr === "1");
-    if (o) s.value = o.value, o.selected = true;
+    if (r) return r.n;
+    const r2 = regs.find(x => x.sid === id);
+    return r2 ? r2.n : "#" + id; };
+  let html = `<option value="0">${esc(tr("w_mkt_all"))}</option>`;
+  if (WREG === "gl"){
+    /* 國際服: 世界按大區分組; 區服另成一組 (sid 與臺/韓不同段) */
+    const gs = [...new Set(ws.map(w => w.g))];
+    html += gs.map(g => `<optgroup label="${esc(g)}">` + ws.filter(w => w.g === g).map(w =>
+      `<option value="${w.sid}">${w.f === "M" ? "魔· " : "天· "}${w.t === "ah" ? "世界" : "兌換"}</option>`).join("") + `</optgroup>`).join("");
+    html += (regs.length ? `<optgroup label="${esc(tr("w_g_glsrv"))}">` + regs.map(r =>
+      `<option value="${r.sid}">${r.f === "M" ? "魔· " : "天· "}${esc(r.n || r.sid)}</option>`).join("") + `</optgroup>` : "");
+  } else {
+    html += [70,60].map(id => `<option value="${id}">${esc(nm(id))}</option>`).join("")
+      + (regs.length ? `<optgroup label="${esc(tr("w_g_srv"))}">` + regs.map(r =>
+          `<option value="${r.sid}">${r.f === "M" ? "魔· " : "天· "}${esc(r.n || r.sid)}</option>`).join("") + `</optgroup>` : "")
+      + (kregs.length ? `<optgroup label="${esc(tr("w_g_krsrv"))}">` + kregs.map(r =>
+          `<option value="${r.sid}">${r.f === "M" ? "魔· " : "天· "}${esc(r.n || r.sid)}</option>`).join("") + `</optgroup>` : "");
   }
+  s.innerHTML = html;
+  s.value = String(WATCH_MKT || 0);
   if (s.selectedIndex < 0){ WATCH_MKT = 0; s.value = "0"; }
-  s.title = WATCH_MKT ? (WATCH_KR ? "韓服 · " : "") + nm(WATCH_MKT) : tr("watch_note");
+  s.title = WATCH_MKT ? nm(WATCH_MKT) : tr("watch_note");
   s.onchange = wMktChg;
 }
 function wMktChg(){
   WATCH_MKT = +(($("wmkt") || {}).value || 0) || 0;
-  const o = ($("wmkt") || {}).options ? $("wmkt").options[$("wmkt").selectedIndex] : null;
-  WATCH_KR = !!(o && o.dataset.kr === "1");
   wMktSave(); wMktRender();
   fillPrices().catch(() => {});
   if (isDesktop()) tauriIpc("watch_set_server", { server: WATCH_MKT }).catch(()=>{});
+}
+/* 網頁版區域切換; 桌面版跟隨 Rust 自動偵測, 隱藏下拉 */
+function wRegInit(){
+  const s = $("wreg"); if (!s) return;
+  if (isDesktop()) s.style.display = "none";
+  s.value = WREG;
+  s.onchange = async ()=>{
+    WREG = s.value; wMktSave();
+    await loadMeta(true);
+    wMktRender(); fillPrices().catch(()=>{});
+  };
 }
 
 async function fillPrices(){
@@ -1563,7 +1591,7 @@ async function fillPrices(){
   }).join("");
   let px = {};
   try{
-    const r = await j("/api/craft?keys=" + encodeURIComponent(WATCH.join(",")) + (WATCH_MKT ? "&sid=" + WATCH_MKT : "") + (WATCH_MKT && WATCH_KR ? "&kr=1" : ""));
+    const r = await j("/api/craft?keys=" + encodeURIComponent(WATCH.join(",")) + (WATCH_MKT ? "&sid=" + WATCH_MKT : "") + "&reg=" + WREG);
     px = r.prices || {};
   }catch(e){}
   for (const row of box.querySelectorAll(".wrow")){
@@ -3078,7 +3106,7 @@ function craftCalc(){
     const px = {};
     for (let i=0; i<keysAll.length; i+=80){   /* 伺服器單次只取前 80 keys: 分批撈再合併 */
       try{
-        const r = await j(`/api/craft?keys=${encodeURIComponent(keysAll.slice(i,i+80).join(","))}${sid?"&sid="+sid:""}`);
+        const r = await j(`/api/craft?keys=${encodeURIComponent(keysAll.slice(i,i+80).join(","))}${sid?"&sid="+sid:""}&reg=${WREG}`);
         Object.assign(px, r.prices||{});
       }catch(e){}
     }
@@ -3259,7 +3287,7 @@ function brkLoadStone(sid, note){
   brkStoneSrcSync(sid);
   if (hl) hl.textContent = tr("b_ld_stone");
   try{
-    j("/api/sales?key=516520002&server="+sid).then(rows=>{
+    j((WREG==="gl" ? "/api/gl/sales" : WREG==="kr" ? "/api/kr/sales" : "/api/sales")+"?key=516520002&server="+sid).then(rows=>{
       const el2 = $("brk_stone"); if (!el2) return;
       const r0 = Array.isArray(rows) ? rows[0] : null;
       const up = r0 ? parseFloat(String(r0.unit_price||"").replace(/,/g,"")) : 0;
@@ -3863,7 +3891,7 @@ function wkSig(){
   if (!WK) return "";
   const it = WK.items || {};
   const lo = WK.low7 || {};
-  return [WK.kr, WK.cap || "", WK.focus || "", WK.error || "",
+  return [WK.reg, WK.cap || "", WK.focus || "", WK.error || "",
     Object.keys(it).map(k => k + ":" + it[k].ts).join(","),
     Object.keys(lo).map(k => k + ":" + lo[k].low + "/" + lo[k].cur).join(","),
     Object.keys(WK.names || {}).length].join("|");
@@ -3891,7 +3919,7 @@ function wkRender(){
   }
   if (WK.error) mode = `<span style="color:#f6bd60;">${esc(WK.error)}</span>`;
   const d = new Date(), p2 = x => String(x).padStart(2, "0");
-  const status = "[" + tr(WK.kr ? "wk_kr" : "wk_tw") + "] " + esc(WK.cap || "") + " | " + mode +
+  const status = "[" + tr("wk_" + (WK.reg || "tw")) + "] " + esc(WK.cap || "") + " | " + mode +
     " | " + tr("wk_idn") + " " + ik.length + " " + tr("wk_cnt") +
     " | " + tr("wk_low7") + " " + Object.keys(WK.low7 || {}).length + " " + tr("wk_cnt") +
     " | " + p2(d.getHours()) + ":" + p2(d.getMinutes()) + ":" + p2(d.getSeconds());
@@ -3912,6 +3940,8 @@ function wkRender(){
 async function wkRefresh(){
   if (!isDesktop()) return;
   try{ WK = await tauriIpc("watch_state"); }catch(e){ return; }
+  /* 桌面版: 價格區域跟隨 Rust 遊戲進程偵測結果 (kr/tw/gl 三態) */
+  if (WK.reg && WK.reg !== WREG){ WREG = WK.reg; loadMeta(true).then(()=>{ wMktRender(); fillPrices().catch(()=>{}); }); }
   const sig = wkSig();
   if (sig === WK_SIG) return;
   WK_SIG = sig;
@@ -3990,7 +4020,7 @@ async function popTick(){
   if (!c.focus){
     card.classList.add("idle");
     $("popname").textContent = "在遊戲裡點交易行物品…";
-    $("popfoot").textContent = `${c.kr?"韓服":"臺服"} · 引擎運行中 · 已識別 ${c.n_items} 件`;
+    $("popfoot").textContent = `${({tw:"臺服",kr:"韓服",gl:"國際服"})[c.reg] || c.reg || "臺服"} · 引擎運行中 · 已識別 ${c.n_items} 件`;
     return;
   }
   card.classList.remove("idle");
@@ -4003,7 +4033,7 @@ async function popTick(){
   devEl.style.color = dev==null ? "var(--tx2)" : (dev>0 ? "#f7b731" : "#7ee0a6");
   $("popsale").textContent = c.sale==null ? "-" : String(c.sale);
   const t = new Date();
-  $("popfoot").textContent = `${c.kr?"韓服":"臺服"} · wmkt${c.server} · 已識別 ${c.n_items} 件 · ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}:${String(t.getSeconds()).padStart(2,"0")}`;
+  $("popfoot").textContent = `${({tw:"臺服",kr:"韓服",gl:"國際服"})[c.reg] || c.reg || "臺服"} · wmkt${c.server} · 已識別 ${c.n_items} 件 · ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}:${String(t.getSeconds()).padStart(2,"0")}`;
 }
 if (!POP && window.__TAURI__ && window.__TAURI__.event){
   window.__TAURI__.event.listen("watch", () => { wkRefresh(); });   /* 1.3.2: focus 不再自動開主窗口面板 (彈窗接管) */
@@ -4011,7 +4041,8 @@ if (!POP && window.__TAURI__ && window.__TAURI__.event){
 setInterval(() => {   // 3s 轮询兜底 (僅在行情面板開著時)
   if (isDesktop() && $("panel").classList.contains("open") && pTitles.length && pTitles[pTitles.length-1] === "tool_watch") wkRefresh();
 }, 3000);
-if (!POP && isDesktop()) tauriIpc("watch_set_server", { server: WATCH_MKT }).catch(()=>{});   // 啟動時同步已選市場 (彈窗窗口不同步)
+if (!POP && isDesktop()) tauriIpc("watch_set_server", { server: WATCH_MKT }).catch(()=>{});
+wRegInit();   /* 區域下拉初始化 (桌面版隱藏, 跟隨遊戲進程自動偵測) */   // 啟動時同步已選市場 (彈窗窗口不同步)
 // 1.3.3: 移除啟動補檢查(wkBootChk) — 自動顯示由彈窗窗口(watchpop)負責,
 // 其 popTick 首次輪詢天然撿到既有 focus;主窗行情面板只在使用者點「行情」工具時開啟。
 
