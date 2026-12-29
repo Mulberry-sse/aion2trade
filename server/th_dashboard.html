@@ -181,7 +181,8 @@
   @media (min-width:901px) and (max-width:1780px){ #ghstar .gtxt{display:none;} } /* 空間不足時 Star 按鈕只留圖標+計數 */
   @media (min-width:901px) and (max-width:1560px){ #lastupd{display:none;} }
   @media (min-width:901px) and (max-width:1420px){ #salesst{display:none;} }
-  @media (min-width:901px) and (max-width:1330px){ #vst{display:none;} }
+  @media (min-width:901px) and (max-width:1330px){ #vst{display:none;} #stline{display:none;} }
+  @media (min-width:1331px){ .title{flex-wrap:wrap; row-gap:2px;} #stline{order:1; flex-basis:100%;} } /* 寬屏: 訪問量/最後更新 移到第二行, 置於交易行在線下方 (order:1 讓 GitHub 按鈕留在第一行) */
   .controls .grp button{border:0; background:var(--panel2); height:28px; padding:0 12px;}
   .controls .grp button.on{background:#2a3a55;}
   /* ── 站內通知鈴鐺 (adapted from Uiverse.io by 3bdel3ziz-T — https://uiverse.io/3bdel3ziz-T/dangerous-newt-76, MIT License, Copyright (c) 3bdel3ziz-T) ── */
@@ -207,6 +208,7 @@
   #ntfpanel .ntf-ts{font-size:11px; color:var(--dim); margin-top:4px;}
   #ntfpanel .ntf-empty{padding:22px 12px; text-align:center; color:var(--dim); font-size:12.5px;}
   .controls select{border:1px solid transparent; border-radius:8px; height:28px; padding:0 8px; font-family:inherit; font-size:13px; background:linear-gradient(var(--panel2),var(--panel2)) padding-box, linear-gradient(90deg,#2dd4bf,#3b82f6,#a855f7) border-box;}
+  #regselm,#regselT{width:180px;} /* 三服固定區服下拉寬度: 國際服英文名稱較長會自動撐寬下拉框, 固定後切換區域不再伸縮 (手機版 ≤900px 另有 width:100% 覆蓋) */
   .chk{color:var(--dim); font-size:13px; display:flex; gap:4px; align-items:center; cursor:pointer;}
   .chk input{width:16px; height:16px; accent-color:var(--blue); cursor:pointer; transform:scale(1.4); transform-origin:right center;}
   .jhkcell{transition:border-color .15s, transform .1s;}
@@ -621,9 +623,10 @@
   <div class="hdrrow">
   <div class="title"><img class="hdrlogo" src="/logo_wordmark.png?v=2" alt="Aion2trade"><span id="apptitle" style="display:none">Aion2 交易行行情</span><span id="feedst"></span><span id="salesst"></span><span id="stline"><span id="vst"></span><small id="lastupd"></small><small id="updhint" data-l="upd30">約每1分鐘更新基納看板 · 每15分鐘左右更新交易行看板</small></span><a id="ghstar" href="https://github.com/Mulberry-sse/aion2trade" target="_blank" rel="noopener" title="開源項目, 給個 Star 支持一下"><button type="button" class="ghb" aria-label="GitHub"><svg class="ghic" stroke-linejoin="round" stroke-linecap="round" stroke-width="2" stroke="currentColor" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg></button><span class="ghtip">GitHub</span><span id="ghstarn" hidden>6</span></a><span id="titlebrk" aria-hidden="true"></span></div>
   <div class="controls">
-    <div class="grp" id="wmgrp"><button id="wmbtn70" data-sid="70" data-l="mkt70"></button><button id="wmbtn60" data-sid="60" data-l="mkt60"></button><button id="wmbtn80" data-sid="80" data-l="mkt80b"></button><button id="wmbtn90" data-sid="90" data-l="mkt90b"></button></div>
+    <select id="wmmajsel" title="世界市場所屬大區 (國際服: 亞服/歐服/北美東/北美西/南美)" style="display:none"></select>
+    <div class="grp" id="wmgrp"><button id="wmbtn70" data-sid="70" data-t="ah" data-l="mkt70"></button><button id="wmbtn60" data-sid="60" data-t="ah" data-l="mkt60"></button><button id="wmbtn80" data-sid="80" data-t="exch" data-l="mkt80b"></button><button id="wmbtn90" data-sid="90" data-t="exch" data-l="mkt90b"></button></div>
     <div class="grp" id="mkttype" title="切換下方區服下拉的市場類型"><button data-m="ah" data-l="mt_ah"></button><button data-m="exch" data-l="mt_exch"></button></div>
-    <div class="grp" id="reggrp" title="切換數據區域 (臺服 ⇄ 韓服)"><button data-r="tw" class="on">臺服</button><button data-r="kr">韓服</button></div>
+    <div class="grp" id="reggrp" title="切換數據區域 (臺服 ⇄ 韓服 ⇄ 國際服)"><button data-r="tw" class="on">臺服</button><button data-r="kr">韓服</button><button data-r="gl">國際服</button></div>
     <select id="regselm" title="魔族區服"></select>
     <select id="regselT" title="天族區服"></select>
     <div class="grp" id="hrgrp">
@@ -640,8 +643,8 @@
 </header>
 <main>
   <aside>
-    <div id="craftbar"><button id="craftbtn" onclick="openCraft()"><span class="gbwrap"><img class="tico" src="/ui_icons/calculator.png?v=2" alt=""><span class="glabel">打造計算機</span><span class="gdim" style="color:var(--dim);font-size:11px;">材料最低價加總</span></span></button><button id="jinabtn" onclick="openJina()"><span class="gbwrap"><img class="tico" src="/ui_icons/money_bag.png?v=2" alt=""><span class="glabel">基納比價</span><span class="gdim" style="color:var(--dim);font-size:11px;">多平台換算比價</span></span></button><button id="feebtn" onclick="openFee()"><span class="gbwrap"><img class="tico" src="/ui_icons/coins.png?v=2" alt=""><span class="glabel">手續費計算機</span><span class="gdim" style="color:var(--dim);font-size:11px;">上架2% + 世界20% / 本地10%</span></span></button><button id="brkbtn" onclick="openBrk()"><span class="gbwrap"><img class="tico" src="/ui_icons/weapon.png?v=2" alt=""><span class="glabel">突7模擬器</span><span class="gdim" style="color:var(--dim);font-size:11px;">5→7 造價模擬·娛樂向</span></span></button><button id="arcbtn" onclick="openArc()"><span class="gbwrap"><img class="tico" src="/ui_icons/arc_inc.png?v=3" alt=""><span class="glabel">主神祈願模擬器</span><span class="gdim" style="color:var(--dim);font-size:11px;">阿爾卡那祈願·娛樂向</span></span></button></div>
-    <a id="calcbtn" href="/calc" title="Aion2 屬性收益計算器: 屬性收益計算 / 寵物盤詞條選擇"><span class="gbwrap"><img class="tico" src="/ui_icons/star.png" alt=""><span class="glabel">屬性收益計算器</span><span class="gdim" style="color:var(--dim);font-size:11px;">寵物盤詞條選擇</span></span></a>
+    <div id="craftbar"><button id="craftbtn" onclick="openCraft()"><span class="gbwrap"><img class="tico" src="/ui_icons/calculator.png?v=2" alt=""><span class="glabel">打造計算機</span><span class="gdim" style="color:var(--dim);font-size:11px;">材料最低價加總</span></span></button><button id="jinabtn" onclick="openJina()"><span class="gbwrap"><img class="tico" src="/ui_icons/money_bag.png?v=2" alt=""><span class="glabel">基納比價</span><span class="gdim" style="color:var(--dim);font-size:11px;">多平台換算比價</span></span></button><button id="feebtn" onclick="openFee()"><span class="gbwrap"><img class="tico" src="/ui_icons/coins.png?v=2" alt=""><span class="glabel">手續費計算機</span><span class="gdim" style="color:var(--dim);font-size:11px;">上架2% + 世界20% / 本地10%</span></span></button><button id="brkbtn" onclick="openBrk()"><span class="gbwrap"><img class="tico" src="/ui_icons/weapon.png?v=2" alt=""><span class="glabel">突7模擬器</span><span class="gdim" style="color:var(--dim);font-size:11px;">5→7 造價模擬 · 臺/韓</span></span></button><button id="arcbtn" onclick="openArc()"><span class="gbwrap"><img class="tico" src="/ui_icons/arc_inc.png?v=3" alt=""><span class="glabel">主神祈願模擬器</span><span class="gdim" style="color:var(--dim);font-size:11px;">阿爾卡那祈願 · 臺/韓</span></span></button></div>
+    <a id="calcbtn" href="/calc" title="Aion2 屬性收益計算器: 屬性收益計算 / 寵物盤詞條選擇"><span class="gbwrap"><img class="tico" src="/ui_icons/star.png" alt=""><span class="glabel">屬性收益計算器</span><span class="gdim" style="color:var(--dim);font-size:11px;">寵物盤詞條 · 臺/韓</span></span></a>
     <div id="qqbar" onclick="qqCopy(this)" title="點擊複製群號, 到 QQ 群搜索加入"><span class="gbwrap"><span><img class="tico" src="/a2/svg/qq_group.svg" alt=""> QQ交流群</span><b class="qqnum">1138195531</b><span class="qqhint" style="color:var(--dim);">點擊複製</span></span></div>
     <a id="tipbar" href="https://ifdian.net/a/aion2trade" target="_blank" rel="noopener" onclick="return openTips(event)" title="查看最近打賞 / 到愛發電打賞本站"><span class="gbwrap"><span><img class="tico" src="/a2/svg/tip.svg" alt=""> 打賞本站</span><span style="color:var(--dim);">愛發電</span></span></a>
     <a id="dlbar" href="/update/Aion2trade-setup.exe" download title="下載 Windows 桌面版（自動在線升級）"><span class="gbwrap"><span><img class="tico" src="/a2/svg/desktop.svg" alt=""> 下載 Aion2trade 桌面版</span><b id="dlver"></b><span class="qqhint" style="color:var(--dim);">約2MB</span></span></a>
@@ -982,6 +985,13 @@ function c1name(s){ return pick(CAT[s]) || s; }
 function c2name(s){ return pick(SUB[s]) || s; }
 function glab(g){ const o=GRADE_L[g]; return o ? pick(o) : (g||t("nograde")); }
 function mname(m){
+  if (!m) return "";
+  const ws = (META&&META.worlds)||[];
+  const w = ws.find(x=>x.sid===m.id);
+  if (w){   // 世界市場: I18N 種族/類型標籤 + 大區前綴 (亞服不加前綴)
+    const k = w.t==="ah" ? (w.f==="M"?"mkt70":"mkt60") : (w.f==="T"?"mkt80":"mkt90");
+    return (w.g && w.g!=="亞服" ? w.g+" " : "") + t(k);
+  }
   const k = m.id===70 ? "mkt70" : m.id===60 ? "mkt60" : m.id===80 ? "mkt80" : m.id===90 ? "mkt90" : null;
   return k ? t(k) : m.name;
 }
@@ -989,9 +999,10 @@ const MARKETS_CN = {"魔族(世界)":"mkt70", "天族(世界)":"mkt60", "兌換�
 
 /* ================= state ================= */
 let META=null, INDICES=null, chart=null, WATCH=new Set(), WATCHINFO=[];
-// 臺服/韓服 區域切換: REGK="kr" 時行情API改为 /api/kr/... (後端獨立索引+獨立挂單快取), 臺服URL完全不變
-let REGK = (()=>{ try{ return localStorage.getItem("th_reg")==="kr" ? "kr" : "tw"; }catch(e){ return "tw"; } })();
-let APIP = REGK==="kr" ? "/kr" : "";
+// 臺服/韓服/國際服 區域切換: REGK="kr"/"gl" 時行情API改为 /api/kr/ 或 /api/gl/ (後端獨立索引+獨立挂單快取), 臺服URL完全不變
+let REGK = (()=>{ try{ const v=localStorage.getItem("th_reg"); return (v==="kr"||v==="gl") ? v : "tw"; }catch(e){ return "tw"; } })();
+let APIP = REGK==="kr" ? "/kr" : REGK==="gl" ? "/gl" : "";
+let WMMAJ = "亞服";   // 國際服世界市場所屬大區 (世界按鈕指向該大區的世界sid); 僅 REGK==="gl" 生效
 let cur = {key:null, sid:70, sid2:null, hours:24, bucket:1800, redUp:true, mode:null};  // sid2=疊加市場: 兩邊種族下拉各選一種族地區, 最後操作者=主市場sid, 另一邊=sid2
 /* 市場類型: ah=交易行(區服下拉=11xxx/12xxx), exch=兌換所(區服下拉=1xxx天/2xxx魔) */
 let MKTYPE = (()=>{ try{ return localStorage.getItem("th_mkttype")==="exch" ? "exch" : "ah"; }catch(e){ return "ah"; } })();
@@ -1035,8 +1046,9 @@ function applyStatic(){
 fetch("https://api.github.com/repos/Mulberry-sse/aion2trade").then(r=>r.ok?r.json():null).then(j=>{ if (j && typeof j.stargazers_count==="number") $("ghstarn").textContent = j.stargazers_count; }).catch(()=>{});
 /* ================= visit counter ================= */
 let VISITS_N = null;
-let FEED = null;
-let SSTATE = null;
+let FEED = null;    /* 各服交易行采集心跳 {tw:{on,err}, kr:{...}, gl:{...}}, 依 REGK 显示 */
+let SSTATE = null;  /* 各服挂单通道状态 {tw:{on,err,info}, kr:{...}, gl:{...}}, 依 REGK 显示 */
+const REGNAME = {tw:"臺服", kr:"韓服", gl:"國際服"};
 let NOTICE_ON = true;   /* 系統公告開關 (管理后台可關), 由 /api/site 載入 */
 let INTRO_ON = true;    /* 介紹彈窗開關 (管理后台可關), 由 /api/site 載入 */
 async function loadSiteCfg(){
@@ -1145,23 +1157,30 @@ async function loadAds(){
 }
 function renderSales(){
   const el = $("salesst"); if (!el || !SSTATE) return;
-  if (SSTATE.on){
+  const S = SSTATE[REGK] || SSTATE.tw; if (!S) return;
+  const rn = REGNAME[REGK] || "";
+  if (S.on){
     el.innerHTML = '<i class="sdot pulse"></i>挂单在线'; el.style.color = "#4ade80";
-    el.title = "挂单抓取通道正常 · " + (SSTATE.info || "");
+    el.title = rn + "挂单抓取通道正常 · " + (S.info || "");
   } else {
     el.innerHTML = '<i class="sdot" style="--dc:#f87171"></i>挂单离线'; el.style.color = "#f87171";
-    el.title = "挂单抓取异常: " + (SSTATE.err || "未知") + (/风控|7513/.test(SSTATE.err || "") ? "\n服务器IP被NC挡; 开着电脑Clash可自动走家里隧道恢复" : "\n检查电脑Clash是否开启、计划任务TunnelClash是否在跑");
+    el.title = rn + "挂单抓取异常: " + (S.err || "未知") +
+      (/风控|7513/.test(S.err || "") ? "\n服务器IP被NC挡; 开着电脑Clash可自动走家里隧道恢复"
+      : REGK === "tw" ? "\n检查电脑Clash是否开启、计划任务TunnelClash是否在跑"
+      : "\n若持续离线: 更新服务端 " + (REGK === "kr" ? "kr_jwt.txt" : "gl_jwt.txt") + " token 后自动热重载");
   }
   const sn = $("sysnotice"); if (sn) sn.style.display = NOTICE_ON ? "flex" : "none";
 }
 function renderFeed(){
   const el = $("feedst"); if (!el || !FEED) return;
-  if (FEED.on){
+  const F = FEED[REGK] || FEED.tw; if (!F) return;
+  const rn = REGNAME[REGK] || "";
+  if (F.on){
     el.innerHTML = '<i class="sdot pulse"></i>交易行在线'; el.style.color = "#4ade80";
-    el.title = "抓取程序运行正常, 行情每小時更新";
+    el.title = rn + "抓取程序运行正常, 行情每小時更新";
   } else {
     el.innerHTML = '<i class="sdot" style="--dc:#f87171"></i>交易行离线'; el.style.color = "#f87171";
-    el.title = "离线原因: " + (FEED.err || "未知") + (/token/i.test(FEED.err||"") ? "\n处理: 更新服务端的 authorization 令牌后重启即可" : "");
+    el.title = rn + "离线原因: " + (F.err || "未知") + (/token/i.test(F.err||"") ? "\n处理: 更新服务端的 authorization 令牌后重启即可" : "");
   }
 }
 function renderVisits(){
@@ -1170,7 +1189,12 @@ function renderVisits(){
   el.title = pick({t:"當前在線 "+VISITS_N.online+" 人 · 總訪問 "+VISITS_N.pv+" 次 · 累計 "+VISITS_N.uv+" 位訪客", c:"当前在线 "+VISITS_N.online+" 人 · 总访问 "+VISITS_N.pv+" 次 · 累计 "+VISITS_N.uv+" 位访客", e:VISITS_N.online+" online · "+VISITS_N.pv+" total visits · "+VISITS_N.uv+" unique visitors", k:"현재 "+VISITS_N.online+"명 접속 중 · 총 "+VISITS_N.pv+"회 방문 · 누적 방문자 "+VISITS_N.uv+"명"});
 }
 async function loadVisits(){
-  try{ const r = await j("/api/visits"); if (r && r.ok){ VISITS_N = {pv:r.pv, uv:r.uv, online:r.online||0}; FEED = {on:r.feed===1, err:r.feed_err||""}; SSTATE = {on:r.sales===1, err:r.sales_info&&r.sales!==1?r.sales_info:"", info:r.sales_info||""}; renderVisits(); renderFeed(); renderSales(); } }catch(e){}
+  try{ const r = await j("/api/visits"); if (r && r.ok){ VISITS_N = {pv:r.pv, uv:r.uv, online:r.online||0};
+    const _mf = (on, err) => ({on:on===1, err:err||""});
+    const _ms = (on, info) => ({on:on===1, err:on===1?"":(info||""), info:info||""});
+    FEED = {tw:_mf(r.feed, r.feed_err), kr:_mf(r.feed_kr, r.feed_kr_err), gl:_mf(r.feed_gl, r.feed_gl_err)};
+    SSTATE = {tw:_ms(r.sales, r.sales_info), kr:_ms(r.sales_kr, r.sales_kr_info), gl:_ms(r.sales_gl, r.sales_gl_info)};
+    renderVisits(); renderFeed(); renderSales(); } }catch(e){}
 }
 
 /*__CRAFT_DATA__*/
@@ -1677,7 +1701,7 @@ function craftCalc(){
     });
     const keys = Object.keys(graw).join(",");
     try{
-      const r = await j(`/api/craft?keys=${encodeURIComponent(keys)}&sid=${sid}`);
+      const r = await j(`/api/craft?keys=${encodeURIComponent(keys)}&sid=${sid}&reg=${REGK}`);
       const mnames = {}; ((META&&META.markets)||[]).forEach(m=>mnames[m.id]=m.name);
       const px = r.prices||{};
       const gp = {}; for (const k in graw) gp[k] = px[k] ? {p:px[k].p, sid:px[k].sid, mname:mnames[px[k].sid]||("市場"+px[k].sid)} : null;
@@ -2624,17 +2648,29 @@ function renderLangBtns(){
 }
 function buildRegSels(){
   const src = (MKTYPE==="exch" && META && META.xregions) ? META.xregions : ((META&&META.regions)||[]);
-  const regSel = (id, f)=>{
-    const el = $(id);
-    el.innerHTML = `<option value="" selected>${f==="M"?t(MKTYPE==="exch"?"region_mx":"region_m"):t(MKTYPE==="exch"?"region_tx":"region_t")}</option>`
-      + src.filter(r=>r.f===f).map(r=>{
+  const optHtml = r=>{
         const on = r.sid && META.markets.some(m=>m.id===r.sid);
         // 對齊: 名稱補全形空格至6字寬(至少留1字間隔), 編號補零至2位數, 使下拉選項等寬、數字整齊成列
         let lab = r.n||"";
         const mm = /^(.*?)[\s　]*([魔天])(\d+)$/.exec(lab);
         if (mm) lab = mm[1] + "　".repeat(Math.max(1, 6-[...mm[1]].length)) + mm[2] + mm[3].padStart(2,"0");
         return `<option value="${r.sid||""}"${on?"":" disabled"}${(r.sid===cur.sid||r.sid===cur.sid2)?" selected":""}>${lab}${on?"":t("coming")}</option>`;
-      }).join("");
+  };
+  const gvals = [...new Set(src.map(r=>r.g).filter(Boolean))];
+  let majors = [];
+  if (REGK==="gl" && gvals.length){
+    const canon = ((META&&META.majors)||[]).filter(m=>gvals.includes(m));
+    majors = canon.concat(gvals.filter(g=>canon.indexOf(g)<0));
+  }
+  const regSel = (id, f)=>{
+    const el = $(id);
+    const ph = `<option value="" selected>${f==="M"?t(MKTYPE==="exch"?"region_mx":"region_m"):t(MKTYPE==="exch"?"region_tx":"region_t")}</option>`;
+    const list = src.filter(r=>r.f===f);
+    if (!majors.length){ el.innerHTML = ph + list.map(optHtml).join(""); return; }
+    let html = ph;
+    for (const g of majors){ const grp = list.filter(r=>r.g===g); if (grp.length) html += `<optgroup label="${g}">` + grp.map(optHtml).join("") + `</optgroup>`; }
+    html += list.filter(r=>!r.g).map(optHtml).join("");
+    el.innerHTML = html;
   };
   regSel("regselm","M"); regSel("regselT","T");
 }
@@ -2650,38 +2686,98 @@ window.mktTypeSet = function(m){
   MKTYPE = m;
   cur.sid2 = null;   // 兩模式的地區 sid 不重疊, 切換時疊加市場失效
   try{ localStorage.setItem("th_mkttype", m); }catch(e){}
-  const ok = m==="ah" ? (cur.sid===70||cur.sid===60||_regOkAH(cur.sid))
-                      : (cur.sid===80||cur.sid===90||_regOkEX(cur.sid));
-  if (!ok) cur.sid = (m==="ah") ? 70 : 90;
+  const wA = REGK==="gl" ? _glWorld("ah") : [70,60], wE = REGK==="gl" ? _glWorld("exch") : [90,80];
+  const ok = m==="ah" ? (wA.includes(cur.sid)||_regOkAH(cur.sid))
+                      : (wE.includes(cur.sid)||_regOkEX(cur.sid));
+  if (!ok) cur.sid = (m==="ah") ? wA[0] : wE[0];
   mktTypeApply();
   syncWorld();
   renderItems($("search").value);
   refreshAll();
 };
-/* ================= 臺服/韓服 區域切換 ================= */
+/* ================= 臺服/韓服/國際服 區域切換 ================= */
 function _regMax(){ return REGK==="kr" ? 21 : 18; }   // 韓服每種族21區, 臺服18區
-function _regOkAH(s){ const M=_regMax(); return (s>=11001&&s<=11000+M)||(s>=12001&&s<=12000+M); }
-function _regOkEX(s){ const M=_regMax(); return (s>=1001&&s<=1000+M)||(s>=2001&&s<=2000+M); }
+// 國際服區服編號未知(配置驅動): 用後端 META.world/regions/xregions 判定; 臺服/韓服用編號段判定
+// _glWorld(type) 回傳 [魔族世界sid, 天族世界sid]; 國際服依所選大區(WMMAJ)從 META.worlds 取, 否則默认 70/60 與 90/80
+function _glWorld(type){
+  if (REGK!=="gl"){ const w=((META&&META.world)||{})[type]||[]; return w.length ? w : (type==="ah" ? [70,60] : [90,80]); }
+  const ws=(META&&META.worlds)||[], maj=WMMAJ||"亞服";
+  const wm=ws.find(x=>x.t===type&&x.g===maj&&x.f==="M"), wt=ws.find(x=>x.t===type&&x.g===maj&&x.f==="T");
+  if (wm&&wt) return [wm.sid, wt.sid];
+  const w=((META&&META.world)||{})[type]||[]; return w.length ? w : (type==="ah" ? [70,60] : [90,80]);
+}
+// _glWorldList(type): 該類型全部世界sid (所有大區), 用於判定某sid是否為有效世界市場
+function _glWorldList(type){ const ws=(META&&META.worlds)||[]; const r=ws.filter(x=>x.t===type).map(x=>x.sid); return r.length ? r : (type==="ah" ? [70,60] : [90,80]); }
+function _regOkAH(s){
+  if (REGK==="gl") return _glWorldList("ah").includes(s) || ((META&&META.regions)||[]).some(r=>r.sid===s);
+  const M=_regMax(); return (s>=11001&&s<=11000+M)||(s>=12001&&s<=12000+M);
+}
+function _regOkEX(s){
+  if (REGK==="gl") return _glWorldList("exch").includes(s) || ((META&&META.xregions)||[]).some(r=>r.sid===s);
+  const M=_regMax(); return (s>=1001&&s<=1000+M)||(s>=2001&&s<=2000+M);
+}
 window.regKeySet = async function(r){
   if (REGK===r) return;
-  REGK = r; APIP = (r==="kr") ? "/kr" : "";
+  const prev = REGK;
+  REGK = r; APIP = (r==="kr") ? "/kr" : (r==="gl") ? "/gl" : "";
   try{ localStorage.setItem("th_reg", r); }catch(e){}
   const paint = ()=>document.querySelectorAll("#reggrp button").forEach(b=>b.classList.toggle("on", b.dataset.r===REGK));
   paint();
   let m = null;
   try{ m = await j("/api" + APIP + "/meta"); }catch(e){}
-  if (!m){   // 拉不到新區域的META -> 還原, 不留半切換狀態
-    REGK = (r==="kr") ? "tw" : "kr"; APIP = REGK==="kr" ? "/kr" : ""; paint();
+  if (!m){   // 拉不到新區域的META -> 还原回上一个區域, 不留半切換狀態
+    REGK = prev; APIP = (prev==="kr") ? "/kr" : (prev==="gl") ? "/gl" : ""; paint();
     return;
   }
   META = m;
   cur.sid2 = null;
-  cur.sid = (MKTYPE==="ah") ? 70 : 90;   // 世界市場id兩區相同, 直接回到世界市場
+  initWorldMaj();
+  const wA = _glWorld("ah"), wE = _glWorld("exch");   // [魔族世界, 天族世界]; 臺服/韓服世界id兩區相同(70/90)
+  cur.sid = (MKTYPE==="ah") ? wA[0] : wE[0];
+  updateWorldBtnSids();
   mktTypeApply();
   syncWorld();
   renderItems($("search").value);
   refreshAll();
   loadIndices();
+  renderFeed(); renderSales();   /* 交易行/挂单指示随区域切换 (三服状态已在FEED/SSTATE, 仅需重绘) */
+};
+// 國際服世界大區下拉: 由 META.worlds 匯出大區清單, 僅國際服顯示; WMMAJ 預設亞服
+function initWorldMaj(){
+  const sel = $("wmmajsel"); const ws = (META&&META.worlds)||[];
+  if (REGK!=="gl" || !ws.length){ sel.style.display="none"; return; }
+  const set = [...new Set(ws.map(w=>w.g))];
+  const canon = ((META&&META.majors)||[]).filter(m=>set.includes(m));
+  const ordered = canon.concat(set.filter(m=>!canon.includes(m)));
+  if (!ordered.includes(WMMAJ)) WMMAJ = ordered.includes("亞服") ? "亞服" : ordered[0];
+  sel.innerHTML = ordered.map(m=>`<option value="${m}"${m===WMMAJ?" selected":""}>${m}</option>`).join("");
+  sel.value = WMMAJ; sel.style.display="";
+}
+// 依 WMMAJ 把四個世界按鈕的 data-sid 指向該大區 (位置固定: 魔AH/天AH/天兑换/魔兑换)
+function updateWorldBtnSids(){
+  const wA=_glWorld("ah"), wE=_glWorld("exch");   // [魔,天]
+  const map = { wmbtn70:wA[0], wmbtn60:wA[1], wmbtn80:wE[1], wmbtn90:wE[0] };
+  for (const id in map){ const el=$(id); if (el) el.dataset.sid=map[id]; }
+}
+// 切換世界大區: 若當前正在看某世界市場, 換到新大區同種族同類型的世界; 否則回到該大區預設世界
+window.wmMajSet = function(m){
+  if (WMMAJ===m) return;
+  WMMAJ = m;
+  const ws=(META&&META.worlds)||[];
+  const curW = ws.find(x=>x.sid===cur.sid);
+  if (curW){ const nw = ws.find(x=>x.f===curW.f && x.t===curW.t && x.g===m); cur.sid = nw ? nw.sid : (MKTYPE==="ah" ? _glWorld("ah")[0] : _glWorld("exch")[0]); }
+  else {   // 当前是地区: 按当前种族下拉决定回到哪个新世界, 否则魔族世界
+    const f = ($("regselT") && $("regselT").value) ? "T" : "M";
+    const nw = ws.find(x=>x.f===f && x.t===MKTYPE && x.g===m);
+    cur.sid = nw ? nw.sid : (MKTYPE==="ah" ? _glWorld("ah")[0] : _glWorld("exch")[0]);
+  }
+  cur.sid2 = null;
+  updateWorldBtnSids();
+  $("regselm").value=""; $("regselT").value="";   // 回到世界市場, 兩下拉復位
+  mktTypeApply();
+  syncWorld();
+  renderItems($("search").value);
+  refreshAll();
 };
 function syncWorld(){ document.querySelectorAll("#wmgrp button").forEach(x=>x.classList.toggle("on", +x.dataset.sid===cur.sid)); }
 async function init(){
@@ -2704,14 +2800,17 @@ async function init(){
   $("mkttype").onclick = e=>{ const b = e.target.closest("button"); if (b) mktTypeSet(b.dataset.m); };
   $("reggrp").onclick = e=>{ const b = e.target.closest("button"); if (b) regKeySet(b.dataset.r); };
   document.querySelectorAll("#reggrp button").forEach(b=>b.classList.toggle("on", b.dataset.r===REGK));
+  initWorldMaj();
+  updateWorldBtnSids();
+  $("wmmajsel").onchange = e=>wmMajSet(e.target.value);
   mktTypeApply();
   syncWorld();
   // world-market buttons (standalone options for sid 70/60)
   $("wmgrp").onclick = e=>{
     const b = e.target.closest("button"); if (!b) return;
     const sid = +b.dataset.sid;
-    // 聯動: 70/60 世界按鈕屬於交易行, 80/90 屬於兌換所 —— 先同步市場類型, 下拉與物品列表隨即跟隨
-    const wantM = (sid===80||sid===90) ? "exch" : "ah";
+    // 聯動: 交易行按鈕(data-t=ah) / 兌換所按鈕(data-t=exch) —— 先同步市場類型, 下拉與物品列表隨即跟隨
+    const wantM = b.dataset.t || (sid>=80 ? "exch" : "ah");
     if (MKTYPE !== wantM){
       MKTYPE = wantM;
       try{ localStorage.setItem("th_mkttype", MKTYPE); }catch(e2){}
@@ -2737,7 +2836,10 @@ async function init(){
     } else {
       // 該下拉被還原成佔位: 回到該種族的世界市場(self 決定清掉的是哪邊)
       const regOk = MKTYPE==="ah" ? _regOkAH : _regOkEX;
-      if (regOk(cur.sid)) cur.sid = (MKTYPE==="ah") ? (self==="regselm"?70:60) : (self==="regselm"?90:80);
+      if (regOk(cur.sid)){
+        const w = MKTYPE==="ah" ? _glWorld("ah") : _glWorld("exch");   // [魔族世界, 天族世界]
+        cur.sid = (self==="regselm") ? w[0] : (w[1] || w[0]);
+      }
     }
     cur.sid2 = null;
     syncWorld();
@@ -4024,7 +4126,7 @@ function lotRender(){
       : `<div class="lotres lose">${({auth:"請先登入", used:"本輪已參加, 等待開獎", disabled:"抽獎活動尚未開啟", no_period:"本期抽獎不在進行中", bad_period:"管理員尚未設定有效的抽獎區間", net:"網絡錯誤, 請稍後再試"}[LOT_RES.error] || "參加失敗, 請稍後再試")}</div>`;
   }
   modal(`<style>
-    .lotgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:10px 0;}
+    .lotgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0;}
     .lotcell{background:#0d1117;border:1px solid var(--line);border-radius:10px;padding:10px 8px;text-align:center;}
     .lotname{font-size:13px;font-weight:700;color:var(--txt);word-break:break-all;}
     .lotpct{font-size:15px;font-weight:800;color:var(--accent);margin-top:2px;}
@@ -4049,7 +4151,7 @@ function lotRender(){
   <div class="lotbtns">${btn}</div>
   <div style="font-size:12.5px;font-weight:700;color:var(--txt);margin-top:12px;"><img class="tico" src="/a2/svg/trophy.svg" alt=""> 上期開獎${last?` (${_lotEsc(last.period)} · ${last.join_n} 人蔘加)`:""}</div>
   <div class="lotwins">${wins}</div>
-  <div class="lotmut" style="margin-top:8px;">中獎率 = 中獎名額 ÷ 本期參加人數 (即時估算)。開獎規則: 庫存 = 名額數; 庫存 ∞ 的獎品按權重佔比折算名額; 同一人最多中一個獎品。活動規則與獎品由站長在後台配置。</div>`);
+  <div class="lotmut" style="margin-top:8px;white-space:normal;">中獎率 = 中獎名額 ÷ 本期參加人數 (即時估算)。開獎規則: 庫存 = 名額數; 庫存 ∞ 的獎品按權重佔比折算名額; 同一人最多中一個獎品。活動規則與獎品由站長在後台配置。</div>`, "500px");
   if (window._lotTick) clearInterval(window._lotTick);
   if (st.next){ window._lotTick = setInterval(()=>{ const el = $("lotcd"); if (el) el.textContent = "下期 " + lotCdStr(st.next); else { clearInterval(window._lotTick); window._lotTick = 0; } }, 1000); }
 }
