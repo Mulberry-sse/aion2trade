@@ -591,6 +591,7 @@ body.mini .mndots{top:10px; right:12px}
     <button class="toolbtn" id="feetool"><img class="tico" src="/ui_icons/coins.png?v=2" alt=""><span data-i18n="tool_fee">手續費計算機</span></button>
     <button class="toolbtn" id="arctool"><img class="tico" src="/ui_icons/arc_inc.png?v=3" alt=""><span data-i18n="tool_arc">主神祈願模擬器</span></button>
     <button class="toolbtn" id="calctool"><img class="tico" src="/a2/svg/forecast.svg" alt=""><span data-i18n="tool_calc">屬性收益計算器</span></button>
+    <button class="toolbtn" id="cptool" style="grid-column:1/-1"><img class="tico" src="/ui_icons/star.png?v=2" alt=""><span data-i18n="tool_cp">戰力估算</span></button>
   </div>
   <div style="display:flex;gap:5px;margin-top:6px;">
     <button class="pgbtn" id="pgitem"><img src="/a2/svg/wiki.svg" alt="" style="width:16px;height:16px;vertical-align:-3px"><span data-i18n="pg_item">物品百科</span></button>
@@ -764,6 +765,39 @@ const TR = {
   tool_fee:{t:"手續費計算機",c:"手续费计算器",e:"Fee Calc",k:"수수료 계산기"},
   tool_arc:{t:"主神祈願模擬器",c:"主神祈愿模拟器",e:"Wish Simulator",k:"소원 시뮬레이터"},
   tool_calc:{t:"屬性收益計算器",c:"属性收益计算器",e:"Stat Calc",k:"속성 수익 계산기"},
+  tool_cp:{t:"戰力估算",c:"战力估算",e:"CP Estimate",k:"전투력 추정"},
+  cp_t_tw:{t:"臺服戰力估算",c:"台服战力估算",e:"TW CP Estimate",k:"대만 전투력 추정"},
+  cp_t_kr:{t:"韓服節點增減",c:"韩服节点增减",e:"KR Node Delta",k:"한서버 노드 증감"},
+  cp_tw_note:{t:"依臺服排行榜 750 筆樣本（2026-12-30）擬合的經驗公式，只能估算相近總裝等角色的常見戰力。",c:"依台服排行榜 750 笔样本（2026-12-30）拟合的经验公式，只能估算相近总装等角色的常见战力。",e:"Fitted from 750 TW ranking samples (2026-12-30); estimates typical CP for similar total item levels only.",k:"대만 랭킹 750건 표본(2026-12-30)으로 피팅한 경험 공식으로, 비슷한 총 장비 레벨의 일반 전투력만 추정합니다."},
+  cp_err_range:{t:"請核對：角色等級須為 50–55 整數，總裝等須為 3500–7500 整數。",c:"请核对：角色等级须为 50–55 整数，总装等须为 3500–7500 整数。",e:"Check: level must be a whole number 50–55 and total item level 3500–7500.",k:"확인: 레벨은 50–55, 총 장비 레벨은 3500–7500의 정수여야 합니다."},
+  cp_level:{t:"角色等級",c:"角色等级",e:"Level",k:"레벨"},
+  cp_gear:{t:"總裝等",c:"总装等",e:"Total Item Level",k:"총 장비 레벨"},
+  cp_est_label:{t:"臺服預估戰力",c:"台服预估战力",e:"Estimated CP (TW)",k:"대만 예상 전투력"},
+  cp_note_gap:{t:"樣本中同為 7275 裝等的兩名 55 級角色戰力相差 452,111 點——單憑裝等無法解釋全部差距；也請不要把兩個預估值相減當作單件裝備的收益。",c:"样本中同为 7275 装等的两名 55 级角色战力相差 452,111 点——单凭装等无法解释全部差距；也不要把两个预估值相减当作单件装备的收益。",e:"Two Lv55 characters at 7275 item level differed by 452,111 CP in the sample — item level alone explains neither; do not subtract two estimates as one item's gain.",k:"표본에서 같은 7275 장비 레벨의 55 레벨 캐릭터 두 명의 전투력 차이는 452,111점 — 장비 레벨만으로 설명되지 않으며, 추정치 뺄셈을 장비 1개의 기여로 쓰지 마세요."},
+  cp_enter:{t:"請先輸入角色等級與總裝等。",c:"请先输入角色等级与总装等。",e:"Enter level and total item level first.",k:"레벨과 총 장비 레벨을 먼저 입력하세요."},
+  cp_kr_note:{t:"韓服守護力（데바니온）一般節點的 18 種效果加權估算。每個節點分數先四捨五入、再相加；淨增減可為負值。",c:"韩服守护力（데바니온）一般节点的 18 种效果加权估算。每个节点分数先四舍五入、再相加；净增减可为负值。",e:"KR Daevanion normal-node subset: 18 supported effects. Each node is rounded once, then summed; net delta may be negative.",k:"한서버 수호력(데바니온) 일반 노드 18종 효과의 가중치 추정입니다. 노드별 점수는 먼저 반올림한 뒤 합산하며, 증감은 음수일 수 있습니다."},
+  cp_pp_hint:{t:"「%」類效果以百分點填入：增加 5% 填 5，增加 0.5% 填 0.5。",c:"「%」类效果以百分点填入：增加 5% 填 5，增加 0.5% 填 0.5。",e:"Percent effects use percentage points: +5% → 5, +0.5% → 0.5.",k:"% 효과는 백분율 포인트로 입력: +5% → 5, +0.5% → 0.5."},
+  cp_measured:{t:"變更前實測戰力（選填）",c:"变更前实测战力（选填）",e:"Measured CP before swap (optional)",k:"교체 전 실측 전투력 (선택)"},
+  cp_measured_ph:{t:"遊戲面板的當前戰力點數",c:"游戏面板的当前战力点数",e:"Current CP points from the game panel",k:"게임 패널의 현재 전투력 점수"},
+  cp_removed:{t:"移除的節點效果",c:"移除的节点效果",e:"Removed node effects",k:"제거할 노드 효과"},
+  cp_added:{t:"新增的節點效果",c:"新增的节点效果",e:"Added node effects",k:"추가할 노드 효과"},
+  cp_add_row:{t:"＋ 新增效果",c:"＋ 新增效果",e:"+ Add effect",k:"+ 효과 추가"},
+  cp_amt_ph:{t:"數額",c:"数额",e:"Amount",k:"수치"},
+  cp_delta_label:{t:"守護力預計增減",c:"守护力预计增减",e:"Estimated node delta",k:"수호력 예상 증감"},
+  cp_after_label:{t:"預估新戰力",c:"预估新战力",e:"Projected CP",k:"예상 새 전투력"},
+  cp_after_formula:{t:"＝ 實測戰力 ＋ 增減量",c:"＝ 实测战力 ＋ 增减量",e:"= measured CP + delta",k:"= 실측 전투력 + 증감량"},
+  cp_no_cp:{t:"未填實測戰力：僅顯示增減量（預估值），不推算新戰力。",c:"未填实测战力：仅显示增减量（预估值），不推算新战力。",e:"No measured CP entered: showing the estimated delta only, no projected total.",k:"실측 전투력을 입력하지 않아 추정 증감량만 표시합니다."},
+  cp_err_cp:{t:"變更前實測戰力須為正整數。",c:"变更前实测战力须为正整数。",e:"Measured CP before swap must be a positive whole number.",k:"교체 전 실측 전투력은 양의 정수여야 합니다."},
+  cp_err_neg:{t:"節點扣除超過提供的實測戰力。",c:"节点扣除超过提供的实测战力。",e:"Node losses exceed the supplied measured CP.",k:"노드 손실이 입력한 실측 전투력을 초과합니다."},
+  cp_err_unknown:{t:"不支援的節點效果：",c:"不支援的节点效果：",e:"Unsupported node effect: ",k:"지원하지 않는 노드 효과: "},
+  cp_err_numeric:{t:"必須為非負數值",c:"必须为非负数值",e:" must be a non-negative number",k:"은(는) 0 이상의 숫자여야 합니다"},
+  cp_err_empty_node:{t:"節點不可為空。",c:"节点不可为空。",e:"A node must not be empty.",k:"노드는 비어 있을 수 없습니다."},
+  cp_b_est:{t:"預估",c:"预估",e:"EST",k:"추정"},
+  cp_b_act:{t:"實測",c:"实测",e:"ACTUAL",k:"실측"},
+  cp_model:{t:"模型",c:"模型",e:"Model",k:"모델"},
+  cp_stats_tw:{t:"137 筆留出驗證：平均絕對誤差 41.7K・中位誤差 4.44%・最大 45.26%",c:"137 笔留出验证：平均绝对误差 41.7K・中位误差 4.44%・最大 45.26%",e:"137-sample holdout: MAE 41.7K · MdAPE 4.44% · max 45.26%",k:"보유 137건 검증: 평균오차 41.7K · 중위 4.44% · 최대 45.26%"},
+  cp_stats_kr:{t:"權重來自韓服實測帖與 AION2Mate 計算器（單精靈星角色測試），未取得其他職業或臺服的同等驗證。",c:"权重来自韩服实测帖与 AION2Mate 计算器（单精灵星角色测试），未取得其他职业或台服的同等验证。",e:"Weights from KR community tests and AION2Mate (one Spiritmaster); not yet validated for other classes or TW.",k:"가중치는 한서버 실측 게시물과 AION2Mate(정령술사 1종) 기반이며, 다른 직업・대만 서버 검증은 아직 없습니다."},
+  cp_del_tip:{t:"移除此列",c:"移除此列",e:"Remove row",k:"이 행 삭제"},
   tool_watch:{t:"交易行行情",c:"交易行情",e:"Trade House Watch",k:"거래소 시세"},
   wk_spot:{t:"只顯點擊的物品",c:"只显点击的物品",e:"Only the clicked item",k:"클릭한 아이템만"},
   wk_focus:{t:"聚焦 ",c:"聚焦 ",e:"Focus ",k:"포커스 "},
@@ -3433,6 +3467,258 @@ function feeRender(){
   price.oninput = calc; net.oninput = revCalc; calc();
 }
 $("feetool").onclick = () => openPanel("tool_fee", feeRender);
+
+/* ---------- AION2 戰力估算 (移植自 aion2-cp-handoff cp_reference.py) ----------
+   模型 tw_gear_202612_v1 (臺服裝等估算) / kr_daevanion_subset_202612_v1 (韓服守護力節點增減)。
+   嚴格區分: actual_cp=實測 (遊戲面板), estimated_cp/delta_cp=預估 (模型輸出); 兩者不混用、不串联相加。 */
+/*==CP-CORE-START==*/
+const CP_KR_WEIGHTS = { /* 戰力权重 ×1000 整數儲存 (extra_def 0.48→480, hp 0.3→300), 避免浮點誤差 */
+  extra_atk: 80000, max_atk: 20000, pve_atk: 20000, boss_atk: 20000,
+  extra_hit: 13000, crit: 10000, extra_def: 480, hp: 300,
+  atk_pp: 2667000, combat_speed_pp: 1200000,
+  damage_amp_pp: 1000000, crit_damage_amp_pp: 1000000,
+  cooldown_reduction_pp: 800000, pve_damage_amp_pp: 800000,
+  weapon_damage_amp_pp: 800000, perfect_pp: 700000,
+  boss_damage_amp_pp: 500000, damage_resist_pp: 400000,
+};
+function cpErr(code, field){ const e = new Error(code); e.code = code; if (field !== undefined) e.field = field; return e; }
+/* 對應 Python Decimal(str(value)): 把數字轉成整數尾數 + 十進位Scale (value = digits × 10^-scale) */
+function cpParseDec(v){
+  const m = /^(-?)(\d+)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/.exec(String(v));
+  if (!m) return null;
+  return { digits: m[2] + (m[3] || ""), scale: (m[3] ? m[3].length : 0) - (m[4] ? parseInt(m[4], 10) : 0) };
+}
+function cpNodeScore(node){
+  if (!node || typeof node !== "object" || Array.isArray(node) || !Object.keys(node).length)
+    throw cpErr("kr_empty");
+  const terms = [];
+  let K = 0;
+  for (const key of Object.keys(node)){
+    if (!Object.prototype.hasOwnProperty.call(CP_KR_WEIGHTS, key)) throw cpErr("kr_unknown", key);
+    const value = node[key];
+    if (typeof value !== "number" || !isFinite(value) || value < 0) throw cpErr("kr_numeric", key);
+    const p = cpParseDec(value);
+    terms.push([BigInt(p.digits) * BigInt(CP_KR_WEIGHTS[key]), p.scale + 3]);
+    if (p.scale + 3 > K) K = p.scale + 3;
+  }
+  let num = 0n;
+  for (const t of terms) num += t[0] * (10n ** BigInt(K - t[1]));
+  const den = 10n ** BigInt(K);
+  const score = Number((2n * num + den) / (2n * den));   /* 非負 → floor(x+0.5) = ROUND_HALF_UP */
+  return score < 0 ? 0 : score;                          /* max(0, ·) */
+}
+function cpEstimateKrDelta(removed, added){
+  if (!Array.isArray(removed) || !Array.isArray(added)) throw cpErr("kr_list");
+  let s = 0;
+  for (const n of added) s += cpNodeScore(n);
+  for (const n of removed) s -= cpNodeScore(n);
+  return s;
+}
+function cpEstimateKrAfter(currentCp, removed, added){
+  if (!Number.isInteger(currentCp) || currentCp <= 0) throw cpErr("kr_cp");
+  const r = currentCp + cpEstimateKrDelta(removed, added);
+  if (r < 0) throw cpErr("kr_neg");
+  return r;
+}
+function cpEstimateTw(level, gearLevel){
+  if (!Number.isInteger(level) || level < 50 || level > 55 ||
+      !Number.isInteger(gearLevel) || gearLevel < 3500 || gearLevel > 7500)
+    throw cpErr("tw_range");
+  const d = gearLevel - 5500;
+  /* 0.0512 = 32/625; (32d²+312)//625 等價於整條表達式最後四捨五入 (分數部分不會恰為 .5) */
+  return 650000 + 258 * d + Number((32n * BigInt(d) * BigInt(d) + 312n) / 625n);
+}
+const CPEstimate = {
+  twModel: "tw_gear_202612_v1", krModel: "kr_daevanion_subset_202612_v1",
+  weights: CP_KR_WEIGHTS,
+  estimateTwCp: cpEstimateTw, krNodeScore: cpNodeScore,
+  estimateKrDelta: cpEstimateKrDelta, estimateKrAfter: cpEstimateKrAfter,
+};
+if (typeof window !== "undefined") window.CPEstimate = CPEstimate;
+/*==CP-CORE-END==*/
+
+const CP_EFF = [ /* [欄位, 四語名稱, 权重顯示] — 顺序與 README 3.1 表一致 */
+  ["extra_atk", {t:"額外攻擊力",c:"额外攻击力",e:"Extra ATK",k:"추가 공격력"}, "80"],
+  ["max_atk", {t:"最大攻擊力",c:"最大攻击力",e:"Max ATK",k:"최대 공격력"}, "20"],
+  ["pve_atk", {t:"PvE 攻擊力",c:"PvE 攻击力",e:"PvE ATK",k:"PvE 공격력"}, "20"],
+  ["boss_atk", {t:"首領攻擊力",c:"首领攻击力",e:"Boss ATK",k:"보스 공격력"}, "20"],
+  ["extra_hit", {t:"額外命中",c:"额外命中",e:"Extra Hit",k:"추가 명중"}, "13"],
+  ["crit", {t:"暴擊數值",c:"暴击数值",e:"Crit",k:"치명타"}, "10"],
+  ["extra_def", {t:"額外防禦力",c:"额外防御力",e:"Extra DEF",k:"추가 방어력"}, "0.48"],
+  ["hp", {t:"生命值",c:"生命值",e:"HP",k:"생명력"}, "0.3"],
+  ["atk_pp", {t:"攻擊力增加",c:"攻击力增加",e:"ATK Increase",k:"공격력 증가"}, "2667"],
+  ["combat_speed_pp", {t:"戰鬥速度",c:"战斗速度",e:"Combat Speed",k:"전투 속도"}, "1200"],
+  ["damage_amp_pp", {t:"傷害增幅",c:"伤害增幅",e:"Damage Amp",k:"피해량 증가"}, "1000"],
+  ["crit_damage_amp_pp", {t:"暴擊傷害增幅",c:"暴击伤害增幅",e:"Crit Damage Amp",k:"치명피해 증가"}, "1000"],
+  ["cooldown_reduction_pp", {t:"冷卻時間縮減",c:"冷却时间缩减",e:"Cooldown Reduction",k:"쿨타임 감소"}, "800"],
+  ["pve_damage_amp_pp", {t:"PvE 傷害增幅",c:"PvE 伤害增幅",e:"PvE Damage Amp",k:"PvE 피해량 증가"}, "800"],
+  ["weapon_damage_amp_pp", {t:"武器傷害增幅",c:"武器伤害增幅",e:"Weapon Damage Amp",k:"무기 피해량 증가"}, "800"],
+  ["perfect_pp", {t:"完美",c:"完美",e:"Perfect",k:"완벽"}, "700"],
+  ["boss_damage_amp_pp", {t:"首領傷害增幅",c:"首领伤害增幅",e:"Boss Damage Amp",k:"보스 피해량 증가"}, "500"],
+  ["damage_resist_pp", {t:"傷害耐性",c:"伤害耐性",e:"Damage Resist",k:"피해 내성"}, "400"],
+];
+function cpEffName(f){ for (const e of CP_EFF) if (e[0] === f){ const d = e[1]; return d[SET.lang] || d.t || f; } return f; }
+function cpFmt(n){ return Math.round(n).toLocaleString("en-US"); }
+function cpFmtSigned(n){ return (n > 0 ? "+" : n < 0 ? "-" : "") + cpFmt(Math.abs(n)); }
+function cpBadge(kind){
+  return kind === "est"
+    ? `<span style="font-size:10px;padding:1px 6px;border-radius:6px;background:rgba(245,197,66,.14);color:#f5c542;border:1px solid rgba(245,197,66,.4);white-space:nowrap;">${esc(tr("cp_b_est"))}</span>`
+    : `<span style="font-size:10px;padding:1px 6px;border-radius:6px;background:rgba(96,165,250,.14);color:#60a5fa;border:1px solid rgba(96,165,250,.4);white-space:nowrap;">${esc(tr("cp_b_act"))}</span>`;
+}
+function cpErrText(e){
+  switch (e && e.code){
+    case "tw_range": return tr("cp_err_range");
+    case "kr_unknown": return tr("cp_err_unknown") + (e.field || "");
+    case "kr_numeric": return (e.field || "") + tr("cp_err_numeric");
+    case "kr_empty": return tr("cp_err_empty_node");
+    case "kr_cp": return tr("cp_err_cp");
+    case "kr_neg": return tr("cp_err_neg");
+    default: return String((e && e.message) || e);
+  }
+}
+function cpErrHtml(e){ return `<div style="color:#e5534b;font-size:12px;margin-top:2px;line-height:1.7;">${esc(cpErrText(e))}</div>`; }
+let CP_TAB = "tw";
+const CP_INP = "flex:1;min-width:110px;background:var(--bg3);border:1px solid var(--line);color:var(--tx);padding:6px 10px;border-radius:8px;font-size:15px;font-family:Consolas,monospace;box-sizing:border-box;";
+function cpTwHtml(){
+  return `
+    <div class="pnote" style="margin-bottom:8px;">${esc(tr("cp_tw_note"))}</div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+      <span style="font-size:13px;flex:none;">${esc(tr("cp_level"))}</span>
+      <input id="cp_lv" type="number" min="50" max="55" step="1" placeholder="50–55" style="${CP_INP}">
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+      <span style="font-size:13px;flex:none;">${esc(tr("cp_gear"))}</span>
+      <input id="cp_gl" type="number" min="3500" max="7500" step="1" placeholder="3500–7500" style="${CP_INP}">
+    </div>
+    <div id="cp_tw_out"></div>
+    <div style="font-size:11px;color:var(--tx2);margin-top:8px;line-height:1.7;">
+      ${esc(tr("cp_stats_tw"))}<br>
+      ${esc(tr("cp_model"))}: <code style="font-size:10.5px;">tw_gear_202612_v1</code>
+    </div>`;
+}
+function cpTwCalc(){
+  const out = $("cp_tw_out"); if (!out) return;
+  const lvRaw = $("cp_lv").value.trim(), glRaw = $("cp_gl").value.trim();
+  if (lvRaw === "" || glRaw === ""){ out.innerHTML = `<div class="pnote">${esc(tr("cp_enter"))}</div>`; return; }
+  try {
+    const cp = CPEstimate.estimateTwCp(Number(lvRaw), Number(glRaw));
+    out.innerHTML = `
+      <div style="border:1px solid rgba(245,197,66,.35);background:rgba(245,197,66,.06);border-radius:10px;padding:9px 12px;">
+        <div style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--tx2);">${esc(tr("cp_est_label"))} ${cpBadge("est")}</div>
+        <div style="font-family:Consolas,monospace;font-size:22px;font-weight:700;color:var(--tx);margin-top:3px;">${cpFmt(cp)} <span style="font-size:12px;color:var(--tx2);font-weight:400;">≈ ${(cp / 1000).toFixed(1)}K</span></div>
+        <div style="font-size:11px;color:var(--tx2);margin-top:4px;line-height:1.6;">${esc(tr("cp_note_gap"))}</div>
+      </div>`;
+  } catch (e){ out.innerHTML = cpErrHtml(e); }
+}
+function cpRowHtml(eff, amt){
+  const opts = CP_EFF.map(e => `<option value="${e[0]}"${e[0] === eff ? " selected" : ""}>${esc(cpEffName(e[0]))} ×${e[2]}</option>`).join("");
+  return `<div class="cprow" style="display:flex;gap:5px;margin-top:5px;align-items:center;">
+    <select class="cp-eff" style="flex:1.35;min-width:0;background:var(--bg3);border:1px solid var(--line);color:var(--tx);padding:5px 6px;border-radius:8px;font-size:12.5px;">${opts}</select>
+    <input class="cp-amt" type="number" min="0" step="any" placeholder="${esc(tr("cp_amt_ph"))}" value="${amt === undefined || amt === null ? "" : amt}" style="flex:1;min-width:0;background:var(--bg3);border:1px solid var(--line);color:var(--tx);padding:5px 8px;border-radius:8px;font-size:13px;font-family:Consolas,monospace;box-sizing:border-box;">
+    <button class="cp-del" title="${esc(tr("cp_del_tip"))}" style="flex:none;width:26px;height:26px;border:1px solid var(--line);background:var(--bg3);color:var(--tx2);border-radius:8px;cursor:pointer;font-size:14px;line-height:1;">×</button>
+  </div>`;
+}
+function cpKrHtml(){
+  return `
+    <div class="pnote" style="margin-bottom:8px;">${esc(tr("cp_kr_note"))}<br>${esc(tr("cp_pp_hint"))}</div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+      <span style="font-size:13px;flex:none;">${esc(tr("cp_measured"))}</span>
+      <input id="cp_cur" type="number" min="1" step="1" placeholder="${esc(tr("cp_measured_ph"))}" style="${CP_INP}">
+      ${cpBadge("act")}
+    </div>
+    <div style="font-size:12.5px;font-weight:600;margin:8px 2px 0;">${esc(tr("cp_removed"))}</div>
+    <div id="cp_rm_rows"></div>
+    <button id="cp_rm_add" class="pgbtn" style="width:100%;justify-content:center;margin-top:5px;">${esc(tr("cp_add_row"))}</button>
+    <div style="font-size:12.5px;font-weight:600;margin:10px 2px 0;">${esc(tr("cp_added"))}</div>
+    <div id="cp_ad_rows"></div>
+    <button id="cp_ad_add" class="pgbtn" style="width:100%;justify-content:center;margin-top:5px;">${esc(tr("cp_add_row"))}</button>
+    <div id="cp_kr_out" style="margin-top:10px;"></div>
+    <div style="font-size:11px;color:var(--tx2);margin-top:8px;line-height:1.7;">
+      ${esc(tr("cp_stats_kr"))}<br>
+      ${esc(tr("cp_model"))}: <code style="font-size:10.5px;">kr_daevanion_subset_202612_v1</code>
+    </div>`;
+}
+function cpReadRows(id){
+  const rows = [];
+  for (const row of $(id).querySelectorAll(".cprow")){
+    const raw = row.querySelector(".cp-amt").value.trim();
+    if (raw === "") continue;                       /* 空數額列視為未填 */
+    rows.push({ eff: row.querySelector(".cp-eff").value, amt: Number(raw) });
+  }
+  return rows;
+}
+function cpKrCalc(){
+  const out = $("cp_kr_out"); if (!out) return;
+  const curRaw = $("cp_cur").value.trim();
+  let cur = null;
+  if (curRaw !== ""){
+    cur = Number(curRaw);
+    if (!Number.isInteger(cur) || cur <= 0){ out.innerHTML = cpErrHtml({ code: "kr_cp" }); return; }
+  }
+  try {
+    const rm = cpReadRows("cp_rm_rows").map(r => ({ [r.eff]: r.amt }));
+    const ad = cpReadRows("cp_ad_rows").map(r => ({ [r.eff]: r.amt }));
+    const delta = CPEstimate.estimateKrDelta(rm, ad);
+    const color = delta > 0 ? "#7ee0a6" : delta < 0 ? "#e5534b" : "var(--tx)";
+    let html = `
+      <div style="border:1px solid var(--line);border-radius:10px;padding:9px 12px;">
+        <div style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--tx2);">${esc(tr("cp_delta_label"))} ${cpBadge("est")}</div>
+        <div style="font-family:Consolas,monospace;font-size:20px;font-weight:700;color:${color};margin-top:3px;">${cpFmtSigned(delta)}</div>`;
+    if (cur !== null){
+      const after = CPEstimate.estimateKrAfter(cur, rm, ad);
+      html += `
+        <div style="border-top:1px dashed var(--line);margin-top:8px;padding-top:7px;">
+          <div style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--tx2);">${esc(tr("cp_after_label"))} ${cpBadge("est")}</div>
+          <div style="font-family:Consolas,monospace;font-size:22px;font-weight:700;color:var(--tx);margin-top:3px;">${cpFmt(after)}</div>
+          <div style="font-size:11px;color:var(--tx2);margin-top:3px;">${esc(tr("cp_after_formula"))}: <span style="font-family:Consolas,monospace;">${cpFmt(cur)}</span> ${cpBadge("act")} ${delta >= 0 ? "+" : "-"} <span style="font-family:Consolas,monospace;">${cpFmt(Math.abs(delta))}</span></div>
+        </div>`;
+    } else {
+      html += `<div style="font-size:11.5px;color:var(--tx2);margin-top:6px;">${esc(tr("cp_no_cp"))}</div>`;
+    }
+    out.innerHTML = html + `</div>`;
+  } catch (e){ out.innerHTML = cpErrHtml(e); }
+}
+function cpBindRows(id){
+  const box = $(id);
+  box.addEventListener("click", ev => {
+    const btn = ev.target.closest(".cp-del");
+    if (btn){ btn.closest(".cprow").remove(); cpKrCalc(); }
+  });
+  box.addEventListener("input", cpKrCalc);
+  box.addEventListener("change", cpKrCalc);
+}
+function cpTabStyle(el, active){
+  el.style.borderColor = active ? "rgba(126,224,166,.5)" : "";
+  el.style.background = active ? "rgba(126,224,166,.09)" : "";
+  el.style.color = active ? "#7ee0a6" : "";
+}
+function cpRender(){
+  $("pbody").innerHTML = `
+    <div style="display:flex;gap:6px;margin-bottom:9px;">
+      <button id="cp_tab_tw" class="pgbtn" style="flex:1;justify-content:center;">${esc(tr("cp_t_tw"))}</button>
+      <button id="cp_tab_kr" class="pgbtn" style="flex:1;justify-content:center;">${esc(tr("cp_t_kr"))}</button>
+    </div>
+    <div id="cp_sec_tw">${cpTwHtml()}</div>
+    <div id="cp_sec_kr" style="display:none;">${cpKrHtml()}</div>`;
+  $("cp_rm_rows").innerHTML = cpRowHtml("extra_atk", 50);   /* 預填 README 3.3 範例 */
+  $("cp_ad_rows").innerHTML = cpRowHtml("damage_amp_pp", 5);
+  const paintTabs = () => {
+    $("cp_sec_tw").style.display = CP_TAB === "tw" ? "" : "none";
+    $("cp_sec_kr").style.display = CP_TAB === "kr" ? "" : "none";
+    cpTabStyle($("cp_tab_tw"), CP_TAB === "tw");
+    cpTabStyle($("cp_tab_kr"), CP_TAB === "kr");
+  };
+  $("cp_tab_tw").onclick = () => { CP_TAB = "tw"; paintTabs(); };
+  $("cp_tab_kr").onclick = () => { CP_TAB = "kr"; paintTabs(); };
+  $("cp_lv").addEventListener("input", cpTwCalc);
+  $("cp_gl").addEventListener("input", cpTwCalc);
+  $("cp_cur").addEventListener("input", cpKrCalc);
+  $("cp_rm_add").onclick = () => { $("cp_rm_rows").insertAdjacentHTML("beforeend", cpRowHtml("extra_atk", "")); cpKrCalc(); };
+  $("cp_ad_add").onclick = () => { $("cp_ad_rows").insertAdjacentHTML("beforeend", cpRowHtml("damage_amp_pp", "")); cpKrCalc(); };
+  cpBindRows("cp_rm_rows"); cpBindRows("cp_ad_rows");
+  paintTabs(); cpTwCalc(); cpKrCalc();
+}
+$("cptool").onclick = () => openPanel("tool_cp", cpRender);
 
 const ARC_DATA = {"cup":{"name":"聖杯","base":"額外防禦力 +50","effName":"額外防禦力","stages":[{"p":15.0,"kina":1500000,"mark":3,"eff":10,"loss":0,"hum":30,"humKina":1000000,"humMark":1,"pool":[["封魂石額外傷害","봉혼석 추가 피해","5"],["額外防禦力","추가 방어력","50"],["前方防禦力","전방 방어력","50"],["後方防禦力","후방 방어력","50"],["生命力自然恢復","생명력 자연 회복","50"],["生命力","생명력","100"]]},{"p":20.0,"kina":1500000,"mark":3,"eff":20,"loss":1,"hum":40,"humKina":1000000,"humMark":1,"pool":[["封魂石額外傷害","봉혼석 추가 피해","5"],["額外防禦力","추가 방어력","50"],["前方防禦力","전방 방어력","50"],["後方防禦力","후방 방어력","50"],["生命力自然恢復","생명력 자연 회복","50"],["生命力","생명력","100"]]},{"p":25.0,"kina":1500000,"mark":3,"eff":30,"loss":1,"hum":50,"humKina":1000000,"humMark":1,"pool":[["封魂石額外傷害","봉혼석 추가 피해","5"],["額外防禦力","추가 방어력","50"],["前方防禦力","전방 방어력","50"],["後方防禦力","후방 방어력","50"],["生命力自然恢復","생명력 자연 회복","50"],["生命力","생명력","100"]]},{"p":30.0,"kina":1500000,"mark":4,"eff":40,"loss":1,"hum":60,"humKina":1000000,"humMark":1,"pool":[["正義[奈薩肯]","정의[네자칸]","5"],["傷害耐性","피해 내성","1%"],["武器傷害耐性","무기 피해 내성","1%"],["封魂石額外傷害","봉혼석 추가 피해","20"],["完美","완벽","1%"],["額外防禦力","추가 방어력","200"],["前方防禦力","전방 방어력","200"],["後方防禦力","후방 방어력","200"],["生命力自然恢復","생명력 자연 회복","150"],["生命力","생명력","300"]]},{"p":45.0,"kina":2000000,"mark":5,"eff":50,"loss":1,"hum":70,"humKina":1000000,"humMark":1,"pool":[["正義[奈薩肯]","정의[네자칸]","5"],["傷害耐性","피해 내성","1%"],["武器傷害耐性","무기 피해 내성","1%"],["封魂石額外傷害","봉혼석 추가 피해","20"],["完美","완벽","1%"],["額外防禦力","추가 방어력","200"],["前方防禦力","전방 방어력","200"],["後方防禦力","후방 방어력","200"],["生命力自然恢復","생명력 자연 회복","150"],["生命力","생명력","300"]]},{"p":40.0,"kina":2500000,"mark":6,"eff":60,"loss":2,"hum":80,"humKina":1000000,"humMark":1,"pool":[["正義[奈薩肯]","정의[네자칸]","5"],["傷害耐性","피해 내성","1%"],["武器傷害耐性","무기 피해 내성","1%"],["封魂石額外傷害","봉혼석 추가 피해","20"],["完美","완벽","1%"],["額外防禦力","추가 방어력","200"],["前方防禦力","전방 방어력","200"],["後方防禦力","후방 방어력","200"],["生命力自然恢復","생명력 자연 회복","150"],["生命力","생명력","300"],["聖杯之權能 · PVE 攻擊力","성배의 권능 · PVE 공격력","Lv+1"],["聖杯之權能 · PVP 攻擊力","성배의 권능 · PVP 공격력","Lv+1"]]},{"p":30.0,"kina":3000000,"mark":7,"eff":70,"loss":2,"hum":90,"humKina":1000000,"humMark":1,"pool":[["正義[奈薩肯]","정의[네자칸]","10"],["傷害耐性","피해 내성","2%"],["武器傷害耐性","무기 피해 내성","2%"],["封魂石額外傷害","봉혼석 추가 피해","40"],["完美","완벽","2%"],["額外防禦力","추가 방어력","400"],["前方防禦力","전방 방어력","400"],["後方防禦力","후방 방어력","400"],["生命力自然恢復","생명력 자연 회복","300"],["生命力","생명력","600"],["聖杯之權能 · PVE 攻擊力","성배의 권능 · PVE 공격력","Lv+1"],["聖杯之權能 · PVP 攻擊力","성배의 권능 · PVP 공격력","Lv+1"]]},{"p":20.0,"kina":3500000,"mark":8,"eff":80,"loss":3,"hum":100,"humKina":1000000,"humMark":1,"pool":[["正義[奈薩肯]","정의[네자칸]","10"],["傷害耐性","피해 내성","2%"],["武器傷害耐性","무기 피해 내성","2%"],["封魂石額外傷害","봉혼석 추가 피해","40"],["完美","완벽","2%"],["額外防禦力","추가 방어력","400"],["前方防禦力","전방 방어력","400"],["後方防禦力","후방 방어력","400"],["生命力自然恢復","생명력 자연 회복","300"],["生命力","생명력","600"],["聖杯之權能 · PVE 攻擊力","성배의 권능 · PVE 공격력","Lv+1"],["聖杯之權能 · PVP 攻擊力","성배의 권능 · PVP 공격력","Lv+1"],["奈薩肯之加護 · 額外攻擊力","네자칸의 가호 · 추가 공격력","Lv+1"],["奈薩肯之加護 · 武器傷害增幅","네자칸의 가호 · 무기 피해 증폭","Lv+1"],["奈薩肯之加護 · 完美","네자칸의 가호 · 완벽","Lv+1"]]},{"p":15.0,"kina":4000000,"mark":9,"eff":90,"loss":3,"hum":110,"humKina":1000000,"humMark":1,"pool":[["正義[奈薩肯]","정의[네자칸]","10"],["傷害耐性","피해 내성","2%"],["武器傷害耐性","무기 피해 내성","2%"],["封魂石額外傷害","봉혼석 추가 피해","40"],["完美","완벽","2%"],["額外防禦力","추가 방어력","400"],["前方防禦力","전방 방어력","400"],["後方防禦力","후방 방어력","400"],["生命力自然恢復","생명력 자연 회복","300"],["生命力","생명력","600"],["聖杯之權能 · PVE 攻擊力","성배의 권능 · PVE 공격력","Lv+1"],["聖杯之權能 · PVP 攻擊力","성배의 권능 · PVP 공격력","Lv+1"],["奈薩肯之加護 · 額外攻擊力","네자칸의 가호 · 추가 공격력","Lv+1"],["奈薩肯之加護 · 武器傷害增幅","네자칸의 가호 · 무기 피해 증폭","Lv+1"],["奈薩肯之加護 · 完美","네자칸의 가호 · 완벽","Lv+1"]]},{"p":10.0,"kina":4500000,"mark":10,"eff":100,"loss":3,"hum":120,"humKina":1000000,"humMark":1,"pool":[["正義[奈薩肯]","정의[네자칸]","10"],["傷害耐性","피해 내성","2%"],["武器傷害耐性","무기 피해 내성","2%"],["封魂石額外傷害","봉혼석 추가 피해","40"],["完美","완벽","2%"],["額外防禦力","추가 방어력","400"],["前方防禦力","전방 방어력","400"],["後方防禦力","후방 방어력","400"],["生命力自然恢復","생명력 자연 회복","300"],["生命力","생명력","600"],["聖杯之權能 · PVE 攻擊力","성배의 권능 · PVE 공격력","Lv+1"],["聖杯之權能 · PVP 攻擊力","성배의 권능 · PVP 공격력","Lv+1"],["奈薩肯之加護 · 額外攻擊力","네자칸의 가호 · 추가 공격력","Lv+1"],["奈薩肯之加護 · 武器傷害增幅","네자칸의 가호 · 무기 피해 증폭","Lv+1"],["奈薩肯之加護 · 完美","네자칸의 가호 · 완벽","Lv+1"]]},{"p":10.0,"kina":5000000,"mark":11,"eff":110,"loss":3,"hum":130,"humKina":1000000,"humMark":1,"pool":[["正義[奈薩肯]","정의[네자칸]","10"],["傷害耐性","피해 내성","2%"],["武器傷害耐性","무기 피해 내성","2%"],["封魂石額外傷害","봉혼석 추가 피해","40"],["完美","완벽","2%"],["額外防禦力","추가 방어력","400"],["前方防禦力","전방 방어력","400"],["後方防禦力","후방 방어력","400"],["生命力自然恢復","생명력 자연 회복","300"],["生命力","생명력","600"],["聖杯之權能 · PVE 攻擊力","성배의 권능 · PVE 공격력","Lv+1"],["聖杯之權能 · PVP 攻擊力","성배의 권능 · PVP 공격력","Lv+1"],["奈薩肯之加護 · 額外攻擊力","네자칸의 가호 · 추가 공격력","Lv+1"],["奈薩肯之加護 · 武器傷害增幅","네자칸의 가호 · 무기 피해 증폭","Lv+1"],["奈薩肯之加護 · 完美","네자칸의 가호 · 완벽","Lv+1"]]}]},"parch":{"name":"羊皮紙","base":"額外攻擊力 +5","effName":"額外攻擊力","stages":[{"p":15.0,"kina":1500000,"mark":3,"eff":1,"loss":0,"hum":3,"humKina":1000000,"humMark":1,"pool":[["貫穿","관통","50"],["額外攻擊力","추가 공격력","3"],["前方攻擊力","전방 공격력","5"],["後方攻擊力","후방 공격력","5"],["精神力自然恢復","정신력 자연 회복","5"],["精神力","정신력","10"]]},{"p":20.0,"kina":1500000,"mark":3,"eff":2,"loss":1,"hum":4,"humKina":1000000,"humMark":1,"pool":[["貫穿","관통","50"],["額外攻擊力","추가 공격력","3"],["前方攻擊力","전방 공격력","5"],["後方攻擊力","후방 공격력","5"],["精神力自然恢復","정신력 자연 회복","5"],["精神力","정신력","10"]]},{"p":25.0,"kina":1500000,"mark":3,"eff":3,"loss":1,"hum":5,"humKina":1000000,"humMark":1,"pool":[["貫穿","관통","50"],["額外攻擊力","추가 공격력","3"],["前方攻擊力","전방 공격력","5"],["後方攻擊力","후방 공격력","5"],["精神力自然恢復","정신력 자연 회복","5"],["精神力","정신력","10"]]},{"p":30.0,"kina":1500000,"mark":4,"eff":4,"loss":1,"hum":6,"humKina":1000000,"humMark":1,"pool":[["破壞[吉凱爾]","파괴[지켈]","5"],["傷害增幅","피해 증폭","1%"],["武器傷害增幅","무기 피해 증폭","1%"],["貫穿","관통","200"],["完美抵抗","완벽 저항","1%"],["額外攻擊力","추가 공격력","10"],["前方攻擊力","전방 공격력","15"],["後方攻擊力","후방 공격력","15"],["精神力自然恢復","정신력 자연 회복","20"],["精神力","정신력","50"]]},{"p":45.0,"kina":2000000,"mark":5,"eff":5,"loss":1,"hum":7,"humKina":1000000,"humMark":1,"pool":[["破壞[吉凱爾]","파괴[지켈]","5"],["傷害增幅","피해 증폭","1%"],["武器傷害增幅","무기 피해 증폭","1%"],["貫穿","관통","200"],["完美抵抗","완벽 저항","1%"],["額外攻擊力","추가 공격력","10"],["前方攻擊力","전방 공격력","15"],["後方攻擊力","후방 공격력","15"],["精神力自然恢復","정신력 자연 회복","20"],["精神力","정신력","50"]]},{"p":40.0,"kina":2500000,"mark":6,"eff":6,"loss":2,"hum":8,"humKina":1000000,"humMark":1,"pool":[["破壞[吉凱爾]","파괴[지켈]","5"],["傷害增幅","피해 증폭","1%"],["武器傷害增幅","무기 피해 증폭","1%"],["貫穿","관통","200"],["完美抵抗","완벽 저항","1%"],["額外攻擊力","추가 공격력","10"],["前方攻擊力","전방 공격력","15"],["後方攻擊力","후방 공격력","15"],["精神力自然恢復","정신력 자연 회복","20"],["精神力","정신력","50"],["羊皮紙之權能 · PVE 防禦力","양피지의 권능 · PVE 방어력","Lv+1"],["羊皮紙之權能 · PVP 防禦力","양피지의 권능 · PVP 방어력","Lv+1"]]},{"p":30.0,"kina":3000000,"mark":7,"eff":7,"loss":2,"hum":9,"humKina":1000000,"humMark":1,"pool":[["破壞[吉凱爾]","파괴[지켈]","10"],["傷害增幅","피해 증폭","2%"],["武器傷害增幅","무기 피해 증폭","2%"],["貫穿","관통","400"],["完美抵抗","완벽 저항","2%"],["額外攻擊力","추가 공격력","20"],["前方攻擊力","전방 공격력","30"],["後方攻擊力","후방 공격력","30"],["精神力自然恢復","정신력 자연 회복","40"],["精神力","정신력","100"],["羊皮紙之權能 · PVE 防禦力","양피지의 권능 · PVE 방어력","Lv+1"],["羊皮紙之權能 · PVP 防禦力","양피지의 권능 · PVP 방어력","Lv+1"]]},{"p":20.0,"kina":3500000,"mark":8,"eff":8,"loss":3,"hum":10,"humKina":1000000,"humMark":1,"pool":[["破壞[吉凱爾]","파괴[지켈]","10"],["傷害增幅","피해 증폭","2%"],["武器傷害增幅","무기 피해 증폭","2%"],["貫穿","관통","400"],["完美抵抗","완벽 저항","2%"],["額外攻擊力","추가 공격력","20"],["前方攻擊力","전방 공격력","30"],["後方攻擊力","후방 공격력","30"],["精神力自然恢復","정신력 자연 회복","40"],["精神力","정신력","100"],["羊皮紙之權能 · PVE 防禦力","양피지의 권능 · PVE 방어력","Lv+1"],["羊皮紙之權能 · PVP 防禦力","양피지의 권능 · PVP 방어력","Lv+1"],["吉凱爾之加護 · 額外防禦力","지켈의 가호 · 추가 방어력","Lv+1"],["吉凱爾之加護 · 武器傷害耐性","지켈의 가호 · 무기 피해 내성","Lv+1"],["吉凱爾之加護 · 完美抵抗","지켈의 가호 · 완벽 저항","Lv+1"]]},{"p":15.0,"kina":4000000,"mark":9,"eff":9,"loss":3,"hum":11,"humKina":1000000,"humMark":1,"pool":[["破壞[吉凱爾]","파괴[지켈]","10"],["傷害增幅","피해 증폭","2%"],["武器傷害增幅","무기 피해 증폭","2%"],["貫穿","관통","400"],["完美抵抗","완벽 저항","2%"],["額外攻擊力","추가 공격력","20"],["前方攻擊力","전방 공격력","30"],["後方攻擊力","후방 공격력","30"],["精神力自然恢復","정신력 자연 회복","40"],["精神力","정신력","100"],["羊皮紙之權能 · PVE 防禦力","양피지의 권능 · PVE 방어력","Lv+1"],["羊皮紙之權能 · PVP 防禦力","양피지의 권능 · PVP 방어력","Lv+1"],["吉凱爾之加護 · 額外防禦力","지켈의 가호 · 추가 방어력","Lv+1"],["吉凱爾之加護 · 武器傷害耐性","지켈의 가호 · 무기 피해 내성","Lv+1"],["吉凱爾之加護 · 完美抵抗","지켈의 가호 · 완벽 저항","Lv+1"]]},{"p":10.0,"kina":4500000,"mark":10,"eff":10,"loss":3,"hum":12,"humKina":1000000,"humMark":1,"pool":[["破壞[吉凱爾]","파괴[지켈]","10"],["傷害增幅","피해 증폭","2%"],["武器傷害增幅","무기 피해 증폭","2%"],["貫穿","관통","400"],["完美抵抗","완벽 저항","2%"],["額外攻擊力","추가 공격력","20"],["前方攻擊力","전방 공격력","30"],["後方攻擊力","후방 공격력","30"],["精神力自然恢復","정신력 자연 회복","40"],["精神力","정신력","100"],["羊皮紙之權能 · PVE 防禦力","양피지의 권능 · PVE 방어력","Lv+1"],["羊皮紙之權能 · PVP 防禦力","양피지의 권능 · PVP 방어력","Lv+1"],["吉凱爾之加護 · 額外防禦力","지켈의 가호 · 추가 방어력","Lv+1"],["吉凱爾之加護 · 武器傷害耐性","지켈의 가호 · 무기 피해 내성","Lv+1"],["吉凱爾之加護 · 完美抵抗","지켈의 가호 · 완벽 저항","Lv+1"]]},{"p":10.0,"kina":5000000,"mark":11,"eff":11,"loss":3,"hum":13,"humKina":1000000,"humMark":1,"pool":[["破壞[吉凱爾]","파괴[지켈]","10"],["傷害增幅","피해 증폭","2%"],["武器傷害增幅","무기 피해 증폭","2%"],["貫穿","관통","400"],["完美抵抗","완벽 저항","2%"],["額外攻擊力","추가 공격력","20"],["前方攻擊力","전방 공격력","30"],["後方攻擊力","후방 공격력","30"],["精神力自然恢復","정신력 자연 회복","40"],["精神力","정신력","100"],["羊皮紙之權能 · PVE 防禦力","양피지의 권능 · PVE 방어력","Lv+1"],["羊皮紙之權能 · PVP 防禦力","양피지의 권능 · PVP 방어력","Lv+1"],["吉凱爾之加護 · 額外防禦力","지켈의 가호 · 추가 방어력","Lv+1"],["吉凱爾之加護 · 武器傷害耐性","지켈의 가호 · 무기 피해 내성","Lv+1"],["吉凱爾之加護 · 完美抵抗","지켈의 가호 · 완벽 저항","Lv+1"]]}]},"comp":{"name":"指南針","base":"暴擊 +3 · 暴擊抵抗 +3","effName":"暴擊/暴擊抵抗","dual":true,"stages":[{"p":15,"kina":750000,"mark":3,"eff":1,"loss":0,"hum":3,"humKina":500000,"humMark":1,"pool":[["再生貫穿","재생 관통","0.5%"],["暴擊攻擊力","치명타 공격력","5"],["貫穿","관통","50"],["最大攻擊力","최대 공격력","5"],["生命力","생명력","100"],["精神力","정신력","10"]]},{"p":20,"kina":750000,"mark":3,"eff":1,"loss":1,"hum":3,"humKina":500000,"humMark":1,"pool":[["再生貫穿","재생 관통","0.5%"],["暴擊攻擊力","치명타 공격력","5"],["貫穿","관통","50"],["最大攻擊力","최대 공격력","5"],["生命力","생명력","100"],["精神力","정신력","10"]]},{"p":25,"kina":750000,"mark":3,"eff":2,"loss":1,"hum":4,"humKina":500000,"humMark":1,"pool":[["再生貫穿","재생 관통","0.5%"],["暴擊攻擊力","치명타 공격력","5"],["貫穿","관통","50"],["最大攻擊力","최대 공격력","5"],["生命力","생명력","100"],["精神力","정신력","10"]]},{"p":30,"kina":750000,"mark":4,"eff":2,"loss":1,"hum":4,"humKina":500000,"humMark":1,"pool":[["死亡[崔妮爾]","죽음[트리니엘]","5"],["首領傷害增幅","보스 피해 증폭","1%"],["暴擊傷害增幅","치명타 피해 증폭","1%"],["多段攻擊抵抗","다단 히트 저항","1%"],["再生貫穿","재생 관통","2%"],["暴擊攻擊力","치명타 공격력","15"],["貫穿","관통","200"],["最大攻擊力","최대 공격력","15"],["生命力","생명력","300"],["精神力","정신력","50"]]},{"p":45,"kina":1000000,"mark":5,"eff":3,"loss":1,"hum":5,"humKina":500000,"humMark":1,"pool":[["死亡[崔妮爾]","죽음[트리니엘]","5"],["首領傷害增幅","보스 피해 증폭","1%"],["暴擊傷害增幅","치명타 피해 증폭","1%"],["多段攻擊抵抗","다단 히트 저항","1%"],["再生貫穿","재생 관통","2%"],["暴擊攻擊力","치명타 공격력","15"],["貫穿","관통","200"],["最大攻擊力","최대 공격력","15"],["生命力","생명력","300"],["精神力","정신력","50"]]},{"p":40,"kina":1250000,"mark":6,"eff":3,"loss":2,"hum":5,"humKina":500000,"humMark":1,"pool":[["死亡[崔妮爾]","죽음[트리니엘]","5"],["首領傷害增幅","보스 피해 증폭","1%"],["暴擊傷害增幅","치명타 피해 증폭","1%"],["多段攻擊抵抗","다단 히트 저항","1%"],["再生貫穿","재생 관통","2%"],["暴擊攻擊力","치명타 공격력","15"],["貫穿","관통","200"],["最大攻擊力","최대 공격력","15"],["生命力","생명력","300"],["精神力","정신력","50"],["指南針之權能 · PVE防禦力","나침반의 권능 · PVE 방어력","Lv+1"],["指南針之權能 · PVP防禦力","나침반의 권능 · PVP 방어력","Lv+1"]]},{"p":30,"kina":1500000,"mark":7,"eff":4,"loss":2,"hum":6,"humKina":500000,"humMark":1,"pool":[["死亡[崔妮爾]","죽음[트리니엘]","10"],["首領傷害增幅","보스 피해 증폭","2%"],["暴擊傷害增幅","치명타 피해 증폭","2%"],["多段攻擊抵抗","다단 히트 저항","2%"],["再生貫穿","재생 관통","4%"],["暴擊攻擊力","치명타 공격력","30"],["貫穿","관통","400"],["最大攻擊力","최대 공격력","30"],["生命力","생명력","600"],["精神力","정신력","100"],["指南針之權能 · PVE防禦力","나침반의 권능 · PVE 방어력","Lv+1"],["指南針之權能 · PVP防禦力","나침반의 권능 · PVP 방어력","Lv+1"]]},{"p":20,"kina":1750000,"mark":8,"eff":4,"loss":3,"hum":6,"humKina":500000,"humMark":1,"pool":[["死亡[崔妮爾]","죽음[트리니엘]","10"],["首領傷害增幅","보스 피해 증폭","2%"],["暴擊傷害增幅","치명타 피해 증폭","2%"],["多段攻擊抵抗","다단 히트 저항","2%"],["再生貫穿","재생 관통","4%"],["暴擊攻擊力","치명타 공격력","30"],["貫穿","관통","400"],["最大攻擊力","최대 공격력","30"],["生命力","생명력","600"],["精神力","정신력","100"],["指南針之權能 · PVE防禦力","나침반의 권능 · PVE 방어력","Lv+1"],["指南針之權能 · PVP防禦力","나침반의 권능 · PVP 방어력","Lv+1"],["崔妮爾之加護 · 額外防禦力","트리니엘의 가호 · 추가 방어력","Lv+1"],["崔妮爾之加護 · 暴擊傷害耐性","트리니엘의 가호 · 치명타 피해 내성","Lv+1"],["崔妮爾之加護 · 多段攻擊抵抗","트리니엘의 가호 · 다단 히트 저항","Lv+1"]]},{"p":15,"kina":2000000,"mark":9,"eff":5,"loss":3,"hum":7,"humKina":500000,"humMark":1,"pool":[["死亡[崔妮爾]","죽음[트리니엘]","10"],["首領傷害增幅","보스 피해 증폭","2%"],["暴擊傷害增幅","치명타 피해 증폭","2%"],["多段攻擊抵抗","다단 히트 저항","2%"],["再生貫穿","재생 관통","4%"],["暴擊攻擊力","치명타 공격력","30"],["貫穿","관통","400"],["最大攻擊力","최대 공격력","30"],["生命力","생명력","600"],["精神力","정신력","100"],["指南針之權能 · PVE防禦力","나침반의 권능 · PVE 방어력","Lv+1"],["指南針之權能 · PVP防禦力","나침반의 권능 · PVP 방어력","Lv+1"],["崔妮爾之加護 · 額外防禦力","트리니엘의 가호 · 추가 방어력","Lv+1"],["崔妮爾之加護 · 暴擊傷害耐性","트리니엘의 가호 · 치명타 피해 내성","Lv+1"],["崔妮爾之加護 · 多段攻擊抵抗","트리니엘의 가호 · 다단 히트 저항","Lv+1"]]},{"p":10,"kina":2250000,"mark":10,"eff":5,"loss":3,"hum":7,"humKina":500000,"humMark":1,"pool":[["死亡[崔妮爾]","죽음[트리니엘]","10"],["首領傷害增幅","보스 피해 증폭","2%"],["暴擊傷害增幅","치명타 피해 증폭","2%"],["多段攻擊抵抗","다단 히트 저항","2%"],["再生貫穿","재생 관통","4%"],["暴擊攻擊力","치명타 공격력","30"],["貫穿","관통","400"],["最大攻擊力","최대 공격력","30"],["生命力","생명력","600"],["精神力","정신력","100"],["指南針之權能 · PVE防禦力","나침반의 권능 · PVE 방어력","Lv+1"],["指南針之權能 · PVP防禦力","나침반의 권능 · PVP 방어력","Lv+1"],["崔妮爾之加護 · 額外防禦力","트리니엘의 가호 · 추가 방어력","Lv+1"],["崔妮爾之加護 · 暴擊傷害耐性","트리니엘의 가호 · 치명타 피해 내성","Lv+1"],["崔妮爾之加護 · 多段攻擊抵抗","트리니엘의 가호 · 다단 히트 저항","Lv+1"]]},{"p":10,"kina":2500000,"mark":11,"eff":6,"loss":3,"hum":8,"humKina":500000,"humMark":1,"pool":[["死亡[崔妮爾]","죽음[트리니엘]","10"],["首領傷害增幅","보스 피해 증폭","2%"],["暴擊傷害增幅","치명타 피해 증폭","2%"],["多段攻擊抵抗","다단 히트 저항","2%"],["再生貫穿","재생 관통","4%"],["暴擊攻擊力","치명타 공격력","30"],["貫穿","관통","400"],["最大攻擊力","최대 공격력","30"],["生命力","생명력","600"],["精神力","정신력","100"],["指南針之權能 · PVE防禦力","나침반의 권능 · PVE 방어력","Lv+1"],["指南針之權能 · PVP防禦力","나침반의 권능 · PVP 방어력","Lv+1"],["崔妮爾之加護 · 額外防禦力","트리니엘의 가호 · 추가 방어력","Lv+1"],["崔妮爾之加護 · 暴擊傷害耐性","트리니엘의 가호 · 치명타 피해 내성","Lv+1"],["崔妮爾之加護 · 多段攻擊抵抗","트리니엘의 가호 · 다단 히트 저항","Lv+1"]]}]}};
 
