@@ -1,0 +1,9 @@
+{
+  "_说明": "國際服(GL)市場配置範本 — 探測確認後填入, 上传到 /opt/th/gl_config.json 即生效 (採集器每輪重讀, dashboard /api/gl/meta 每請求重讀, 皆无需重启). GL 為「大區 → 區服 → 魔/天」結構: majors=大區清單(決定前端區服下拉的分組順序); regions/xregions=交易行/兌換所區服下拉資料, 每筆含 n(區服名稱)/sid(市場ID)/f(種族 M魔 T天)/g(歸屬大區, 須為 majors 其一); servers=採集器監控清單 [sid,名稱](扁平, 不分大區, sid 須與 regions 對應); world_ah/world_exch 第1個=魔族世界sid 第2個=天族世界sid. 物品 key 與臺服/韓服共用(复用台服中文名).",
+  "majors": ["歐服", "亞服", "北美西", "北美東", "南美"],
+  "servers": [],
+  "regions": [],
+  "xregions": [],
+  "world_ah": [70, 60],
+  "world_exch": [90, 80]
+}

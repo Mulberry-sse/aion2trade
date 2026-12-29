@@ -744,6 +744,26 @@ def _admin_overview():
         o["feed"] = 0; o["feed_hb"] = 0; o["feed_err"] = "無 live_status.json"
         o["net_mode"] = "direct"; o["net_since"] = 0; o["net_proxy_ok"] = 0
         o["net_probe_t"] = 0; o["net_probe_ok"] = None
+    try:  # 國際服采集心跳 (th-live-gl; 未部署/未配置時顯示失聯, 属正常過渡狀態)
+        st = json.load(open(os.path.join(DST, "live_status_gl.json"), encoding="utf-8"))
+        o["feed_gl"] = 1 if (st.get("ok") and now - float(st.get("hb", 0)) < 1500) else 0
+        o["feed_gl_hb"] = int(float(st.get("hb", 0)))
+        o["feed_gl_err"] = str(st.get("err_msg") or st.get("err") or "")
+    except Exception:
+        o["feed_gl"] = 0; o["feed_gl_hb"] = 0; o["feed_gl_err"] = "無 live_status_gl.json"
+    try:  # 韓服采集心跳 (th-live-kr; 状态文件格式与臺服不同: ts时间戳 + 成功/失败市場數)
+        st = json.load(open(os.path.join(DST, "live_status_kr.json"), encoding="utf-8"))
+        o["feed_kr"], o["feed_kr_err"] = _feed_of("live_status_kr.json", now, "kr")
+        try:
+            o["feed_kr_hb"] = int(time.mktime(time.strptime(str(st.get("ts", "")), "%Y-%m-%d %H:%M:%S")))
+        except Exception:
+            o["feed_kr_hb"] = 0
+        o["feed_kr_ok"] = int(st.get("servers_ok") or 0)
+        o["feed_kr_fail"] = int(st.get("servers_fail") or 0)
+        o["feed_kr_cycle"] = int(st.get("cycle") or 0)
+    except Exception:
+        o["feed_kr"] = 0; o["feed_kr_hb"] = 0; o["feed_kr_err"] = "無 live_status_kr.json"
+        o["feed_kr_ok"] = 0; o["feed_kr_fail"] = 0; o["feed_kr_cycle"] = 0
     try:  # 直连探针历史统计 (th_live 落盘)
         ph = json.load(open(os.path.join(DST, "probe_history.json"), encoding="utf-8"))
         if isinstance(ph, list):
@@ -761,15 +781,24 @@ def _admin_overview():
         pass
     o["fb_via"] = "proxy" if _fb.get("via") == "proxy" else "direct"  # 挂单出口: direct/Clash隧道
     o["sales_t"] = int(_fb.get("st_ok") or 0)
+    o["sales_kr"], o["sales_kr_info"] = _sales_of(_krs, now)   # 韓服挂單通道 (獨立token/快取)
+    o["sales_t_kr"] = int(_krs.get("st_ok") or 0)
+    o["sales_gl"], o["sales_gl_info"] = _sales_of(_gls, now)   # 國際服挂單通道 (獨立token/快取)
+    o["sales_t_gl"] = int(_gls.get("st_ok") or 0)
+    o["kr_via"] = "proxy" if _krs.get("st_via") == "Clash隧道" else "direct"   # 韓服挂單出口
+    o["gl_via"] = "proxy" if _gls.get("st_via") == "Clash隧道" else "direct"   # 國際服挂單出口
     o["net_ctrl"] = _net_ctrl()  # 后台手动网络模式
     with IDX.lock:  # 價格索引
         o["rows"] = IDX.total_rows; o["last_ts"] = IDX.last_ts
         o["items_n"] = len({k for (k, s) in IDX.data})
+    with IDX_GL.lock:  # 國際服價格索引 (未采集時為空, 属正常過渡狀態)
+        o["rows_gl"] = IDX_GL.total_rows; o["last_ts_gl"] = IDX_GL.last_ts
     for tag, p in (("jina_mtime", JINA_PATH), ("hist_mtime", JINA_HIST_PATH),
                    ("sales_mtime", os.path.join(DST, "sales_latest.csv")),
-                   ("csv_mtime", IDX.path), ("csv_size", IDX.path)):
+                   ("csv_mtime", IDX.path), ("csv_size", IDX.path),
+                   ("gl_csv_mtime", IDX_GL.path), ("gl_csv_size", IDX_GL.path)):
         try:
-            o[tag] = int(os.path.getmtime(p)) if tag != "csv_size" else os.path.getsize(p)
+            o[tag] = int(os.path.getsize(p)) if tag.endswith("_size") else int(os.path.getmtime(p))
         except Exception:
             o[tag] = 0
     try:  # 基納數據條數
@@ -792,7 +821,7 @@ def _admin_overview():
                 o["rss_kb"] = int(ln.split()[1]); break
     except Exception:
         pass
-    for svc in ("th-dashboard", "th-live"):  # systemd 服務狀態
+    for svc in ("th-dashboard", "th-live", "th-live-kr", "th-live-gl"):  # systemd 服務狀態
         try:
             r = subprocess.run(["systemctl", "is-active", svc], capture_output=True, timeout=5)
             o[svc] = r.stdout.decode().strip() or "?"
@@ -1076,6 +1105,377 @@ class Index:
         return []
 
 IDX = Index(os.path.join(DST, "price_history_all.csv"))
+
+# ==================== 韓服 (KR) 交易行 — 與台服完全隔離的獨立區塊 ====================
+# 數據: th_out/price_history_kr_all.csv (由 th_live_kr.py 采集; 不存在也不報錯)
+# 挂單明細: 按需實時抓 NC (與台服 _fb_get 同套路, 但獨立 token/快取/節流, 互不干擾)
+# 韓服新區 19-21 正名 (取自基納比價 jina_scrape.SRV_NUM2NAME_EXT)
+KR_EXT_M = {19: "法夫尼爾 魔19", 20: "因得納赫 魔20", 21: "伊斯夏爾肯 魔21"}
+KR_EXT_T = {19: "伊修特勒 天19", 20: "提亞馬特 天20", 21: "波伊塔 天21"}
+KR_REGION_M = {i: (REGION_NAMES.get(i) or KR_EXT_M.get(i) or f"魔{i}") for i in range(1, 22)}
+KR_REGION_T = {i: (REGION_NAMES_T.get(i) or KR_EXT_T.get(i) or f"天{i}") for i in range(1, 22)}
+KR_SERVERS = [(12019, KR_REGION_M[19] + "區"), (70, "魔族(世界)"), (60, "天族(世界)"),
+              (80, "兌換所(天族世界·鑽石)"), (90, "兌換所(魔族世界·鑽石)")]
+for _i in range(1, 22):
+    if _i != 19:
+        KR_SERVERS.append((12000 + _i, KR_REGION_M[_i] + "區"))
+for _i in range(1, 22):
+    KR_SERVERS.append((11000 + _i, KR_REGION_T[_i] + "區"))
+for _i in range(1, 22):
+    KR_SERVERS.append((2000 + _i, KR_REGION_M[_i] + "·兌換所"))
+for _i in range(1, 22):
+    KR_SERVERS.append((1000 + _i, KR_REGION_T[_i] + "·兌換所"))
+KR_REGIONS = ([{"n": KR_REGION_M[i], "sid": 12000 + i, "f": "M"} for i in sorted(KR_REGION_M)]
+              + [{"n": KR_REGION_T[i], "sid": 11000 + i, "f": "T"} for i in sorted(KR_REGION_T)])
+KR_XREGIONS = ([{"n": KR_REGION_M[i], "sid": 2000 + i, "f": "M"} for i in sorted(KR_REGION_M)]
+               + [{"n": KR_REGION_T[i], "sid": 1000 + i, "f": "T"} for i in sorted(KR_REGION_T)])
+IDX_KR = Index(os.path.join(DST, "price_history_kr_all.csv"))
+log("韓服索引: rows=%d last=%s" % (IDX_KR.total_rows, IDX_KR.last_ts or "(無)"))
+
+# ---- 韓服挂單按需抓取 (獨立 token 熱重載 / 快取30分 / 節流1/3s / 出錯全域冷卻) ----
+_KRS_TTL, _KRS_NEG_TTL, _KRS_MIN_IV, _KRS_MAXPAGES = 1800, 120, 1.0 / 3.0, 5
+_krs = {"cache": {}, "neg": {}, "glob": 0.0, "next": 0.0, "tok": "", "tok_mt": -1.0, "tok_fn": "",
+        "st_ok": 0.0, "st_bad": False, "st_err": "", "st_via": ""}
+_krs_lock = threading.Lock()
+_KR_OP_DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+_KR_OP_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler(
+    {"http": "http://127.0.0.1:7897", "https": "http://127.0.0.1:7897"}))
+_krs_proxy = [0.0, False]
+def _kr_opener():
+    """本機有Clash(7897)就走代理, 伺服器沒有就直連; 探测結果快取60秒."""
+    now = time.time()
+    if now - _krs_proxy[0] > 60:
+        ok = False
+        try:
+            s = socket.create_connection(("127.0.0.1", 7897), timeout=1)
+            s.close()
+            ok = True
+        except OSError:
+            pass
+        _krs_proxy[0], _krs_proxy[1] = now, ok
+    return _KR_OP_PROXY if _krs_proxy[1] else _KR_OP_DIRECT
+
+def _kr_jwt():
+    """韓服token熱重載: 依序 kr_jwt.txt -> kr_token_new.txt (網頁目錄/桌面), 覆蓋檔案即換."""
+    with _krs_lock:
+        for fn in ("kr_jwt.txt", "kr_token_new.txt"):
+            for p in (os.path.join(WS, fn), os.path.join(WS, "kr_" + fn),
+                      r"C:\Users\Administrator\Desktop\TradeHouseProbe\kr_token_new.txt"):
+                try:
+                    mt = os.path.getmtime(p)
+                except OSError:
+                    continue
+                if _krs["tok_fn"] and p.endswith(_krs["tok_fn"]) and mt <= _krs["tok_mt"]:
+                    return _krs["tok"]
+                try:
+                    with open(p, encoding="utf-8") as f:
+                        t = f.read().strip()
+                except OSError:
+                    continue
+                if not t:
+                    continue
+                if not t.upper().startswith("JWT "):
+                    t = "JWT " + t
+                _krs.update(tok=t, tok_mt=mt, tok_fn=fn)
+                return t
+    return _krs["tok"]
+
+def _kr_fetch_sales(key, sid):
+    """抓某物品在某市場的挂單 (NC pages API, 2026-12-28 探測確認的body格式). 失敗回None."""
+    tok = _kr_jwt()
+    if not tok:
+        with _krs_lock:
+            _krs["st_bad"] = True
+            _krs["st_err"] = "無韓服token (kr_jwt.txt / kr_token_new.txt)"
+        return None
+    hdrs = {"Content-Type": "application/json", "Accept": "application/json",
+            "Accept-Encoding": "identity", "User-Agent": "NCMop-kr/1.0 (th-dash)",
+            "Authorization": tok}
+    sales = []
+    for pg in range(1, _KRS_MAXPAGES + 1):
+        body = json.dumps({"game_server_id": str(sid), "page_no": pg, "page_size": 100,
+                           "game_item_keys": str(key),
+                           "sort": {"key": "SalePrice", "order_by": "ASC"}}).encode("utf-8")
+        rq = urllib.request.Request("https://api.g.nc.com/trade/v1.0/sales/valid/pages",
+                                    data=body, headers=hdrs, method="POST")
+        try:
+            with _kr_opener().open(rq, timeout=25) as r:
+                j = json.loads(r.read().decode("utf-8", "replace"))
+        except urllib.error.HTTPError as e:
+            txt = e.read().decode("utf-8", "replace")
+            with _krs_lock:   # 出錯 -> 全域冷卻, 避免多人同時打爆NC
+                _krs["glob"] = max(_krs["glob"], time.time() + (600 if "3325" in txt else 300))
+                _krs["st_bad"] = True   # 韓服挂單通道心跳狀態 (與臺服 _fb 同邏輯)
+                _krs["st_err"] = "HTTP %d %s" % (e.code, txt.replace("\n", " ")[:70])
+            return None
+        except (urllib.error.URLError, OSError) as e:
+            with _krs_lock:
+                _krs["glob"] = max(_krs["glob"], time.time() + 120)
+                _krs["st_bad"] = True
+                _krs["st_err"] = "%s: %s" % (type(e).__name__, str(e)[:60])
+            return None
+        sl = j.get("sales") or []
+        sales.extend(s for s in sl if isinstance(s, dict))
+        if not j.get("has_next_page"):
+            break
+        time.sleep(0.34)
+    with _krs_lock:   # 抓取成功 -> 通道在线 (网页「挂单在线」指示心跳)
+        _krs["st_ok"] = time.time()
+        _krs["st_bad"] = False
+        _krs["st_err"] = ""
+        _krs["st_via"] = "Clash隧道" if _krs_proxy[1] else "直连"
+    return sales
+
+def kr_sales(key, sid):
+    """韓服挂單明細 (帶30分快取), 回傳list; 供 /api/kr/sales."""
+    key, sid = str(key), str(sid)
+    if not (key.isdigit() and sid.lstrip("-").isdigit()):
+        return []
+    ck = (key, sid)
+    now = time.time()
+    with _krs_lock:
+        ent = _krs["cache"].get(ck)
+        if ent and now - ent[0] < _KRS_TTL:
+            return ent[1]
+        neg = _krs["neg"].get(ck)
+        if neg and now - neg[0] < _KRS_NEG_TTL:
+            return []
+        if now < _krs["glob"]:                       # 全域冷卻中: 有舊快取就給舊的
+            return ent[1] if ent else []
+        wait = _krs["next"] - now
+        if wait > 0:
+            time.sleep(min(wait, 2.0))
+        _krs["next"] = time.time() + _KRS_MIN_IV
+    sales = _kr_fetch_sales(key, sid)
+    with _krs_lock:
+        if sales is None:
+            _krs["neg"][ck] = (time.time(), 0)
+        else:
+            _krs["cache"][ck] = (time.time(), sales)
+            _krs["neg"].pop(ck, None)
+        if len(_krs["cache"]) > 3000:                # 防快取无限增長
+            _krs["cache"] = dict(list(_krs["cache"].items())[-1500:])
+    return sorted(sales or [], key=lambda r: float(r.get("unit_price") or 0))
+
+
+# ==================== 國際服 (GL) 交易行 — 與臺服/韓服完全隔離的獨立區塊 ====================
+# 數據: th_out/price_history_gl_all.csv (由 th_live_gl.py 采集; 不存在也不報錯)
+# 挂單明細: 按需實時抓 NC (與韓服同套路, 獨立 token/快取/節流, 互不干擾)
+# 國際服區服結構未確認 -> 全部由 gl_config.json 配置 (探測後寫入):
+#   {"majors":["歐服","亞服","北美西","北美東","南美"],   # 大區清單(前端區服下拉分組順序)
+#    "servers": [[sid,"名稱"],...], "regions":[{"n","sid","f","g"}], "xregions":[{"n","sid","f","g"}],
+#    "world_ah": [70,60], "world_exch": [90,80]}   # g=區服歸屬大區; world 列表: 第1個=魔族世界, 第2個=天族世界
+#   "worlds": [{"sid","f","t","g"}...] — 20個世界sid明細 (5大區×天魔×AH/兌換); t=ah/exch, g=大區.
+#   世界sid個位數=大區偏移: 0亞服/1北美東/2北美西/3歐服/4南美 (world_ah/exch 為預設亞服).
+# 物品名沿用台服/韓服 catalog (item key 三服相通). 未配置時 GL 區塊自動降級為空.
+GL_CFG_PATH = os.path.join(WS, "gl_config.json")
+def _gl_load_cfg():
+    try:
+        with open(GL_CFG_PATH, encoding="utf-8-sig") as f:
+            c = json.load(f)
+        return c if isinstance(c, dict) else {}
+    except (OSError, ValueError):
+        return {}
+def _gl_servers(cfg=None):
+    out = []
+    for ent in ((cfg if cfg is not None else _gl_load_cfg()).get("servers") or []):
+        try:
+            out.append((int(ent[0]), str(ent[1] if len(ent) > 1 else ent[0])))
+        except (TypeError, ValueError, IndexError):
+            continue
+    return out
+def _gl_cfg_ints(v, default):
+    try:
+        out = [int(x) for x in (v or [])]
+        return out or default
+    except (TypeError, ValueError):
+        return default
+_glc0 = _gl_load_cfg()
+GL_SERVERS = _gl_servers(_glc0)
+GL_REGIONS = _glc0.get("regions") or []
+GL_XREGIONS = _glc0.get("xregions") or []
+GL_WORLD_AH = _gl_cfg_ints(_glc0.get("world_ah"), [70, 60])
+GL_WORLD_EXCH = _gl_cfg_ints(_glc0.get("world_exch"), [90, 80])
+IDX_GL = Index(os.path.join(DST, "price_history_gl_all.csv"))
+log("國際服索引: rows=%d last=%s cfg=%s" % (IDX_GL.total_rows, IDX_GL.last_ts or "(無)",
+                                             "on" if GL_SERVERS else "off"))
+
+# ---- 國際服挂單按需抓取 (獨立 token 熱重載 / 快取30分 / 節流1/3s / 出錯全域冷卻) ----
+_GLS_TTL, _GLS_NEG_TTL, _GLS_MIN_IV, _GLS_MAXPAGES = 1800, 120, 1.0 / 3.0, 5
+_gls = {"cache": {}, "neg": {}, "glob": 0.0, "next": 0.0, "tok": "", "tok_mt": -1.0, "tok_fn": "",
+        "st_ok": 0.0, "st_bad": False, "st_err": "", "st_via": ""}
+_gls_lock = threading.Lock()
+_GL_OP_DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+_GL_OP_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler(
+    {"http": "http://127.0.0.1:7897", "https": "http://127.0.0.1:7897"}))
+_gls_proxy = [0.0, False]
+def _gl_opener():
+    """本機有Clash(7897)就走代理, 伺服器沒有就直連; 探测結果快取60秒."""
+    now = time.time()
+    if now - _gls_proxy[0] > 60:
+        ok = False
+        try:
+            s = socket.create_connection(("127.0.0.1", 7897), timeout=1)
+            s.close()
+            ok = True
+        except OSError:
+            pass
+        _gls_proxy[0], _gls_proxy[1] = now, ok
+    return _GL_OP_PROXY if _gls_proxy[1] else _GL_OP_DIRECT
+
+def _gl_jwt():
+    """國際服token熱重載: 依序 gl_jwt.txt -> gl_token_new.txt (網頁目錄/桌面), 覆蓋檔案即換."""
+    with _gls_lock:
+        for fn in ("gl_jwt.txt", "gl_token_new.txt"):
+            for p in (os.path.join(WS, fn), os.path.join(WS, "gl_" + fn),
+                      r"C:\Users\Administrator\Desktop\TradeHouseProbe\gl_token_new.txt"):
+                try:
+                    mt = os.path.getmtime(p)
+                except OSError:
+                    continue
+                if _gls["tok_fn"] and p.endswith(_gls["tok_fn"]) and mt <= _gls["tok_mt"]:
+                    return _gls["tok"]
+                try:
+                    with open(p, encoding="utf-8") as f:
+                        t = f.read().strip()
+                except OSError:
+                    continue
+                if not t:
+                    continue
+                if not t.upper().startswith("JWT "):
+                    t = "JWT " + t
+                _gls.update(tok=t, tok_mt=mt, tok_fn=fn)
+                return t
+    return _gls["tok"]
+
+def _gl_fetch_sales(key, sid):
+    """抓某物品在某市場的挂單 (NC pages API, 與韓服同格式). 失敗回None."""
+    tok = _gl_jwt()
+    if not tok:
+        with _gls_lock:
+            _gls["st_bad"] = True
+            _gls["st_err"] = "無國際服token (gl_jwt.txt / gl_token_new.txt)"
+        return None
+    hdrs = {"Content-Type": "application/json", "Accept": "application/json",
+            "Accept-Encoding": "identity", "User-Agent": "NCMop-gl/1.0 (th-dash)",
+            "Authorization": tok}
+    sales = []
+    for pg in range(1, _GLS_MAXPAGES + 1):
+        body = json.dumps({"game_server_id": str(sid), "page_no": pg, "page_size": 100,
+                           "game_item_keys": str(key),
+                           "sort": {"key": "SalePrice", "order_by": "ASC"}}).encode("utf-8")
+        rq = urllib.request.Request("https://api.g.nc.com/trade/v1.0/sales/valid/pages",
+                                    data=body, headers=hdrs, method="POST")
+        try:
+            with _gl_opener().open(rq, timeout=25) as r:
+                j = json.loads(r.read().decode("utf-8", "replace"))
+        except urllib.error.HTTPError as e:
+            txt = e.read().decode("utf-8", "replace")
+            with _gls_lock:   # 出錯 -> 全域冷卻, 避免多人同時打爆NC
+                _gls["glob"] = max(_gls["glob"], time.time() + (600 if "3325" in txt else 300))
+                _gls["st_bad"] = True   # 國際服挂單通道心跳狀態 (與臺服 _fb 同邏輯)
+                _gls["st_err"] = "HTTP %d %s" % (e.code, txt.replace("\n", " ")[:70])
+            return None
+        except (urllib.error.URLError, OSError) as e:
+            with _gls_lock:
+                _gls["glob"] = max(_gls["glob"], time.time() + 120)
+                _gls["st_bad"] = True
+                _gls["st_err"] = "%s: %s" % (type(e).__name__, str(e)[:60])
+            return None
+        sl = j.get("sales") or []
+        sales.extend(s for s in sl if isinstance(s, dict))
+        if not j.get("has_next_page"):
+            break
+        time.sleep(0.34)
+    with _gls_lock:   # 抓取成功 -> 通道在线 (网页「挂单在线」指示心跳)
+        _gls["st_ok"] = time.time()
+        _gls["st_bad"] = False
+        _gls["st_err"] = ""
+        _gls["st_via"] = "Clash隧道" if _gls_proxy[1] else "直连"
+    return sales
+
+def gl_sales(key, sid):
+    """國際服挂單明細 (帶30分快取), 回傳list; 供 /api/gl/sales."""
+    key, sid = str(key), str(sid)
+    if not (key.isdigit() and sid.lstrip("-").isdigit()):
+        return []
+    ck = (key, sid)
+    now = time.time()
+    with _gls_lock:
+        ent = _gls["cache"].get(ck)
+        if ent and now - ent[0] < _GLS_TTL:
+            return ent[1]
+        neg = _gls["neg"].get(ck)
+        if neg and now - neg[0] < _GLS_NEG_TTL:
+            return []
+        if now < _gls["glob"]:                       # 全域冷卻中: 有舊快取就給舊的
+            return ent[1] if ent else []
+        wait = _gls["next"] - now
+        if wait > 0:
+            time.sleep(min(wait, 2.0))
+        _gls["next"] = time.time() + _GLS_MIN_IV
+    sales = _gl_fetch_sales(key, sid)
+    with _gls_lock:
+        if sales is None:
+            _gls["neg"][ck] = (time.time(), 0)
+        else:
+            _gls["cache"][ck] = (time.time(), sales)
+            _gls["neg"].pop(ck, None)
+        if len(_gls["cache"]) > 3000:                # 防快取无限增長
+            _gls["cache"] = dict(list(_gls["cache"].items())[-1500:])
+    return sorted(sales or [], key=lambda r: float(r.get("unit_price") or 0))
+
+
+# ---- 三服状态汇总: 交易行采集心跳 + 挂单通道在线状态 (/api/visits 与后台总览共用) ----
+def _feed_of(fn, now, kind):
+    """读采集程序状态文件 -> (在线0/1, 错误说明). 三服状态文件格式不同:
+    tw=live_status.json (ok布尔+hb心跳), kr=live_status_kr.json (ts时间戳+servers_ok成功数), gl=live_status_gl.json (ok成功市场数+hb)."""
+    try:
+        st = json.load(open(os.path.join(DST, fn), encoding="utf-8"))
+    except Exception:
+        return 0, "抓取程序无响应"
+    if kind == "tw":   # 心跳超过300秒视为失联 (抓取每小时一轮, 心跳每60秒滴答)
+        on = bool(st.get("ok")) and now - float(st.get("hb", 0) or 0) < 300
+        return (1, "") if on else (0, str(st.get("err") or "") or "抓取程序无响应")
+    if kind == "kr":   # 韓服: ts为最后周期时间; 成功市场数为0 或 心跳超过1800秒(两周期)视为失联
+        try:
+            age = now - time.mktime(time.strptime(str(st.get("ts", "")), "%Y-%m-%d %H:%M:%S"))
+        except Exception:
+            return 0, "状态文件无有效时间戳"
+        ok_n = int(st.get("servers_ok") or 0)
+        if ok_n <= 0:
+            return 0, str(st.get("error") or "") or "所有市場抓取失敗"
+        if age > 1800:
+            return 0, "心跳过期中 (%d 秒未更新)" % int(age)
+        return 1, ""
+    on = bool(st.get("ok")) and now - float(st.get("hb", 0) or 0) < 1500   # 國際服: 心跳超过1500秒视为失联
+    return (1, "") if on else (0, str(st.get("err_msg") or st.get("err") or "") or "抓取程序无响应")
+
+def _sales_of(sd, now):
+    """挂单通道在线状态 — 三服同逻辑(与臺服一致): 探测/点击成功过且之后没失败、不在全域冷却 = 在线."""
+    if sd.get("st_ok") and not sd.get("st_bad") and now >= sd.get("glob", 0):
+        return 1, "最後成功 %s · %s" % (time.strftime("%H:%M", time.localtime(sd["st_ok"])), sd.get("st_via") or "?")
+    return 0, sd.get("st_err") or "等待首次探测"
+
+def _kr_probe_loop():
+    """韓服挂单通道心跳: 每30分钟探一次 (同臺服 _fb_probe_loop), 供网页「挂单在线/离线」指示."""
+    while True:
+        try:
+            _kr_fetch_sales("610530010", 12001)
+        except Exception:
+            pass
+        time.sleep(1800)
+
+def _gl_probe_loop():
+    """國際服挂单通道心跳: 每30分钟探一次 (同臺服 _fb_probe_loop), 供网页「挂单在线/离线」指示.
+    探测用 sid 70 (亞服魔族世界市场, 有挂单); 80/90为兑换市场无挂单故不用."""
+    while True:
+        try:
+            _gl_fetch_sales("610530010", 70)
+        except Exception:
+            pass
+        time.sleep(1800)
+
 
 # ==================== SEO 二級頁面 (服務端渲染, 給搜索引擎收錄) ====================
 # 物品百科 /item/<key> · 物品索引 /item · 價格榜單 /rank · 攻略 /guide
@@ -2397,6 +2797,400 @@ def _dt_ok(tok):
         e = _DT.get(tok)
         return bool(e and e > time.time())
 
+# ---- bnshive 代理 (calc.html 屬性收益計算器 自動填充用) ----
+# 前端直連 aion-api.bnshive.com 會被 CORS 擋 (只回白名單 Origin 的 ACAO), 故由此代理。
+# token 依 email 快取 (JWT 實際valid 30天, 这里缓存25天), 遇 401 自動重登重試一次。
+_BH_API = "https://aion-api.bnshive.com"
+_BH_HDRS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36",
+    "Origin": "https://aion2.bnshive.com",
+    "Referer": "https://aion2.bnshive.com/",
+    "Accept": "application/json, text/plain, */*",
+}
+_bh_tokens = {}  # email -> (token, 过期时间戳)
+_bh_tlock = threading.Lock()
+# 預設 bnshive 帳號: 頁面未帶 email/password 時使用 (可用環境變數覆寫)
+_BH_DEF_EMAIL = os.environ.get("BH_EMAIL") or "328523550@qq.com"
+_BH_DEF_PASS = os.environ.get("BH_PASSWORD") or "Sangsien1112"
+
+
+def _bh_req(path, token=None, body=None):
+    hdrs = dict(_BH_HDRS)
+    if token:
+        hdrs["Authorization"] = "Bearer " + token
+    data = None
+    if body is not None:
+        data = json.dumps(body).encode()
+        hdrs["Content-Type"] = "application/json"
+    req = urllib.request.Request(_BH_API + path, data=data, headers=hdrs,
+                                 method="POST" if data is not None else "GET")
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def _bh_token(email, password, force=False):
+    now = time.time()
+    if not force:
+        with _bh_tlock:
+            rec = _bh_tokens.get(email)
+            if rec and rec[1] > now:
+                return rec[0]
+    tok = (_bh_req("/auth/login", body={"email": email, "password": password}) or {}).get("token") or ""
+    if not tok:
+        raise RuntimeError("bnshive login no token")
+    with _bh_tlock:
+        _bh_tokens[email] = (tok, now + 25 * 86400)
+    return tok
+
+
+def _bh_get(path, email, password):
+    """带 token 的 GET; 401 时清快取重登再重试一次"""
+    tok = _bh_token(email, password)
+    try:
+        return _bh_req(path, token=tok)
+    except urllib.error.HTTPError as e:
+        if e.code != 401:
+            raise
+        with _bh_tlock:
+            _bh_tokens.pop(email, None)
+        return _bh_req(path, token=_bh_token(email, password, force=True))
+
+# ---- 本地角色屬性 (封包采集, 取代 bnshive) ----
+# 流程: probe 攔截 18742 全快照 / 18998 更新 → POST /api/chars/packet (原始封包) →
+#       server 端 _chars_apply_packet 用 charstats_engine 疊成最終 statId→value → 存 charstats.json。
+#       (離線批次: _tmp_seed_chars.py 解析 frames.bin → POST /api/chars/snapshot 直接給最終 dict。)
+#       讀取時 charstats_engine 算出 bnshive 形 groupedStats。
+# calc.html 先查本地庫 (本地 = NC 封包直接算出), 查不到再 fallback bnshive 代理。
+# 本地庫只存原始 statId→value + 元資料; groupedStats 於讀取時即時重算 (引擎升級不留舊貨)。
+try:
+    import charstats_engine as _CSE
+except Exception:
+    _CSE = None
+CHARS_PATH = os.path.join(DST, "charstats.json")
+_chars_lock = threading.Lock()
+
+
+def _load_chars():
+    try:
+        d = json.load(open(CHARS_PATH, encoding="utf-8-sig"))
+        if isinstance(d, dict):
+            return d
+    except Exception:
+        pass
+    return {}
+
+
+CHARSDB = _load_chars()
+
+
+def _save_chars():
+    try:
+        tmp = CHARS_PATH + ".tmp"
+        json.dump(CHARSDB, open(tmp, "w", encoding="utf-8"))
+        os.replace(tmp, CHARS_PATH)
+    except Exception:
+        pass
+
+
+def _chars_norm_stats(stats):
+    """statId→value dict 正規化為 {int:int}; 失敗回傳 {}"""
+    if not isinstance(stats, dict):
+        return {}
+    sd = {}
+    for k, v in stats.items():
+        try:
+            sd[int(k)] = int(v)
+        except Exception:
+            try:
+                sd[int(float(k))] = int(float(v))
+            except Exception:
+                pass
+    return sd
+
+
+def _chars_store(body):
+    """存一筆快照。body: {name,serverId,charId,class,level,stats:{sid:val},maxHp,ts,actorId}。
+    回傳 key 或 None (資料不足)。"""
+    name = str(body.get("name") or "").strip()[:40]
+    sid = str(body.get("serverId") or "").strip()[:10]
+    cid = str(body.get("charId") or body.get("char_id") or "").strip()[:20]
+    sd = _chars_norm_stats(body.get("stats"))
+    if not name or not sd or _CSE is None:
+        return None
+    try:
+        max_hp = int(body.get("maxHp")) if body.get("maxHp") is not None else None
+    except Exception:
+        max_hp = None
+    try:
+        lvl = int(body.get("level")) if body.get("level") is not None else None
+    except Exception:
+        lvl = None
+    rec = {
+        "name": name, "serverId": sid, "charId": cid,
+        "class": str(body.get("class") or "")[:20] or None,
+        "level": lvl, "stats": sd, "maxHp": max_hp,
+        "actorId": body.get("actorId"),
+        "ts": float(body.get("ts") or time.time()),
+    }
+    key = "%s|%s|%s" % (name, sid, cid)
+    with _chars_lock:
+        CHARSDB[key] = rec
+        _save_chars()
+    return key
+
+
+def _chars_payload(rec):
+    """rec → bnshive 形 stats payload (groupedStats 即時重算)。
+    注意: JSON disk 往返會把 statId 鍵轉成字串, 引擎需要 int 鍵 → 餵入前先正規化。"""
+    if _CSE is None or not rec:
+        return None
+    return _CSE.build_stats_payload(
+        _chars_norm_stats(rec.get("stats")), name=rec.get("name"), server_id=rec.get("serverId"),
+        char_id=rec.get("charId"), cls=rec.get("class"), level=rec.get("level"),
+        max_hp=rec.get("maxHp"))
+
+
+def _chars_find(server_id, char_id):
+    """依 serverId+charId 找本地記錄 (扫描, 庫小)。"""
+    with _chars_lock:
+        for rec in CHARSDB.values():
+            if str(rec.get("serverId")) == str(server_id) and str(rec.get("charId")) == str(char_id):
+                return rec
+    return None
+
+
+def _chars_search(kw):
+    """名稱模糊搜尋 (含子字串, 不分大小寫)。回傳 list[rec] 最多 20 筆, 新→舊。"""
+    kw = (kw or "").strip().lower()
+    if not kw:
+        return []
+    with _chars_lock:
+        recs = [r for r in CHARSDB.values() if kw in str(r.get("name", "")).lower()]
+    recs.sort(key=lambda r: r.get("ts") or 0, reverse=True)
+    return recs[:20]
+
+
+# --- probe 即時推封包: server 端 overlay -------------------------------------
+# probe 轉發原始 18742/18998 → 這裡用引擎解析 → 疊成最終 statId→value 再入庫。
+# session key = serverId|charName。18742 重設計算基底, 18998 增量覆蓋並學得 actorId。
+# actorId 未知時先暫存不入庫 (避免 charId=0 髒記錄); probe 可帶 charId 後備以便僅快照也能入庫。
+_chars_ov = {}
+
+
+def _chars_apply_packet(server_id, char_name, opcode, body, char_id_fb, ts):
+    """疊一封 charstats 封包。回傳 (key, nStats)。body 為原始 bytes (18742 含前置 00 00)。"""
+    if _CSE is None or opcode not in (18742, 18998) or not isinstance(body, (bytes, bytearray)):
+        return None, 0
+    sid = str(server_id or "").strip()[:10]
+    name = str(char_name or "").strip()[:40]
+    if not name:
+        return None, 0
+    try:
+        if opcode == 18742:
+            stats, mh, aid = _CSE.parse_snapshot_body(bytes(body[2:]))
+        else:
+            stats, mh, aid = _CSE.parse_update_body(bytes(body))
+    except Exception:
+        return None, 0
+    if not stats:
+        return None, 0
+    skey = "%s|%s" % (sid, name)
+    out = None
+    with _chars_lock:
+        ov = _chars_ov.get(skey)
+        if ov is None:
+            ov = {"stats": {}, "actorId": None, "maxHp": None}
+            _chars_ov[skey] = ov
+        if opcode == 18742:
+            ov["stats"] = dict(stats)            # 全快照重設計算基底
+            if mh is not None:
+                ov["maxHp"] = mh
+        else:
+            ov["stats"].update(stats)            # 更新增量覆蓋
+            if aid is not None:
+                ov["actorId"] = aid
+            if mh is not None:
+                ov["maxHp"] = mh
+        cid = ov["actorId"] or (str(char_id_fb).strip() if char_id_fb else "")
+        if cid:
+            out = {"name": name, "serverId": sid, "charId": str(cid),
+                   "stats": dict(ov["stats"]), "maxHp": ov["maxHp"],
+                   "ts": ts or time.time(), "actorId": ov["actorId"]}
+    if out is None:
+        return None, 0
+    key = _chars_store(out)
+    return key, len(out["stats"])
+
+
+# --- OCR 真值采集: ocr_stats.py 截遊戲面板 → 標籤+數值對 → POST /api/chars/ocr ---
+# 遊戲面板显示的是最終真值 (bnshive/封包推算都偏低), OCR 直接讀回來當 ground truth。
+# 存 ocrstats.json: {key: {name, serverId, ts, window, pairs:[{label,value,pct,cx,cy,conf}]}}
+OCR_PATH = os.path.join(DST, "ocrstats.json")
+_ocr_lock = threading.Lock()
+
+
+def _ocr_load():
+    try:
+        d = json.load(open(OCR_PATH, encoding="utf-8-sig"))
+        if isinstance(d, dict):
+            return d
+    except Exception:
+        pass
+    return {}
+
+
+OCRDB = _ocr_load()
+
+# 采集清單: 只留計算器會消費的屬性 (f13/f14/f17, l13, l13a/b/c, l14, l15, l17, l18, l21, l22, l23)。
+# 簡體+繁體雙匹配, 與 calc.html 的 OCR_ALIAS_MAP/OCR_LABEL_MAP 對齊。其它標籤 (防御力/命中等) 不采。
+_OCR_NEED = {
+    "攻击力", "攻擊力",                                     # weaponfixingdamage (f13)
+    "额外攻击力", "額外攻擊力",                             # fixingdamage (f13)
+    # 1.4.20: 攻击力增加 (damageratio/f14) 移除 — 用戶手動輸入, 不採集不覆蓋                             # damageratio (f14)
+    "最大攻击力", "最大攻擊力",                             # weapondamage (f17/l22)
+    "最小攻击力", "最小攻擊力",                             # weaponmindamage (l22)
+    "伤害增幅", "傷害增幅",                                 # amplifyalldamage (l13)
+    "PVE伤害增幅", "PVE傷害增幅",                           # pveamplifydamage (l13)
+    "首领伤害增幅", "首領傷害增幅",                         # bossnpcamplifydamage (l13)
+    "前后方伤害增幅", "前後方傷害增幅",                     # amplifyfrontbackattack (l13a)
+    "后方伤害增幅", "後方傷害增幅",                         # amplifybackattack (l13b)
+    "前方伤害增幅", "前方傷害增幅",                         # amplifyfrontattack (l13c)
+    "强击", "強擊",                                         # hardhit (l14)
+    "暴击伤害增幅", "暴擊傷害增幅",                         # amplifycriticaldamage (l15)
+    "多段打击", "多段打擊", "多段打击击中", "多段打擊擊中",   # additionalhitrate (l17)
+    "多段打击中", "多段打擊中", "多段打击击", "多段打擊击",   # 1.4.18: OCR 掉字變體 (實測讀成「多段打撃中」)
+    "完美",                                                  # perfect (l18)
+    "武器伤害增幅", "武器傷害增幅", "武器伤害增幅基础", "武器傷害增幅基礎",  # amplifyweapondamage (l21)
+    "PVE攻击力", "PVE攻擊力",                               # pveadddamage (l23)
+    "首领攻击力", "首領攻擊力",                             # bossnpcadddamage (l23)
+}
+
+
+def _ocr_norm(s):
+    """去空白/全角空白+[括號]+擊字variants (撃/擎→擊)+简繁canonical (擊強傷後領額→简體形)。
+    1.4.19: 混排簡繁 (強击/暴擊伤害增幅) 統一成简體形, 與 calc.html bhNormLabel 一致。"""
+    s = re.sub(r"[\s\u3000]", "", str(s or ""))
+    s = re.sub(r"\[[^\]]*\]", "", s)
+    return (s.replace("撃", "擊").replace("擎", "擊")
+             .replace("擊", "击").replace("強", "强").replace("傷", "伤")
+             .replace("後", "后").replace("領", "领").replace("額", "额"))
+
+
+def _ocr_lev(a, b):
+    """編輯距離 (長度差>1 直接返回 2 提前退出; 標籤都很短)。"""
+    if abs(len(a) - len(b)) > 1:
+        return 2
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (0 if ca == cb else 1)))
+        prev = cur
+    return prev[len(b)]
+
+
+_OCR_NEED_NORM = None
+
+
+def _ocr_fuzzy_need(nl):
+    """1.4.19: 編輯距離≤1 模糊回退 — OCR 錯字/掉字 (幅→辐、掉字如「多段打击中」) 精確匹配失敗時,
+    取最近 _OCR_NEED 條目; 回傳匹配條目或 None。只在精確匹配失敗時觸發。"""
+    global _OCR_NEED_NORM
+    if _OCR_NEED_NORM is None:
+        _OCR_NEED_NORM = sorted({_ocr_norm(k) for k in _OCR_NEED})
+    for k in _OCR_NEED_NORM:
+        if _ocr_lev(nl, k) <= 1:
+            return k
+    return None
+
+
+def _ocr_save_locked():
+    """原子寫盤 (呼叫端需持有 _ocr_lock)。"""
+    try:
+        tmp = OCR_PATH + ".tmp"
+        json.dump(OCRDB, open(tmp, "w", encoding="utf-8"))
+        os.replace(tmp, OCR_PATH)
+    except Exception:
+        pass
+
+
+def _ocr_store(body):
+    """存一筆 OCR 快照。
+    reset=true → 清空該角色記錄 (每次開始采集的會話邊界, 避免跨會話污染)。
+    否則把本次 pairs 累加進已有記錄, 按 (標籤+數值+pct) 去重 —— 同一窗口重複掃描不會重複累計。
+    只保留 _OCR_NEED 內的標籤。回傳 key 或 None。"""
+    name = str(body.get("name") or "").strip()[:40]
+    sid = str(body.get("serverId") or "").strip()[:10]
+    key = name or ("ocr|%s" % (sid or "?"))
+    reset = bool(body.get("reset"))
+    pairs = body.get("pairs")
+    has_pairs = isinstance(pairs, list) and bool(pairs)
+    if reset and not has_pairs:
+        with _ocr_lock:                      # 純 reset: 清空記錄
+            OCRDB.pop(key, None)
+            _ocr_save_locked()
+        return key
+    if not has_pairs:
+        return None
+    clean = []
+    for p in pairs[:200]:
+        try:
+            lab = str(p.get("label") or "")[:40]
+            nl = _ocr_norm(lab)
+            if nl not in _OCR_NEED and not _ocr_fuzzy_need(nl):   # 只采計算器需要的屬性 (1.4.19: + 編輯距離≤1 模糊回退)
+                continue
+            val = float(p.get("value") or 0)
+            pct = bool(p.get("pct"))
+            if nl == "强击" and pct and val < 10:   # 1.4.19: 强击只取 ≥10% 的數值 (用戶指定, 防誤配雜訊)
+                continue
+            clean.append({"label": lab,
+                          "value": val,
+                          "pct": pct,
+                          "cx": round(float(p.get("cx") or 0), 1),
+                          "cy": round(float(p.get("cy") or 0), 1),
+                          "conf": round(float(p.get("conf") or 0), 3)})
+        except Exception:
+            continue
+    if not clean:
+        return None
+    with _ocr_lock:
+        if reset:
+            OCRDB.pop(key, None)             # reset+_pairs: 從空開始累加
+        old = OCRDB.get(key) or {}
+        seen, merged = set(), []
+        for p in (old.get("pairs") or []) + clean:
+            k = (_ocr_norm(p.get("label")), round(float(p.get("value") or 0), 2), bool(p.get("pct")))
+            if k in seen:
+                continue
+            seen.add(k)
+            merged.append(p)
+        OCRDB[key] = {"name": name or None, "serverId": sid or None,
+                      "window": str(body.get("window") or "")[:80],
+                      "ts": float(body.get("ts") or time.time()), "pairs": merged}
+        _ocr_save_locked()
+    return key
+
+
+def _ocr_delete_one(body):
+    """1.4.21: 按索引刪除單條 OCR 識別 (前端識別錯誤點 ×)。
+    新掃描只在尾部累加 pairs (去重不重排), 既有索引穩定。回傳 (key, 剩餘數) 或 (None, None)。"""
+    name = str(body.get("name") or "").strip()[:40]
+    sid = str(body.get("serverId") or "").strip()[:10]
+    key = name or ("ocr|%s" % (sid or "?"))
+    try:
+        idx = int(body.get("deleteIndex"))
+    except (TypeError, ValueError):
+        return None, None
+    with _ocr_lock:
+        rec = OCRDB.get(key)
+        pairs = (rec or {}).get("pairs") or []
+        if rec is None or not (0 <= idx < len(pairs)):
+            return None, None
+        pairs.pop(idx)
+        _ocr_save_locked()
+        return key, len(pairs)
+
+
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -2662,6 +3456,118 @@ class H(BaseHTTPRequestHandler):
                 else:
                     ok, res = _lot_join(usr)
                     self._json(dict(res, ok=1) if ok else {"ok": 0, "error": res})
+            elif u.path == "/api/chars/snapshot":
+                n = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(n) or b"{}")
+                if _CSE is None:
+                    self._json({"ok": 0, "error": "engine_unavailable"})
+                else:
+                    key = _chars_store(body)
+                    if key:
+                        self._json({"ok": 1, "key": key,
+                                    "nStats": len(body.get("stats") or {})})
+                    else:
+                        self._json({"ok": 0, "error": "missing_name_or_stats"})
+            elif u.path == "/api/chars/packet":
+                n = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(n) or b"{}")
+                if _CSE is None:
+                    self._json({"ok": 0, "error": "engine_unavailable"})
+                else:
+                    try:
+                        raw = base64.b64decode(body.get("bodyB64") or "")
+                    except Exception:
+                        raw = b""
+                    try:
+                        opcode = int(body.get("opcode") or 0)
+                    except Exception:
+                        opcode = 0
+                    try:
+                        ts = float(body.get("ts") or 0) or None
+                    except Exception:
+                        ts = None
+                    key, nstats = _chars_apply_packet(
+                        body.get("serverId"), body.get("charName"), opcode,
+                        raw, body.get("charId"), ts)
+                    if key:
+                        self._json({"ok": 1, "key": key, "nStats": nstats})
+                    else:
+                        self._json({"ok": 0, "error": "not_stored", "nStats": nstats})
+            elif u.path == "/api/chars/ocr":
+                n = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(n) or b"{}")
+                if body.get("clearAll"):
+                    with _ocr_lock:                       # 清除数据: 清空所有角色 OCR 记录
+                        _nc = len(OCRDB)
+                        OCRDB.clear()
+                        _ocr_save_locked()
+                    self._json({"ok": 1, "cleared": _nc})
+                elif body.get("deleteIndex") is not None:
+                    # 1.4.21: 刪除單條識別 (前端 × 按鈕) — 按索引 pop
+                    key, np = _ocr_delete_one(body)
+                    self._json({"ok": 1, "key": key, "nPairs": np} if key is not None
+                               else {"ok": 0, "error": "not_found"})
+                else:
+                    key = _ocr_store(body)
+                    if key:
+                        with _ocr_lock:
+                            _np = len((OCRDB.get(key) or {}).get("pairs") or [])
+                        self._json({"ok": 1, "key": key, "nPairs": _np})
+                    else:
+                        self._json({"ok": 0, "error": "missing_pairs"})
+            elif u.path == "/api/bnshive/search":
+                n = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(n) or b"{}")
+                kw = str(body.get("keyword") or "").strip()
+                email = str(body.get("email") or "").strip() or _BH_DEF_EMAIL
+                pw = str(body.get("password") or "") or _BH_DEF_PASS
+                if not kw:
+                    self._json({"ok": 0, "error": "empty_keyword"})
+                else:
+                    tok = None
+                    if email and pw:
+                        try:
+                            tok = _bh_token(email, pw)
+                        except Exception:
+                            tok = None  # 登入失敗也試無 token 搜尋
+                    try:
+                        d = _bh_req("/character/search?keyword=" + urllib.parse.quote(kw), token=tok)
+                        res = []
+                        for x in (d.get("results") or [])[:20]:
+                            res.append({"name": x.get("characterName") or "",
+                                        "serverId": x.get("serverId"),
+                                        "server": x.get("serverName") or "",
+                                        "class": x.get("className") or "",
+                                        "level": x.get("characterLevel"),
+                                        "charId": x.get("characterId") or ""})
+                        self._json({"ok": 1, "results": res})
+                    except urllib.error.HTTPError as e:
+                        self._json({"ok": 0, "error": "search_http_%d" % e.code})
+                    except Exception as e:
+                        self._json({"ok": 0, "error": ("search: %s" % str(e))[:120]})
+            elif u.path == "/api/bnshive/stats":
+                n = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(n) or b"{}")
+                email = str(body.get("email") or "").strip() or _BH_DEF_EMAIL
+                pw = str(body.get("password") or "") or _BH_DEF_PASS
+                sid = str(body.get("serverId") or "").strip()
+                cid = str(body.get("characterId") or "").strip()
+                if not (email and pw and sid and cid):
+                    self._json({"ok": 0, "error": "missing_params"})
+                elif not re.fullmatch(r"\d{1,6}", sid):
+                    self._json({"ok": 0, "error": "bad_server"})
+                else:
+                    try:
+                        d = _bh_get("/character/%s/%s/latest/stats-analysis"
+                                    % (sid, urllib.parse.quote(cid, safe="")), email, pw)
+                        keep = {k: d.get(k) for k in ("dataSeq", "capturedSeq", "computedStats", "factors", "groupedStats") if k in d}
+                        self._json({"ok": 1, "stats": keep})
+                    except urllib.error.HTTPError as e:
+                        code = {401: "auth_failed", 403: "forbidden",
+                                404: "char_not_found"}.get(e.code, "http_%d" % e.code)
+                        self._json({"ok": 0, "error": code})
+                    except Exception as e:
+                        self._json({"ok": 0, "error": ("stats: %s" % str(e))[:120]})
             elif u.path.startswith("/api/admin/"):
                 n = int(self.headers.get("Content-Length") or 0)
                 body = json.loads(self.rfile.read(n) or b"{}")
@@ -2828,10 +3734,13 @@ class H(BaseHTTPRequestHandler):
                     w = str(body.get("what", "all"))
                     if w in ("idx", "all"):
                         def _do_idx():
-                            global IDX
+                            global IDX, IDX_KR, IDX_GL
                             t0 = time.time()
                             IDX = Index(IDX.path)
-                            log("admin reload idx: %.1fs rows=%d" % (time.time() - t0, IDX.total_rows))
+                            IDX_KR = Index(IDX_KR.path)
+                            IDX_GL = Index(IDX_GL.path)
+                            log("admin reload idx: %.1fs rows=%d (kr=%d gl=%d)"
+                                % (time.time() - t0, IDX.total_rows, IDX_KR.total_rows, IDX_GL.total_rows))
                         threading.Thread(target=_do_idx, daemon=True).start()
                         self._json({"ok": 1, "msg": "價格索引已在背景重建, 約需數秒~數十秒"})
                     else:
@@ -2967,7 +3876,7 @@ class H(BaseHTTPRequestHandler):
                         self._json({"ok": 1})
                 elif u.path == "/api/admin/restart":
                     svc = str(body.get("svc", ""))
-                    if svc not in ("th-dashboard", "th-live"):
+                    if svc not in ("th-dashboard", "th-live", "th-live-kr", "th-live-gl"):
                         self._json({"ok": 0, "error": "bad_svc"})
                     else:
                         def _do_restart():
@@ -3041,23 +3950,61 @@ class H(BaseHTTPRequestHandler):
             elif u.path == "/opttest":
                 _w = open(os.path.join(WS, "opttest.html"), "rb").read()
                 self._send(200, "text/html; charset=utf-8", _w)
+            elif u.path == "/calc":
+                # 屬性收益計算器 (線上由 nginx 直接發靜檔, 此路由供本地 python 直測含 bnshive 代理)
+                _c = open(os.path.join(WS, "calc.html"), "rb").read()
+                self._send(200, "text/html; charset=utf-8", _c)
+            elif u.path == "/snip":
+                # 1.4.15 框選識別覆蓋層 (Tauri snip 視窗載入; nginx catch-all 轉進此路由)。
+                # 每次請求現讀磁碟 — 改頁免重啟。
+                _s = open(os.path.join(WS, "snip.html"), "rb").read()
+                self._send(200, "text/html; charset=utf-8", _s)
+            elif u.path == "/api/chars/search":
+                # 本地角色搜尋 (封包采集庫)。calc.html 優先查此, 空結果才 fallback bnshive。
+                kw = (q.get("keyword") or [""])[0]
+                recs = _chars_search(kw)
+                res = [{"name": r.get("name"), "serverId": r.get("serverId"),
+                        "charId": r.get("charId"), "class": r.get("class"),
+                        "level": r.get("level"), "ts": r.get("ts"), "source": "packet"}
+                       for r in recs]
+                self._json({"ok": 1, "results": res, "local": 1})
+            elif u.path == "/api/chars/stats":
+                # 本地角色 groupedStats (bnshive 形)。找不到回 not_found, 前端 fallback bnshive。
+                sid = (q.get("serverId") or [""])[0]
+                cid = (q.get("charId") or [""])[0]
+                rec = _chars_find(sid, cid) if (sid or cid) else None
+                if rec:
+                    self._json({"ok": 1, "stats": _chars_payload(rec),
+                                "source": "packet", "ts": rec.get("ts"),
+                                "name": rec.get("name")})
+                else:
+                    self._json({"ok": 0, "error": "not_found"})
+            elif u.path == "/api/chars/ocr":
+                # OCR 真值快照。?name= 查單角; 無參數回全部。
+                want = (q.get("name") or [""])[0].strip()
+                with _ocr_lock:
+                    if want:
+                        rec = OCRDB.get(want)
+                        if rec is None:
+                            for k, v in OCRDB.items():
+                                if want in k:
+                                    rec = v
+                                    break
+                        self._json({"ok": 1, "rec": rec} if rec else {"ok": 0, "error": "not_found"})
+                    else:
+                        self._json({"ok": 1, "records": list(OCRDB.values())})
             elif u.path == "/api/visits":
                 with _visits_lock:
                     base = {"ok": 1, "pv": VISITS["pv"], "uv": len(VISITS["ips"]), "online": len(ONLINE)}
-                try:
-                    st = json.load(open(os.path.join(DST, "live_status.json"), encoding="utf-8"))
-                    # 心跳超过300秒视为抓取程序失联 (抓取每小时一轮, 心跳每60秒滴答, 留足大文件同步余量)
-                    base["feed"] = 1 if (st.get("ok") and time.time() - float(st.get("hb", 0)) < 300) else 0
-                    base["feed_err"] = "" if base["feed"] else (st.get("err") or "抓取程序无响应")
-                except Exception:
-                    base["feed"] = 0
-                    base["feed_err"] = "抓取程序无响应"
-                # 挂单通道状态: 探测/点击成功过且之后没失败 = 在线 (探测每30分钟一次, 失败立即转红)
-                _snow = time.time()
-                base["sales"] = 1 if (_fb.get("st_ok") and not _fb.get("st_bad")
-                                      and _snow >= _fb.get("glob", 0)) else 0
-                base["sales_info"] = (("最後成功 %s · %s" % (time.strftime("%H:%M", time.localtime(_fb.get("st_ok", 0))), _fb.get("st_via", "?")))
-                                      if base["sales"] else (_fb.get("st_err") or "等待首次探测"))
+                _vnow = time.time()
+                # 三服交易行采集心跳 (臺服欄位 feed/feed_err 保留, 供舊前端與嵌入小工具 th_widget 相容)
+                base["feed"], base["feed_err"] = _feed_of("live_status.json", _vnow, "tw")
+                base["feed_kr"], base["feed_kr_err"] = _feed_of("live_status_kr.json", _vnow, "kr")
+                base["feed_gl"], base["feed_gl_err"] = _feed_of("live_status_gl.json", _vnow, "gl")
+                # 三服挂单通道状态: 探测/点击成功过且之后没失败 = 在线 (探测每30分钟一次, 失败立即转红)
+                base["sales"], base["sales_info"] = _sales_of(_fb, _vnow)
+                base["sales_kr"], base["sales_kr_info"] = _sales_of(_krs, _vnow)
+                base["sales_gl"], base["sales_gl_info"] = _sales_of(_gls, _vnow)
                 self._json(base)
             elif u.path == "/api/jina":
                 d = api_jina()
@@ -3151,11 +4098,38 @@ class H(BaseHTTPRequestHandler):
                         self._json(_d)
             elif u.path == "/api/indices":
                 self._json(IDX.indices())
+                self._json(IDX.indices())
+            elif u.path == "/api/kr/indices":
+                self._json(IDX_KR.indices())
+            elif u.path == "/api/kr/indexseries":
+                self._json(IDX_KR.index_series(
+                    int(q.get("server", ["70"])[0]),
+                    q.get("tag", ["__ALL__"])[0],
+                    float(q.get("hours", ["24"])[0]),
+                    int(q.get("bucket", ["300"])[0])))
+            elif u.path == "/api/gl/indices":
+                self._json(IDX_GL.indices())
+            elif u.path == "/api/gl/indexseries":
+                self._json(IDX_GL.index_series(
+                    int(q.get("server", ["70"])[0]),
+                    q.get("tag", ["__ALL__"])[0],
+                    float(q.get("hours", ["24"])[0]),
+                    int(q.get("bucket", ["300"])[0])))
             elif u.path == "/api/craft":
                 keys = [x for x in (q.get("keys") or [""])[0].split(",") if x][:80]
                 raw = (q.get("sid") or [""])[0]
                 sids = [x for x in raw.split(",") if x.strip().lstrip("-").isdigit()][:80]
-                self._json({"ok": 1, "prices": IDX.craft(keys, sids)})
+                reg = (q.get("reg") or [""])[0]   # 前端區服切換(tw/kr/gl): 三服 sid 可能撞號, 显式区分
+                # 韓服專屬 sid (19-21 新區, 臺服36區沒有) → 改用韓服索引, 韓/臺不混
+                _kr_only = ({12019, 12020, 12021, 11019, 11020, 11021,
+                             2019, 2020, 2021, 1019, 1020, 1021}
+                            if sids else set())
+                if reg == "gl":
+                    self._json({"ok": 1, "prices": IDX_GL.craft(keys, sids)})
+                elif reg == "kr" or (sids and all(int(x) in _kr_only for x in sids)):
+                    self._json({"ok": 1, "prices": IDX_KR.craft(keys, sids)})
+                else:
+                    self._json({"ok": 1, "prices": IDX.craft(keys, sids)})
             elif u.path == "/api/watch":
                 global WATCH
                 add = (q.get("add") or [""])[0]
@@ -3210,6 +4184,91 @@ class H(BaseHTTPRequestHandler):
                     if cur_n: out.append([t, round(cur_sum / cur_n), last_c])
                     pts = out
                 self._json(pts)
+            elif u.path == "/api/kr/meta":
+                _km = IDX_KR.meta()
+                _km["markets"] = [{"id": s, "name": n} for s, n in KR_SERVERS]
+                _km["regions"] = KR_REGIONS
+                _km["xregions"] = KR_XREGIONS
+                self._json(_km)
+            elif u.path == "/api/gl/meta":
+                # 國際服: 市場/區服由 gl_config.json 即時重讀 (探測後寫入即生效, 无需重启)
+                _gc = _gl_load_cfg()
+                _gm = IDX_GL.meta()
+                _gm["markets"] = [{"id": s, "name": n} for s, n in _gl_servers(_gc)]
+                _gm["regions"] = _gc.get("regions") or []
+                _gm["xregions"] = _gc.get("xregions") or []
+                _gm["majors"] = _gc.get("majors") or []   # 大區清單 (歐/亞/北美西/北美東/南美), 前端下拉分組順序
+                _gm["world"] = {"ah": _gl_cfg_ints(_gc.get("world_ah"), GL_WORLD_AH),
+                                "exch": _gl_cfg_ints(_gc.get("world_exch"), GL_WORLD_EXCH)}
+                _gm["worlds"] = _gc.get("worlds") or []   # 20個世界sid明細 {sid,f,t,g}; 前端按大區切換世界按鈕用
+                self._json(_gm)
+            elif u.path == "/api/kr/series":
+                key = q.get("key", [""])[0]
+                sid = int(q.get("server", ["70"])[0])
+                hours = float(q.get("hours", ["24"])[0])
+                bucket = int(q.get("bucket", ["0"])[0])
+                pts = IDX_KR.series(key, sid, hours)
+                if bucket >= 60 and pts:
+                    if hours and hours * 3600 / bucket > 4000:  # 點數太多 -> 自動粗粒度
+                        bucket = int(hours * 3600 / 4000) + 1
+                    out, cur_sum, cur_n, last_c = [], 0.0, 0, 0
+                    t = (int(pts[0][0]) // bucket + 1) * bucket
+                    for ts, p, cnt in pts:
+                        while t <= ts:
+                            if cur_n: out.append([t, round(cur_sum / cur_n), last_c])
+                            cur_sum, cur_n = 0.0, 0
+                            t += bucket
+                        cur_sum += p; cur_n += 1; last_c = cnt
+                    if cur_n: out.append([t, round(cur_sum / cur_n), last_c])
+                    pts = out
+                self._json(pts)
+            elif u.path == "/api/gl/series":
+                key = q.get("key", [""])[0]
+                sid = int(q.get("server", ["70"])[0])
+                hours = float(q.get("hours", ["24"])[0])
+                bucket = int(q.get("bucket", ["0"])[0])
+                pts = IDX_GL.series(key, sid, hours)
+                if bucket >= 60 and pts:
+                    if hours and hours * 3600 / bucket > 4000:  # 點數太多 -> 自動粗粒度
+                        bucket = int(hours * 3600 / 4000) + 1
+                    out, cur_sum, cur_n, last_c = [], 0.0, 0, 0
+                    t = (int(pts[0][0]) // bucket + 1) * bucket
+                    for ts, p, cnt in pts:
+                        while t <= ts:
+                            if cur_n: out.append([t, round(cur_sum / cur_n), last_c])
+                            cur_sum, cur_n = 0.0, 0
+                            t += bucket
+                        cur_sum += p; cur_n += 1; last_c = cnt
+                    if cur_n: out.append([t, round(cur_sum / cur_n), last_c])
+                    pts = out
+                self._json(pts)
+            elif u.path == "/api/kr/sales":
+                self._json(kr_sales(q.get("key", [""])[0], q.get("server", ["70"])[0]))
+            elif u.path == "/api/gl/sales":
+                self._json(gl_sales(q.get("key", [""])[0], q.get("server", ["70"])[0]))
+            elif u.path in ("/api/low7", "/api/kr/low7", "/api/gl/low7"):
+                # 應用版物品識別用: N 天最低價批次查詢 (key 可逗號分隔, 上限50個)
+                _ix = (IDX_GL if u.path.startswith("/api/gl")
+                       else IDX_KR if u.path.startswith("/api/kr") else IDX)
+                keys = [k for k in q.get("key", [""])[0].split(",") if k][:50]
+                sid = int(q.get("server", ["70"])[0])
+                try:
+                    days = float(q.get("days", ["7"])[0])
+                except ValueError:
+                    days = 7.0
+                out = {}
+                for k in keys:
+                    try:
+                        pts = _ix.series(k, sid, days * 24)
+                    except Exception:
+                        pts = []
+                    if pts:
+                        lo = min(pts, key=lambda r: r[1])
+                        # n = 最新快照的 sale_count (当前挂单筆數); 舊版誤用 len(pts)=7天點數
+                        last_n = pts[-1][2] if len(pts[-1]) > 2 else 0
+                        out[k] = {"low": lo[1], "low_ts": lo[0],
+                                  "cur": pts[-1][1], "cur_ts": pts[-1][0], "n": last_n}
+                self._json({"days": days, "server": sid, "items": out})
             elif u.path.startswith("/ads/"):
                 fn = urllib.parse.unquote(u.path[5:])
                 ext = fn.rsplit(".", 1)[-1].lower() if "." in fn else ""
@@ -3430,5 +4489,7 @@ if __name__ == "__main__":
         threading.Timer(0.8, lambda: webbrowser.open(f"http://127.0.0.1:{PORT}/")).start()
     log(f"儀表板: http://127.0.0.1:{PORT}/   (Ctrl+C 關閉)")
     threading.Thread(target=_fb_probe_loop, daemon=True).start()
+    threading.Thread(target=_kr_probe_loop, daemon=True).start()
+    threading.Thread(target=_gl_probe_loop, daemon=True).start()
     threading.Thread(target=_news_push_loop, daemon=True).start()
     srv.serve_forever()

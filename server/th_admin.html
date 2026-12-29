@@ -672,11 +672,17 @@ async function loadOverview(){
   const dot = on => '<span class="dot '+(on?"g":"r")+'"></span>';
   $("ovsvc").innerHTML =
     row("主服务 th-dashboard", o["th-dashboard"]==="active" ? dot(1)+(o["th-dashboard"]) : '<span class="dot r"></span>'+esc(o["th-dashboard"])) +
-    row("采集服务 th-live", o["th-live"]==="active" ? dot(1)+(o["th-live"]) : '<span class="dot r"></span>'+esc(o["th-live"])) +
-    row("交易行采集心跳", o.feed ? dot(1)+"正常 · 心跳 "+fmtAgo(o.feed_hb) : dot(0)+"失联 · "+esc(o.feed_err||"")) +
+    row("臺服采集 th-live", o["th-live"]==="active" ? dot(1)+(o["th-live"]) : '<span class="dot r"></span>'+esc(o["th-live"])) +
+    row("韓服采集 th-live-kr", o["th-live-kr"]==="active" ? dot(1)+(o["th-live-kr"]) : '<span class="dot r"></span>'+esc(o["th-live-kr"])) +
+    row("國際服采集 th-live-gl", o["th-live-gl"]==="active" ? dot(1)+(o["th-live-gl"]) : '<span class="dot r"></span>'+esc(o["th-live-gl"])) +
+    row("臺服采集心跳", o.feed ? dot(1)+"正常 · 心跳 "+fmtAgo(o.feed_hb) : dot(0)+"失联 · "+esc(o.feed_err||"")) +
+    row("韓服采集心跳", (o.feed_kr ? dot(1)+"正常 · 心跳 "+fmtAgo(o.feed_kr_hb)+" · "+(o.feed_kr_ok||0)+"市場成功" : dot(0)+"失联"+(o.feed_kr_err? ' · '+esc(o.feed_kr_err):''))) +
+    row("國際服采集心跳", o.feed_gl ? dot(1)+"正常 · 心跳 "+fmtAgo(o.feed_gl_hb) : dot(0)+"失联 · "+esc(o.feed_gl_err||"")) +
     row("价格行情抓取链路", '<span style="color:'+(o.net_mode==="direct"?"var(--grn)":"#e6a23c")+'">'+(o.net_mode==="direct"?"直连":"Clash 代理")+'</span>'+(o.net_since?(' · 切于 '+fmtAgo(o.net_since)):'')+' · 隧道 '+(o.net_proxy_ok?"在线":"离线")+(o.net_probe_t?(' · 直连探针 '+fmtAgo(o.net_probe_t)+(o.net_probe_ok?" 通过":" 未通过")):'')) +
     row("直连探针统计", (o.probe_n? ('共 '+o.probe_n+' 次 · 通过 '+o.probe_ok_n+' · 未通过 '+(o.probe_n-o.probe_ok_n)+' · 通过率 '+Math.round(o.probe_ok_n*100/o.probe_n)+'%') : '暂无记录') + ((o.probe_hist||[]).length? ' · 最近: '+o.probe_hist.map(function(p){return fmtTime(p.t)+(p.ok?' ✓':' ✗');}).join(' / ') : '')) +
-    row("挂单(兑换所)通道", (o.sales? dot(1)+"在线" : dot(0)+"离线")+' · 出口 '+(o.fb_via==="direct"?'<span style="color:var(--grn)">直连</span>':'<span style="color:#e6a23c">Clash 隧道</span>')+(o.sales_t?(' · 最近成功 '+fmtAgo(o.sales_t)):'')+(!o.sales && o.sales_info? ' · '+esc(o.sales_info):''));
+    row("臺服挂单通道", (o.sales? dot(1)+"在线" : dot(0)+"离线")+' · 出口 '+(o.fb_via==="direct"?'<span style="color:var(--grn)">直连</span>':'<span style="color:#e6a23c">Clash 隧道</span>')+(o.sales_t?(' · 最近成功 '+fmtAgo(o.sales_t)):'')+(!o.sales && o.sales_info? ' · '+esc(o.sales_info):'')) +
+    row("韓服挂单通道", (o.sales_kr? dot(1)+"在线" : dot(0)+"离线")+' · 出口 '+(o.kr_via==="direct"?'<span style="color:var(--grn)">直连</span>':'<span style="color:#e6a23c">Clash 隧道</span>')+(o.sales_t_kr?(' · 最近成功 '+fmtAgo(o.sales_t_kr)):'')+(!o.sales_kr && o.sales_kr_info? ' · '+esc(o.sales_kr_info):'')) +
+    row("國際服挂单通道", (o.sales_gl? dot(1)+"在线" : dot(0)+"离线")+' · 出口 '+(o.gl_via==="direct"?'<span style="color:var(--grn)">直连</span>':'<span style="color:#e6a23c">Clash 隧道</span>')+(o.sales_t_gl?(' · 最近成功 '+fmtAgo(o.sales_t_gl)):'')+(!o.sales_gl && o.sales_gl_info? ' · '+esc(o.sales_gl_info):''));
   const curname = {auto:"自动",direct:"强制直连",proxy:"强制Clash"};
   const nc = o.net_ctrl || {price:"auto",sales:"auto"};
   const nbtn = (lk, m, lb) => '<button onclick="netMode(\''+lk+'\',\''+m+'\')"'+(nc[lk]===m?' class="pri"':'')+'>'+lb+'</button>';
@@ -687,9 +693,10 @@ async function loadOverview(){
     '<div class="row"><span class="lb">价格测试结果</span><span class="vl" id="ntres_price" style="white-space:normal;flex:1">'+ntRow("price")+'</span></div>' +
     row("挂单链路 IP", nbtn("sales","auto","自动")+nbtn("sales","direct","强制直连")+nbtn("sales","proxy","强制Clash")+' <button onclick="netTest(\'sales\',\'direct\')">测直连</button><button onclick="netTest(\'sales\',\'proxy\')">测Clash</button> <span class="mut">当前 '+curS+' · 手动 '+curname[nc.sales]+'</span>') +
     '<div class="row"><span class="lb">挂单测试结果</span><span class="vl" id="ntres_sales" style="white-space:normal;flex:1">'+ntRow("sales")+'</span></div>' +
-    row("重启服务", '<button onclick="doRestart(\'th-live\')">重启 th-live</button> <button onclick="doRestart(\'th-dashboard\')">重启 th-dashboard</button>');
+    row("重启服务", '<button onclick="doRestart(\'th-live\')">重启 th-live</button> <button onclick="doRestart(\'th-live-kr\')">重启 th-live-kr</button> <button onclick="doRestart(\'th-live-gl\')">重启 th-live-gl</button> <button onclick="doRestart(\'th-dashboard\')">重启 th-dashboard</button>');
   $("ovdata").innerHTML =
     row("价格历史 CSV", fmtSize(o.csv_size)+" · "+fmtAgo(o.csv_mtime)+" · 索引 "+o.rows+" 行 · 最新数据 "+esc(o.last_ts||"—")) +
+    row("國際服价格历史 CSV", fmtSize(o.gl_csv_size)+" · "+fmtAgo(o.gl_csv_mtime)+" · 索引 "+(o.rows_gl||0)+" 行 · 最新数据 "+esc(o.last_ts_gl||"—")) +
     row("基纳汇率数据", fmtAgo(o.jina_mtime)+(o.jina_n?" · "+o.jina_n+" 条挂单":"")) +
     row("基纳历史快照", fmtAgo(o.hist_mtime)) +
     row("挂单快照 sales_latest", fmtAgo(o.sales_mtime));

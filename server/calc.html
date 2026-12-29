@@ -186,9 +186,87 @@ input:focus::placeholder { padding-left: 165px; transform: translateY(-50px); }
   .site-foot{color:#8494b5;font-size:12px;text-align:center;padding:26px 16px 30px;border-top:1px solid #1d2742;margin-top:30px}
   .site-foot a{color:#7fb0ff;text-decoration:none}
   .site-foot a:hover{text-decoration:underline}
+
+/* ===== 1.4.5 桌面版自訂標題欄 (1.4.5b: 浮窗 mini窗樣式) ===== */
+#ctbar{display:none;position:sticky;top:0;z-index:300;height:36px;align-items:center;gap:8px;padding:0 8px 0 10px;background:#171e2c;border-bottom:1px solid #2a3550;-webkit-app-region:drag;user-select:none;}
+body.desk:not(.ifr) #ctbar{display:flex;}
+body.desk .home-btn,body.desk #rtabs{display:none;}
+#cticon{height:16px;width:auto;pointer-events:none;}
+#cttitle{font-size:12px;color:#8b98b3;pointer-events:none;}
+#ctbtns{margin-left:auto;display:flex;gap:6px;-webkit-app-region:no-drag;}
+#ctbtns button{width:30px;height:24px;border:1px solid #2a3550;border-radius:6px;background:#1e2738;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:all .15s;}
+#ctbtns button img{width:13px;height:13px;pointer-events:none;}
+#ctbtns button:hover{background:#232f47;border-color:#3a4a6e;}
+#ctClose:hover{border-color:#ef6f63;}
+
+/* ===== 1.4.5b 桌面版 = 浮窗(mini窗)樣式: 透明視窗+圓角框+暗藍灰主題 ===== */
+/* 注意: html 也要 overflow:hidden — 否則 body 的 overflow 會 propagate 到 viewport,
+   body 自己變成 visible, 圓角裁不到子元素(標題欄/頁腳直角會溢出圓角外) */
+html.desk{background:transparent;overflow:hidden;}
+body.desk:not(.ifr){background:transparent;color:#dce4f2;border:1px solid #2a3550;border-radius:16px;height:100vh;overflow:hidden;display:flex;flex-direction:column;position:relative;}
+/* 圓角底色用固定伪元素画：body 背景會 propagate 到 canvas 把整個視口填成方形矩形，
+   伪元素背景不 propagate，且自带 border-radius，透明視窗下四角才能透出 wallpaper */
+body.desk:not(.ifr)::before{content:"";position:fixed;inset:0;z-index:-1;background:#10151f;border-radius:16px;}
+body.desk .csky{display:none;}
+body.desk h1{display:none;}
+body.desk #ctbar{position:static;flex:0 0 auto;}
+body.desk:not(.ifr) .page-container{flex:1 1 auto;min-height:0;overflow-y:auto;padding:16px 18px;}
+body.desk .page-container::-webkit-scrollbar{width:10px;}
+body.desk .page-container::-webkit-scrollbar-thumb{background:#2a3550;border-radius:5px;}
+body.desk .page-container::-webkit-scrollbar-track{background:transparent;}
+body.desk .site-foot{flex:0 0 auto;margin-top:0;border-top:1px solid #2a3550;color:#8b98b3;}
+/* 卡片: 霓虹漸層邊+光暈 → 浮窗扁平卡片 */
+body.desk #panel-aion .card,body.desk #panel-qiangji .card{background:#171e2c;border:1px solid #2a3550;border-radius:10px;filter:none;}
+body.desk #panel-aion .card:hover,body.desk #panel-qiangji .card:hover{filter:none;border-color:#3a4a6e;}
+body.desk #panel-aion .card h2,body.desk #panel-qiangji .card h2{border-bottom-color:#e8b34b;}
+/* 分頁按鈕 */
+body.desk .tab-bar{margin-bottom:14px;}
+body.desk .tab-btn{background:#1e2738;border:1px solid #2a3550;border-radius:8px;padding:8px 20px;font-size:14px;color:#8b98b3;box-shadow:none;}
+body.desk .tab-btn:hover{color:#dce4f2;border-color:#3a4a6e;transform:none;filter:none;}
+body.desk .tab-btn.active{background:#232f47;border-color:#e8b34b;color:#dce4f2;box-shadow:none;}
+/* 輸入框/選單: 漸層粗框 → 扁平細框 */
+body.desk #panel-aion input[type="number"],body.desk #panel-qiangji input[type="number"],body.desk #saveName,body.desk #panel-qiangji .cover-input{background:#1e2738;border:1px solid #2a3550;border-radius:6px;}
+body.desk #panel-aion input[type="number"]:focus,body.desk #panel-qiangji input[type="number"]:focus,body.desk #saveName:focus,body.desk #panel-qiangji .cover-input:focus{background:#232f47;border-color:#e8b34b;transform:none;}
+body.desk #panel-qiangji select{background:#1e2738;border:1px solid #2a3550;}
+body.desk #panel-qiangji select:focus{border-color:#e8b34b;}
+body.desk #panel-qiangji select.yellow{background:#32270d;border-color:#f7b731;}
+/* 內層面板/列: #0e1d33 → #1e2738 */
+body.desk #panel-aion .result-row,body.desk #panel-qiangji .result-row,
+body.desk #panel-aion .section-desc,body.desk #panel-qiangji .section-desc,
+body.desk #panel-aion .benefit-table th,body.desk #panel-qiangji .benefit-table th,
+body.desk #panel-aion .preset-item,body.desk #panel-qiangji .composite-result,
+body.desk #panel-qiangji .skill-info,body.desk #panel-qiangji .formula-note,
+body.desk #panel-qiangji .step-btns button,
+body.desk #panel-aion .benefit-table tr:hover,
+body.desk #panel-qiangji .benefit-table tr:hover td,
+body.desk #panel-qiangji .benefit-table tr.user-row td{background:#1e2738;}
+/* 邊線色: #232d3f → #2a3550 */
+body.desk #panel-aion .benefit-table th,body.desk #panel-qiangji .benefit-table th{border-bottom-color:#2a3550;}
+body.desk #panel-aion .benefit-table td,body.desk #panel-qiangji .benefit-table td{border-bottom-color:#2a3550;}
+body.desk #panel-aion .preset-item{border-color:#2a3550;}
+body.desk #panel-qiangji .step-btns button{border-color:#2a3550;}
+body.desk #panel-qiangji .step-btns button:hover{border-color:#e8b34b;color:#e8b34b;background:#32270d;}
+body.desk #panel-qiangji .bar-chart{border-bottom-color:#2a3550;}
+body.desk #panel-qiangji .bar-chart .bar{background:#2a3550;}
+body.desk #panel-qiangji .legend-dot.normal{background:#2a3550;}
+body.desk #panel-qiangji .formula-note{border-left-color:#2a3550;}
+body.desk #panel-qiangji .btn-opt{background:#32270d;border:1px solid #f7b731;box-shadow:none;}
+/* 滑桿: 粉→青霓虹 → 金色(浮窗 accent) */
+body.desk #panel-qiangji .range-slider{background:#2a3550;background-image:linear-gradient(90deg,#e8b34b,#f7b731);filter:none;opacity:.85;}
+body.desk #panel-qiangji .range-slider:hover{filter:none;opacity:1;}
+body.desk #panel-qiangji .range-slider::-webkit-slider-thumb{background:#e8b34b;background-image:none;}
+body.desk #panel-qiangji .range-slider::-moz-range-thumb{background:#e8b34b;background-image:none;}
 </style>
 </head>
 <body>
+<div id="ctbar">
+<img id="cticon" src="/logo_wordmark.png?v=2" alt="Aion2trade">
+<span id="cttitle">屬性收益計算器</span>
+<span id="ctbtns">
+<button id="ctMin" title="最小化"><img src="/a2/svg/minimize.svg" alt=""></button>
+<button id="ctClose" title="關閉"><img src="/a2/svg/close.svg" alt=""></button>
+</span>
+</div>
 <div class="csky" aria-hidden="true"><div class="csky1"></div><div class="csky2"></div><div class="csky3"></div></div>
 <a class="home-btn" href="/">← 返回首頁</a>
 <div id="rtabs">
@@ -216,6 +294,18 @@ input:focus::placeholder { padding-left: 165px; transform: translateY(-50px); }
       </div>
       <div class="preset-list" id="presetList" style="display:flex;flex-wrap:wrap;gap:10px">
         <div class="preset-empty" style="color:#9aa5b8;font-size:13px;padding:10px">暂无保存的角色</div>
+      </div>
+      <div id="bhSection" style="margin-top:18px;border-top:1px dashed #2a3550;padding-top:14px">
+        <h3 style="color:#dfe6f1;font-size:16px;margin-bottom:4px">📡 角色自動填充（OCR 面板真值）</h3>
+        <p style="color:#9aa5b8;font-size:12px;margin:0 0 10px">點「✂ 框選識別」：本頁<strong style="color:#dfe6f1">先自動隱藏</strong>、螢幕變暗，<strong style="color:#dfe6f1">拖曳框選</strong>要辨識的遊戲區域，放開即单次辨識（截圖→OCR→本頁自動填充），完成後本頁自動弹出。請<strong style="color:#dfe6f1">逐步點開遊戲裡的每個面板</strong>逐區框選，每次辨識的數據都會累加（同一窗口重複框選不會重複累計）；Esc／右鍵取消，可重複框選不同面板。角色名取上方「角色名稱」，没填就用上次選過的角色。宠物盘、装备全脱两栏、攻击力增加%、打背率、打头率仍须手动填写，填充后记得核对再保存预设。</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button class="btn-save" id="bhSnipBtn" onclick="bhSnipStart()" style="display:none;padding:8px 20px;background:#6c8cff;color:#0b0f17;border:none;border-radius:6px;font-size:14px;font-weight:bold;cursor:pointer">✂ 框選識別</button>
+          <button class="btn-save" id="bhBtn" onclick="bhRefresh(true)" style="padding:8px 20px;background:#2dd4bf;color:#0b0f17;border:none;border-radius:6px;font-size:14px;font-weight:bold;cursor:pointer">🔄 重新整理</button>
+          <button class="btn-save" id="bhClearBtn" onclick="bhClearData()" style="padding:8px 20px;background:#e05656;color:#fff;border:none;border-radius:6px;font-size:14px;font-weight:bold;cursor:pointer">🗑 清除数据</button>
+          <span id="bhMsg" style="font-size:13px;color:#9aa5b8"></span>
+        </div>
+        <div id="bhResults" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"></div>
+        <div id="bhOcrBox" style="margin-top:10px"></div>
       </div>
     </div>
 
@@ -1556,6 +1646,443 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 })();
 
+</script>
+<script>
+/* 1.4.5: 桌面模式 → 顯示自訂標題欄、隱藏網站導航; 內嵌iframe(浮窗面板)時不顯示標題欄
+   1.4.5b: ?desk=1 可在一般瀏覽器預覽桌面版樣式 */
+(function(){
+  var DESK=!!(window.__TAURI__&&window.__TAURI__.core)||location.search.indexOf('desk=1')>=0;
+  var IFR=window.self!==window.top;
+  if(!DESK&&!IFR)return;
+  document.body.classList.add('desk');
+  if(!IFR)document.documentElement.classList.add('desk');
+  if(IFR){document.body.classList.add('ifr');return;}
+  if(!(window.__TAURI__&&window.__TAURI__.window))return; /* 瀏覽器預覽: 跳過視窗按鈕綁定 */
+  var w=window.__TAURI__.window.getCurrentWindow();
+  document.getElementById('ctMin').addEventListener('click',function(){w.minimize().catch(function(){});});
+  document.getElementById('ctClose').addEventListener('click',function(){w.close().catch(function(){});});
+})();
+</script>
+<script>
+/* 1.4.7: calc 視窗無感模式 — 預設 WS_EX_NOACTIVATE (點擊不搶遊戲焦点→音樂不切斷);
+   文字輸入需要鍵盤時暫時把啟用權交還 calc, 焦点離開再收回。比照主浮窗 th_widget.html。 */
+(function(){
+  if(!(window.__TAURI__&&window.__TAURI__.core))return; /* 瀏覽器預覽: 跳過 */
+  function calcAct(on){window.__TAURI__.core.invoke('calc_activate',{on:on}).catch(function(){});}
+  /* 只有文字輸入才需要啟用權; 按鈕/下拉(滑鼠操作)不搶 */
+  function isTextTarget(t){return !!(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable));}
+  document.addEventListener('focusin',function(e){if(isTextTarget(e.target))calcAct(true);});
+  document.addEventListener('focusout',function(){
+    setTimeout(function(){if(!isTextTarget(document.activeElement))calcAct(false);},0);
+  });
+})();
+</script>
+<script>
+/* 角色屬性自動填充: 本地 NC 封包庫優先 (/api/chars/*), 查無才 fallback bnshive 代理 (/api/bnshive/*) → 填入本頁計算表 */
+var bhWaveBase = null; /* l22 波動基礎值 (武器+刻印 最大−最小, 已扣守護力); null=未自動填充 */
+
+function bhGet(id) { return document.getElementById(id); }
+function bhSet(id, v) { var el = bhGet(id); if (el) el.value = v; }
+function bhR1(v) { return Math.round((Number(v) || 0) * 10) / 10; }
+
+function bhStatTotal(stats, name) {
+  var g = stats.groupedStats || [];
+  for (var i = 0; i < g.length; i++) if ((g[i].statName || '') === name) return Number(g[i].totalValue) || 0;
+  return null;
+}
+function bhStatSum(stats, names) {
+  var t = 0, found = false;
+  for (var i = 0; i < names.length; i++) { var v = bhStatTotal(stats, names[i]); if (v !== null) { t += v; found = true; } }
+  return found ? t : 0;
+}
+/* weapondamage 內含守護力(daevanion)來源; 守護力依說明書記入「最大攻击力」, 這裡扣除避免重複計算 */
+function bhStatNoDaev(stats, name) {
+  var g = stats.groupedStats || [];
+  for (var i = 0; i < g.length; i++) {
+    if ((g[i].statName || '') !== name) continue;
+    var t = Number(g[i].totalValue) || 0;
+    var src = g[i].sources || [];
+    for (var j = 0; j < src.length; j++) if ((src[j].source || '') === 'daevanion') t -= Number(src[j].value) || 0;
+    return t;
+  }
+  return null;
+}
+function bhUpdateL22() {
+  if (bhWaveBase === null) return;
+  var f17 = bhGet('f17');
+  bhSet('l22', Math.round(bhWaveBase + (Number(f17 && f17.value) || 0)));
+}
+
+/* bnshive 職業名是繁體, 本頁 classSelect 的 CLASS_DATA 是簡體 */
+var BH_CLASS_MAP = {'殺星':'杀星','劍星':'剑星','精靈星':'精灵星','守護星':'守护星','護法星':'护法星','治癒星':'治愈星'};
+
+function bhApply(stats, info) {
+  var s = function(n) { var v = bhStatTotal(stats, n); return v === null ? 0 : v; };
+  /* 一步: 面板攻擊力 = (武器固定攻擊+固定攻擊) × (1+傷害增幅%) */
+  /* 1.4.20: f14 攻击力增加% 改手动输入 — OCR 记录不含 damageratio 时不要清零覆盖用户输入 */
+  var drRaw = bhStatTotal(stats, 'damageratio');
+  var dr = drRaw === null ? 0 : drRaw;
+  bhSet('f13', Math.round((s('weaponfixingdamage') + s('fixingdamage')) * (1 + dr / 100)));
+  if (drRaw !== null) bhSet('f14', bhR1(dr));
+  bhSet('l13', bhR1(bhStatSum(stats, ['amplifyalldamage', 'pveamplifydamage', 'bossnpcamplifydamage'])));
+  bhSet('l13a', bhR1(s('amplifyfrontbackattack')));
+  bhSet('l13b', bhR1(s('amplifybackattack')));
+  bhSet('l13c', bhR1(s('amplifyfrontattack')));
+  bhSet('l14', bhR1(s('hardhit')));
+  bhSet('l15', bhR1(s('amplifycriticaldamage')));
+  bhSet('l17', bhR1(s('additionalhitrate')));
+  bhSet('l18', bhR1(s('perfect')));
+  bhSet('l21', bhR1(s('amplifyweapondamage')));
+  var wd = bhStatNoDaev(stats, 'weapondamage');
+  bhWaveBase = (wd === null) ? null : Math.max(0, Math.round(wd - s('weaponmindamage')));
+  bhUpdateL22();
+  bhSet('l23', Math.round(s('pveadddamage') + s('bossnpcadddamage')));
+  if (info) {
+    if (info.name) bhSet('saveName', info.name);
+    var simp = BH_CLASS_MAP[info.cls] || info.cls || '';
+    var sel = bhGet('classSelect');
+    if (sel && simp) {
+      for (var i = 0; i < sel.options.length; i++) {
+        if (sel.options[i].value === simp) { sel.selectedIndex = i; break; }
+      }
+      sel.dispatchEvent(new Event('change'));
+    }
+  }
+  if (typeof calcAll === 'function') calcAll();
+}
+
+function bhMsg(t, c) { var el = bhGet('bhMsg'); if (el) { el.textContent = t || ''; el.style.color = c || '#9aa5b8'; } }
+function bhBusy(on, txt) { var b = bhGet('bhBtn'); if (!b) return; b.disabled = on; b.textContent = txt || (on ? '⏳…' : '🔄 重新整理'); }
+function bhPost(path, obj) {
+  return fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(obj) }).then(function(r) { return r.json(); });
+}
+
+/* OCR 標籤→statName 映射 (bnshive chineseName 對照表 95 項; 面板實測後再補別名) */
+var OCR_LABEL_MAP = {"威力":"str","敏捷":"dex","知識":"int","體力":"con","精確":"agi","意志":"wis","正義[奈薩肯]":"justice","自由[白傑爾]":"freedom","幻象[凱西內爾]":"illusion","生命[尤斯迪埃]":"life","時間[希埃爾]":"time","破壞[吉凱爾]":"destruction","死亡[崔妮爾]":"death","智慧[露梅爾]":"wisdom","命運[瑪爾庫坦]":"destiny","空間[伊斯拉佩爾]":"space","額外防禦力":"defense","額外攻擊力":"fixingdamage","生命力":"hpmax","攻擊力":"weaponfixingdamage","最大攻擊力":"weapondamage","最小攻擊力":"weaponmindamage","命中":"weaponaccuracy","暴擊":"critical","多段打擊擊中":"additionalhitrate","暴擊傷害增幅":"amplifycriticaldamage","暴擊攻擊力":"criticaladddamage","精神力":"mpmax","防禦力":"armordefense","暴擊抵抗":"criticalresist","額外命中":"accuracy","迴避":"armorevasion","傷害增幅":"amplifyalldamage","暴擊防禦力":"criticaldamagedefense","格擋":"block","額外迴避":"evasion","鐵壁":"ironwall","鐵壁貫穿":"ignoreironwall","完美":"perfect","生命力藥水恢復增加":"hppotionrate","再生":"restoration","生命力自然恢復":"hpregen","前後方傷害增幅":"amplifyfrontbackattack","精神力自然恢復":"mpregen","飛行力":"fpmax","戰鬥速度":"combatspeed","貫穿":"defensepierce","PVE傷害增幅":"pveamplifydamage","PVE傷害耐性":"pvedecreasedamage","封魂石額外傷害":"sealstoneadddamage","武器傷害增幅":"amplifyweapondamage","冷卻時間減少":"cooltimedecrease","傷害耐性":"decreasedamage","暴擊傷害耐性":"decreasecriticaldamage","PVE迴避":"pveevasion","PVE攻擊力":"pveadddamage","首領攻擊力":"bossnpcadddamage","首領傷害耐性":"bossnpcdecreasedamage","首領防禦力":"bossnpcdefense","PVE命中":"pveaccuracy","首領傷害增幅":"bossnpcamplifydamage","PVE防禦力":"pvedamagedefense","PVP防禦力":"pvpdamagedefense","PVP傷害增幅":"pvpamplifydamage","PVP暴擊抵抗":"pvpcriticalresist","異常狀態抵抗":"abnormalresistance","PVP暴擊":"pvpcritical","PVP迴避":"pvpevasion","PVP命中":"pvpaccuracy","PVP攻擊力":"pvpadddamage","武器傷害耐性":"decreaseweapondamage","生命力增加":"maxhpratio","行動力":"spmax","強擊":"hardhit","肉體系抵抗":"bodypropertyresist","知性族傷害增幅":"intellectamplifydamage","坐騎地面移動速度":"groundvehiclespeed","野性族傷害增幅":"feralamplifydamage","自然族傷害增幅":"natureamplifydamage","坐騎疾走行動力消耗量減少率":"vehiclesprintcost","變形族傷害增幅":"transamplifydamage","迴避增加":"evasionratio","格擋增加":"blockratio","暴擊抵抗增加":"criticalresistratio","異常狀態擊中":"abnormalaccuracy","命中增加":"accuracyratio","暴擊增加":"criticalratio","防禦力增加":"defenseratio","強擊抵抗":"hardhitresist","完美抵抗":"perfectresist","再生貫穿":"ignorerestoration","精神力消耗量":"mpuseincrease","精神力增加":"maxmpratio","移動速度":"movespeed"};
+/* 1.4.19: 正規化尾端加简繁 canonical (擊強傷後領額→简): 混排變體 (強击/暴擊伤害增幅) 也統一成简體形,
+   與 server _ocr_norm 一致。擊/擎→擊 先走, 再 擊→击, 鏈式等價 撃→击。 */
+function bhNormLabel(s) { return String(s || '').replace(/[\s\u3000]/g, '').replace(/\[[^\]]*\]/g, '').replace(/撃/g, '擊').replace(/擎/g, '擊').replace(/擊/g, '击').replace(/強/g, '强').replace(/傷/g, '伤').replace(/後/g, '后').replace(/領/g, '领').replace(/額/g, '额'); }
+var OCR_NORM_MAP = {};
+(function() { for (var k in OCR_LABEL_MAP) OCR_NORM_MAP[bhNormLabel(k)] = OCR_LABEL_MAP[k]; })();
+
+/* OCR 抓取清單別名 (2026-12-29 面板實測): 簡體+繁體雙匹配。
+   只列 bhApply/bhPick 會消費的欄位: f13/f14/f17, l13, l13a/b/c, l14, l15, l17, l18, l21, l22(波動), l23。
+   模糊行(打背率l13d/打頭率l13e/Boss强击抵抗l14b/暴击率l16/装备全脱f15/f16)不抓, 映射到也無欄位消費。 */
+var OCR_ALIAS_MAP = {
+  /* 1.4.20: 攻击力增加 (damageratio/f14) 移除 — 用戶手動輸入, OCR 不採集不覆蓋 */
+  "PVE攻击力":"pveadddamage","PVE攻擊力":"pveadddamage",
+  "首领攻击力":"bossnpcadddamage","首領攻擊力":"bossnpcadddamage",
+  "最大攻击力":"weapondamage","最大攻擊力":"weapondamage",
+  "最小攻击力":"weaponmindamage","最小攻擊力":"weaponmindamage",
+  "伤害增幅":"amplifyalldamage","傷害增幅":"amplifyalldamage",
+  "PVE伤害增幅":"pveamplifydamage","PVE傷害增幅":"pveamplifydamage",
+  "首领伤害增幅":"bossnpcamplifydamage","首領傷害增幅":"bossnpcamplifydamage",
+  "前后方伤害增幅":"amplifyfrontbackattack","前後方傷害增幅":"amplifyfrontbackattack",
+  "后方伤害增幅":"amplifybackattack","後方傷害增幅":"amplifybackattack",
+  "前方伤害增幅":"amplifyfrontattack","前方傷害增幅":"amplifyfrontattack",
+  "强击":"hardhit","強擊":"hardhit",
+  "暴击伤害增幅":"amplifycriticaldamage","暴擊傷害增幅":"amplifycriticaldamage",
+  "多段打击":"additionalhitrate","多段打擊":"additionalhitrate","多段打击击中":"additionalhitrate","多段打擊擊中":"additionalhitrate",
+  "多段打击中":"additionalhitrate","多段打擊中":"additionalhitrate","多段打击击":"additionalhitrate","多段打擊击":"additionalhitrate",
+  "完美":"perfect",
+  "武器伤害增幅":"amplifyweapondamage","武器伤害增幅基础":"amplifyweapondamage",
+  "武器傷害增幅":"amplifyweapondamage","武器傷害增幅基礎":"amplifyweapondamage"
+};
+(function() { for (var k in OCR_ALIAS_MAP) OCR_NORM_MAP[bhNormLabel(k)] = OCR_ALIAS_MAP[k]; })();
+
+/* 1.4.19: 編輯距離≤1 模糊回退 — OCR 錯字/掉字 (幅→辐、擊→檄、掉字如「多段打击中」) 精確匹配失敗時
+   取最近映射鍵; 僅當所有命中鍵指向同一 statName 才算命中, 避免誤配。標籤都很短, DP 開銷可忽略。 */
+function bhLev(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return 2;
+  var prev = [], cur = [], i, j, t;
+  for (j = 0; j <= b.length; j++) prev[j] = j;
+  for (i = 1; i <= a.length; i++) {
+    cur[0] = i;
+    for (j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    t = prev; prev = cur; cur = t;
+  }
+  return prev[b.length];
+}
+function bhFuzzyStat(norm) {
+  var sn = null, k;
+  for (k in OCR_NORM_MAP) {
+    if (bhLev(norm, k) <= 1) {
+      if (sn !== null && sn !== OCR_NORM_MAP[k]) return null;   /* 命中指向不同欄位 →  ambiguous, 放弃 */
+      sn = OCR_NORM_MAP[k];
+    }
+  }
+  return sn;
+}
+
+/* 結果列表渲染: OCR 記錄 (選取中的高亮) */
+function bhRenderResults(rs) {
+  var box = bhGet('bhResults'); box.innerHTML = '';
+  rs.forEach(function(rec) {
+    var b = document.createElement('button');
+    var sel = (rec.name === bhSelName);
+    b.style.cssText = 'padding:6px 14px;background:' + (sel ? '#134e4a' : '#1a2438') + ';color:#dfe6f1;border:1px solid ' + (sel ? '#2dd4bf' : '#2a3550') + ';border-radius:6px;font-size:13px;cursor:pointer;margin:2px';
+    var t = rec.ts ? new Date(rec.ts * 1000) : null;
+    var tsStr = t ? (String(t.getMonth()+1) + '/' + t.getDate() + ' ' + String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0')) : '?';
+    b.textContent = (rec.name || '?') + ' · ' + (rec.pairs || []).length + '項 · ' + tsStr + ' [OCR]';
+    b.onclick = function() { bhPick(rec); };
+    box.appendChild(b);
+  });
+}
+
+/* OCR pairs → 假 groupedStats (标签经映射表转 statName), 供 bhApply 复用 */
+function ocrToStats(rec) {
+  var gs = [], unmapped = [];
+  (rec.pairs || []).forEach(function(p) {
+    var nl = bhNormLabel(p.label);
+    var sn = OCR_LABEL_MAP[p.label] || OCR_NORM_MAP[nl] || bhFuzzyStat(nl);
+    /* 1.4.19: 强击只取 ≥10% 的數值 (用戶指定: 低於 10% 的忽略, 防誤配雜訊) */
+    if (sn === 'hardhit' && p.pct && Number(p.value) < 10) return;
+    if (sn) gs.push({ statName: sn, totalValue: Number(p.value) || 0, sources: [] });
+    else unmapped.push(p.label);
+  });
+  return { groupedStats: gs, _unmapped: unmapped };
+}
+
+/* 自動列表: 讀 OCR 真值庫 (/api/chars/ocr), 免輸名稱。
+   自動填充規則: 上次選過的角色(localStorage)優先用; 只有一筆時直接用;
+   多筆且無歷史選擇 → 點一下選。有新采集數據(ts 更新)時回到頁面會自動重填。 */
+var bhSelName = '', bhRecords = [], bhAppliedTs = 0, bhLastFetch = 0, bhOcrCur = null;   /* bhOcrCur: 1.4.21 當前展示的 OCR 記錄 (單條刪除用) */
+function bhRefresh(manual) {
+  if (!manual && Date.now() - bhLastFetch < 5000) return;   /* focus 自動刷新節流 */
+  bhLastFetch = Date.now();
+  if (manual) bhBusy(true, '⏳ 刷新中…');
+  fetch('/api/chars/ocr')
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      bhBusy(false);
+      var rs = (d && d.ok && d.records) ? d.records.slice().sort(function(a, b) { return (b.ts || 0) - (a.ts || 0); }) : [];
+      bhRecords = rs;
+      bhRenderResults(rs);
+      if (!rs.length) { bhMsg('還沒有 OCR 記錄。點「📷 一鍵采集」截遊戲面板即可', '#f7b731'); return; }
+      var last = ''; try { last = localStorage.getItem('bh_last_char') || ''; } catch (e) {}
+      var pick = null;
+      for (var i = 0; i < rs.length; i++) if (rs[i].name === last) { pick = rs[i]; break; }
+      if (!pick && rs.length === 1) pick = rs[0];
+      if (pick) {
+        /* 手動刷新/首次載入一定填; 自動刷新只在數據比上次填充新時才重填, 免得蓋掉手動修改 */
+        if (manual || pick.ts > bhAppliedTs) { bhPick(pick); return; }
+      }
+      if (manual) bhMsg('已采集 ' + rs.length + ' 個角色，點擊即填充' + (last ? '（上次選「' + last + '」）' : ''), '#2dd4bf');
+    })
+    .catch(function(e) { bhBusy(false); bhMsg('網路錯誤：' + e, '#e05656'); });
+}
+
+/* 填充: OCR 記錄 → 映射 statName → bhApply; 面板直讀項(攻击力 f13/最大攻击力 f17)直接覆蓋; f14 攻击力增加% 手動輸入不覆蓋 */
+function bhPick(rec) {
+  bhSelName = rec.name || '';
+  bhAppliedTs = rec.ts || 0;
+  try { localStorage.setItem('bh_last_char', bhSelName); } catch (e) {}
+  bhRenderResults(bhRecords);   /* 更新高亮 */
+  bhBusy(true, '⏳ 填充中…');
+  bhMsg('正在填充 ' + (rec.name || '') + ' 的 OCR 真值…');
+  var stats = ocrToStats(rec);
+  bhApply(stats, { name: rec.name });
+  /* 面板真值直讀: 攻击力(f13)/最大攻击力合計(f17) 面板顯示的就是最終值, 優於公式推算; f14 不直讀 (手動) */
+  var pairs = rec.pairs || [];
+  var f17sum = 0, f17n = 0;
+  for (var i = 0; i < pairs.length; i++) {
+    var lb = bhNormLabel(pairs[i].label);
+    if (lb === '攻擊力' || lb === '攻击力') { bhSet('f13', Math.round(Number(pairs[i].value) || 0)); }
+    /* 1.4.20: f14 攻击力增加% 不再從 OCR 直讀 (手動輸入); 伤害增幅只進 l13 */
+    /* 最大攻击力 f17 = 宠物盘/守护力/翅膀等各来源「最大攻击力」值相加 (2026-12-29 确认); 填完重算波动 l22 */
+    if (lb === '最大攻击力' || lb === '最大攻擊力') { f17sum += Number(pairs[i].value) || 0; f17n++; }
+  }
+  if (f17n) bhSet('f17', Math.round(f17sum));
+  if (typeof bhUpdateL22 === 'function') bhUpdateL22();
+  if (typeof calcAll === 'function') calcAll();
+  bhOcrRender(rec);
+  bhBusy(false);
+  var um = (stats._unmapped || []).length;
+  bhMsg('✅ ' + (rec.name || '') + '（OCR 面板真值，' + (rec.pairs || []).length + ' 項' + (um ? '，' + um + ' 項標籤未映射' : '') + '）已填充。装备全脱两栏、攻击力增加%、打背/打头率仍须手动核对（最大攻击力已按面板各来源相加），确认后保存预设。', '#4cb877');
+}
+
+/* 面板真值 (OCR): 讀 /api/chars/ocr 顯示遊戲面板截圖認出的標籤+數值 */
+function bhOcrRender(rec) {
+  bhOcrCur = rec || null;   /* 1.4.21: 記錄當前展示的記錄, 供單條刪除 (bhPairDel) 使用 */
+  var box = bhGet('bhOcrBox');
+  if (!rec) { box.innerHTML = ''; return; }
+  var t = rec.ts ? new Date(rec.ts * 1000) : null;
+  var tsStr = t ? (t.getMonth()+1) + '/' + t.getDate() + ' ' +
+    String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0') : '';
+  var html = '<div style="font-size:12px;color:#9aa5b8;margin-bottom:6px">擷取時間 ' + tsStr +
+    (rec.window ? ' · ' + rec.window : '') + ' · ' + (rec.pairs || []).length + ' 項' +
+    ((rec.pairs || []).length ? ' · 識別錯誤點 × 刪除單條' : '') + '</div>';
+  html += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px">';
+  (rec.pairs || []).forEach(function(p, i) {
+    var v = (p.value % 1 === 0) ? p.value : Math.round(p.value * 10) / 10;
+    html += '<div style="background:#1a2438;border:1px solid #2a3550;border-radius:6px;padding:5px 20px 5px 8px;font-size:12px;position:relative">' +
+      '<button onclick="bhPairDel(' + i + ')" title="識別錯誤? 點此刪除這一條" style="position:absolute;top:2px;right:2px;background:none;border:none;color:#6b7688;cursor:pointer;font-size:14px;line-height:1;padding:2px 5px" onmouseover="this.style.color=\'#e05656\'" onmouseout="this.style.color=\'#6b7688\'">×</button>' +
+      '<div style="color:#9aa5b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + p.label + '">' + p.label + '</div>' +
+      '<div style="color:#2dd4bf;font-size:14px;font-weight:bold">' + v + (p.pct ? '%' : '') + '</div></div>';
+  });
+  html += '</div>';
+  box.innerHTML = html;
+}
+
+/* 1.4.21: 刪除單條 OCR 識別 (識別錯誤點 ×)。本地移除 → POST deleteIndex 持久化 → bhPick 用剩下项重新填充。
+   服务端按索引 pop; 新掃描只在尾部累加 (去重不重排), 既有索引不會位移, 所以安全。 */
+function bhPairDel(i) {
+  var rec = bhOcrCur;
+  if (!rec || !rec.pairs || !rec.pairs[i]) return;
+  var p = rec.pairs[i];
+  rec.pairs.splice(i, 1);
+  fetch('/api/chars/ocr', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: rec.name || '', serverId: rec.serverId || '', deleteIndex: i }) })
+    .then(function(r) { return r.json(); })
+    .then(function(d) { if (!d || !d.ok) bhMsg('刪除失敗：' + ((d && d.error) || 'unknown'), '#e05656'); })
+    .catch(function() {});
+  bhPick(rec);   /* 用剩下的項重新填充表單 + 重渲染 */
+  bhMsg('已刪除「' + p.label + ' ' + p.value + (p.pct ? '%' : '') + '」，其餘已重新填充', '#2dd4bf');
+}
+/* 一鍵采集 (僅桌面版) 1.4.12: 连续采集开关。ocr_start 起背景回圈扫描 (每次 emit "ocr" 事件),
+   ocr_stop 停止。PrintWindow 截圖已排除上层遮挡, calc 窗口无需隐藏。
+   角色名: 上方「角色名稱」輸入框優先, 其次上次選過的角色。 */
+var bhOcrRunning = false, bhOcrStopping = false, bhOcrCount = 0;
+function bhCapBtnSet(running) {
+  var b = bhGet('bhCapBtn');
+  if (!b) return;
+  if (running) { b.textContent = '⏹ 停止采集'; b.style.background = '#e05656'; b.style.color = '#fff'; }
+  else { b.textContent = '▶ 開始采集'; b.style.background = '#e8b34b'; b.style.color = '#0b0f17'; }
+}
+/* 背景扫描事件回调: 更新提示并刷新列表 (累加数据实时显示)。 */
+function bhOcrEvent(payload) {
+  if (!payload) return;
+  /* 1.4.15 框選識別 (單次 region 掃描, region:true): 不碰連續采集狀態 —
+     不翻按鈕、不計 bhOcrCount、不觸发自癒; 只顯示結果 + 自動填充。 */
+  if (payload.region) {
+    if (payload.ok) {
+      bhMsg('框選識別：' + (payload.msg || '') + '（' + Number(payload.secs || 0).toFixed(1) + 's），數據已累加，可繼續框選', '#2dd4bf');
+      bhRefresh(false);
+    } else {
+      var rt = String(payload.msg || '识别失败');
+      if (rt.length > 100) rt = rt.slice(0, 100) + '…';
+      bhMsg('框選識別失敗：' + rt, '#f7b731');
+    }
+    return;
+  }
+  if (payload.done) {
+    bhOcrRunning = false;
+    bhOcrStopping = false;
+    bhCapBtnSet(false);
+    bhMsg('已停止采集（本次共掃描 ' + bhOcrCount + ' 次），记得核对再保存预设', '#2dd4bf');
+    bhRefresh(true);
+    return;
+  }
+  /* 不同步自癒: 收到掃描事件但按鈕停在「開始」且並非正在停止 → 背景其實還在采集
+     (重新整理頁面最常見: JS 狀態被重置, Rust 執行緒沒停) → 把按鈕纠正回「停止」。 */
+  if (!bhOcrRunning && !bhOcrStopping) { bhOcrRunning = true; bhCapBtnSet(true); }
+  if (payload.n) bhOcrCount = payload.n;
+  if (payload.ok) {
+    bhMsg('掃描 #' + bhOcrCount + '：' + (payload.msg || '') + '（' + Number(payload.secs || 0).toFixed(1) + 's）', '#2dd4bf');
+    bhRefresh(false);
+  } else {
+    var t = String(payload.msg || '采集失敗');
+    if (t.length > 100) t = t.slice(0, 100) + '…';
+    bhMsg('掃描 #' + bhOcrCount + ' 失敗：' + t, '#f7b731');
+  }
+}
+function bhCapToggle() { if (bhOcrRunning) bhOcrStop(); else bhOcrStart(); }
+/* 1.4.15 框選識別: 開全螢幕透明覆蓋層 (show_snip), 拖曳框選 → Rust ocr_region 跑單次
+   python --screenrect 掃描 → emit "ocr" 事件 (region:true) → bhOcrEvent 自動填充。
+   每框選一次識別一次, 數據累加不重置; 角色名與連續采集同源 (輸入框優先, 其次曾選角色)。 */
+function bhSnipStart() {
+  if (!(window.__TAURI__ && window.__TAURI__.core)) { bhMsg('框選識別僅桌面應用可用', '#f7b731'); return; }
+  var nameEl = document.getElementById('saveName');
+  var nm = ((nameEl && nameEl.value) || '').trim() || bhSelName || '';
+  window.__TAURI__.core.invoke('show_snip', { name: nm }).then(function(msg) {
+    bhMsg(String(msg || '拖曳框選要識別的區域') + ' · 框選完即自動識別並填入，可重複框選', '#2dd4bf');
+  }).catch(function(e) {
+    bhMsg('框選覆蓋層開啟失敗：' + e, '#e05656');
+  });
+}
+function bhOcrStart() {
+  if (!(window.__TAURI__ && window.__TAURI__.core)) { bhMsg('采集僅桌面應用可用', '#f7b731'); return; }
+  var nameEl = document.getElementById('saveName');
+  var nm = ((nameEl && nameEl.value) || '').trim() || bhSelName || '';
+  bhOcrRunning = true;
+  bhOcrStopping = false;
+  bhOcrCount = 0;
+  bhCapBtnSet(true);
+  bhMsg('采集進行中：請逐步點開遊戲視窗的每個面板，採完點「⏹ 停止采集」…', '#2dd4bf');
+  window.__TAURI__.core.invoke('ocr_start', { name: nm }).then(function(msg) {
+    bhMsg(String(msg || '已开始连续采集') + '：逐步點開遊戲面板，數據會自動累加', '#2dd4bf');
+  }).catch(function(e) {
+    var s = (e && typeof e === 'object') ? JSON.stringify(e) : String(e);
+    if (s.indexOf('已在进行') >= 0) {
+      /* Rust 侧已有采集执行绪 (多为整理前未正常停止) → 按鈕对齊為「停止」, 即可停止/重啟。 */
+      bhOcrRunning = true;
+      bhOcrStopping = false;
+      bhCapBtnSet(true);
+      bhMsg('采集進行中（接續既有工作；點「⏹ 停止采集」可停止）', '#2dd4bf');
+    } else {
+      bhOcrRunning = false;
+      bhCapBtnSet(false);
+      bhMsg('采集啟動失敗：' + e + '（需安裝 Python 與 rapidocr/mss/opencv 依賴）', '#e05656');
+    }
+  });
+}
+function bhOcrStop() {
+  if (!(window.__TAURI__ && window.__TAURI__.core)) return;
+  bhOcrRunning = false;
+  bhOcrStopping = true;
+  bhCapBtnSet(false);
+  bhMsg('正在停止采集（等本次扫描結束）…', '#9aa5b8');
+  window.__TAURI__.core.invoke('ocr_stop').catch(function(e) {
+    var s = (e && typeof e === 'object') ? JSON.stringify(e) : String(e);
+    if (s.indexOf('未在运行') >= 0) { bhOcrStopping = false; bhMsg('采集已停止（背景執行緒已結束）', '#2dd4bf'); }
+    else { bhMsg('停止失败：' + e, '#e05656'); }
+  });
+}
+/* 清除数据: 清空所有角色的 OCR 采集记录 (服务端 OCRDB + 本页列表/面板真值)。
+   采集进行中时清除后, 下一轮扫描会把当前面板数据重新累加回来。 */
+function bhClearData() {
+  if (!confirm('確定要清除所有角色的 OCR 采集記錄嗎？')) return;
+  var btn = bhGet('bhClearBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ 清除中…'; }
+  bhPost('/api/chars/ocr', { clearAll: true }).then(function(d) {
+    if (btn) { btn.disabled = false; btn.textContent = '🗑 清除数据'; }
+    if (!d || !d.ok) { bhMsg('清除失敗：' + ((d && d.error) || '伺服器無回應'), '#e05656'); return; }
+    bhRecords = []; bhSelName = ''; bhAppliedTs = 0;
+    try { localStorage.removeItem('bh_last_char'); } catch (e) {}
+    bhRenderResults([]);
+    bhOcrRender(null);
+    bhMsg('已清除 ' + (d.cleared || 0) + ' 筆 OCR 記錄' + (bhOcrRunning ? '（采集進行中，新掃描會繼續累加）' : ''), '#2dd4bf');
+  }).catch(function(e) {
+    if (btn) { btn.disabled = false; btn.textContent = '🗑 清除数据'; }
+    bhMsg('清除失敗：' + e, '#e05656');
+  });
+}
+/* 初始化: f17 變動 → 連動重算 l22 (波動攻击力=基礎+最大攻击力) */
+(function() {
+  var f17 = bhGet('f17');
+  if (f17) f17.addEventListener('input', function() { bhUpdateL22(); if (typeof calcAll === 'function') calcAll(); });
+})();
+
+/* OCR 自動填充只在桌面应用 (Tauri) 顯示; 網頁端整塊隱藏 (?desk=1 瀏覽器預覽桌面樣式時仍顯示)。
+   桌面端: 載入即拉列表; 從遊戲切回來 (focus) 自動刷新 — 采集完不用手動按。 */
+(function() {
+  var desk = !!(window.__TAURI__ && window.__TAURI__.core) || location.search.indexOf('desk=1') >= 0;
+  var el = bhGet('bhSection');
+  if (!el) return;
+  if (!desk) { el.style.display = 'none'; return; }
+  /* 框選識別按鈕只在真實 Tauri 桌面版顯示 (?desk=1 瀏覽器預覽沒有 Rust 指令可呼叫; show_snip/ocr_region 是 Rust 指令)。 */
+  if (window.__TAURI__ && window.__TAURI__.core) {
+    var sb = bhGet('bhSnipBtn'); if (sb) sb.style.display = '';
+  }
+  /* 1.4.12: 注册连续采集事件监听 — Rust ocr_start 每次扫描 emit "ocr", ocr_stop 后 emit {done} */
+  if (window.__TAURI__ && window.__TAURI__.event) {
+    window.__TAURI__.event.listen('ocr', function(ev) { bhOcrEvent(ev && ev.payload); });
+  }
+  bhRefresh(true);
+  window.addEventListener('focus', function() { bhRefresh(false); });
+})();
 </script>
 </body>
 </html>

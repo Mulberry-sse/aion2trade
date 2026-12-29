@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>框選識別</title>
+<style>
+  /* 1.4.15 框選識別覆蓋層: 全螢幕透明, 拖曳框選 → ocr_region。
+     暗化用 #sel 的巨型 box-shadow (選取區外全部壓暗, 選取區保持全透明 → 遊戲畫面原色)。
+     body 必須保持 transparent — 視窗本身是 transparent(true), 頁底不透明會蓋住遊戲。 */
+  html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:transparent; }
+  body {
+    cursor:crosshair;
+    user-select:none; -webkit-user-select:none;
+    touch-action:none;
+    font-family:"Segoe UI","Microsoft JhengHei",sans-serif;
+  }
+  #sel {
+    position:fixed; display:none; box-sizing:border-box;
+    border:1.5px solid #2dd4bf;
+    background:rgba(45,212,191,0.06);
+    box-shadow:0 0 0 9999px rgba(0,0,0,0.45);
+  }
+  #size {
+    position:fixed; display:none; padding:2px 8px; border-radius:4px;
+    background:rgba(0,0,0,0.78); color:#2dd4bf;
+    font-size:12px; line-height:18px; pointer-events:none; white-space:nowrap;
+  }
+  #hint {
+    position:fixed; top:18px; left:50%; transform:translateX(-50%);
+    padding:8px 18px; border-radius:20px;
+    background:rgba(0,0,0,0.72); border:1px solid rgba(255,255,255,0.15);
+    color:#e8e8e8; font-size:14px; pointer-events:none; white-space:nowrap;
+  }
+  #hint b { color:#2dd4bf; font-weight:600; }
+  #hint.err { color:#f7b731; border-color:rgba(247,183,49,0.5); }
+</style>
+</head>
+<body>
+<div id="hint"><b>框選識別</b> · 拖曳框選要識別的區域 · Esc／右鍵取消</div>
+<div id="sel"></div>
+<div id="size"></div>
+<script>
+(function () {
+  var T = window.__TAURI__;
+  var hint = document.getElementById('hint');
+  var sel = document.getElementById('sel');
+  var size = document.getElementById('size');
+  var HINT0 = hint.innerHTML;
+
+  if (!(T && T.core)) {
+    hint.innerHTML = '僅桌面應用可用（瀏覽器預覽）';
+    hint.className = 'err';
+    return;
+  }
+  var invoke = T.core.invoke;
+
+  var dragging = false, sx = 0, sy = 0;
+
+  function reset() {
+    dragging = false;
+    sel.style.display = 'none';
+    size.style.display = 'none';
+  }
+  function norm(x1, y1, x2, y2) {
+    return {
+      x: Math.min(x1, x2), y: Math.min(y1, y2),
+      w: Math.abs(x2 - x1), h: Math.abs(y2 - y1)
+    };
+  }
+  function paint(r) {
+    sel.style.display = 'block';
+    sel.style.left = r.x + 'px'; sel.style.top = r.y + 'px';
+    sel.style.width = r.w + 'px'; sel.style.height = r.h + 'px';
+    size.style.display = 'block';
+    size.textContent = Math.round(r.w) + ' × ' + Math.round(r.h);
+    /* 尺寸标签贴框外侧(不遮選取區內容); 貼近螢幕頂時改貼框內下方 */
+    var lx = r.x, ly = r.y - 22;
+    if (ly < 2) ly = r.y + 4;
+    if (lx + 90 > window.innerWidth) lx = window.innerWidth - 90;
+    size.style.left = lx + 'px'; size.style.top = ly + 'px';
+  }
+  function cancel() {
+    reset();
+    hint.innerHTML = HINT0; hint.className = '';
+    invoke('snip_cancel').catch(function () {});
+  }
+
+  document.addEventListener('contextmenu', function (e) { e.preventDefault(); cancel(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cancel(); });
+
+  document.addEventListener('pointerdown', function (e) {
+    if (e.button !== 0) return;               /* 右鍵交給 contextmenu */
+    reset();                                  /* 每次重新框選都從乾淨狀態開始 */
+    hint.innerHTML = HINT0; hint.className = '';
+    dragging = true; sx = e.clientX; sy = e.clientY;
+    try { document.setPointerCapture(e.pointerId); } catch (_) {}
+    e.preventDefault();
+  });
+
+  document.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    paint(norm(sx, sy, e.clientX, e.clientY));
+  });
+
+  document.addEventListener('pointerup', function (e) {
+    if (!dragging || e.button !== 0) return;
+    dragging = false;
+    var r = norm(sx, sy, e.clientX, e.clientY);
+    if (r.w < 8 || r.h < 8) { reset(); return; }  /* 太小視為誤觸, 留在覆蓋層重框 */
+    invoke('ocr_region', {
+      x: r.x, y: r.y, w: r.w, h: r.h,
+      vw: window.innerWidth, vh: window.innerHeight
+    }).then(function () {
+      reset();                                 /* Rust 端會 hide 覆蓋層; 這裡同步清狀態 */
+    }).catch(function (err) {
+      paint(r);                                /* 失敗(幾何異常/太小) → 保留框選, 提示重試 */
+      hint.innerHTML = '框選失敗：' + String(err && err.message ? err.message : err) + ' · Esc 取消';
+      hint.className = 'err';
+    });
+  });
+})();
+</script>
+</body>
+</html>

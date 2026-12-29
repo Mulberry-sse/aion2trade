@@ -48,6 +48,14 @@ img{-webkit-user-drag:none; user-select:none;}
 #hdr .sp{flex:1}
 #stbar{display:flex; gap:8px; align-items:center; padding:8px 12px 6px;}
 #stbar .stchip{display:inline-flex; align-items:center; gap:5px; padding:1px 9px; border-radius:11px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.09); font-size:11px; color:var(--tx2); white-space:nowrap; cursor:default;}
+/* 1.4.9 依賴安裝引導 */
+#depbar{margin:0 12px 8px; padding:8px 10px; border-radius:10px; background:rgba(246,189,96,.10); border:1px solid rgba(246,189,96,.40); font-size:11.5px; color:var(--tx2);}
+#depbar .deprow{display:flex; align-items:center; gap:6px; margin:3px 0; flex-wrap:wrap;}
+#depbar .dept{flex:1 1 auto;}
+#depbar .depnote{font-size:10.5px; opacity:.75; margin:-1px 0 4px 2px;}
+#depbar .depbtn{padding:2px 10px; border-radius:8px; border:1px solid rgba(246,189,96,.55); background:rgba(246,189,96,.16); color:inherit; font-size:11px; cursor:pointer; white-space:nowrap;}
+#depbar .depbtn:disabled{opacity:.5; cursor:default;}
+#depbar .depstat{font-size:10.5px; opacity:.8; white-space:pre-wrap;}
 #stbar .stchip .dot{width:7px; height:7px; border-radius:50%; background:#666; flex:0 0 auto;}
 #stbar .stchip.on .dot{background:#4ade80; box-shadow:0 0 5px rgba(74,222,128,.8);}
 #stbar .stchip.off .dot{background:#f87171; box-shadow:0 0 5px rgba(248,113,113,.8);}
@@ -528,6 +536,8 @@ body.mini .mndots{top:10px; right:12px}
   <span class="stchip" id="salesst" title=""><span class="dot"></span><span class="stt">挂单…</span></span>
   <button class="hbtn" id="rfbtn" data-i18n-tip="tip_refresh" title="重新整理"><img class="tico" src="/a2/svg/refresh.svg" alt=""></button>
 </div>
+
+<div id="depbar"></div>
 
 <div id="miniview">
   <div class="mncard" id="mnbody" data-i18n-tip="mini_hint">
@@ -3810,7 +3820,7 @@ function arcView(){
 }
 function authPost(u, obj){ return fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(obj)}).then(r=>r.json()); }
 $("arctool").onclick = () => openPanel("tool_arc", arcView);
-/* 屬性收益計算器: 桌面版開獨立視窗 (open_calc, 1.4.5); 瀏覽器開新分頁 */
+/* 屬性收益計算器: 桌面版開獨立視窗 (open_calc, 無邊框+自訂標題欄); 瀏覽器開新分頁 */
 $("calctool").onclick = () => {
   const u = location.origin + "/calc";
   if (isDesktop()) tauriIpc("open_calc").catch(() => window.open(u, "_blank"));
@@ -4005,6 +4015,43 @@ if (!POP && isDesktop()) tauriIpc("watch_set_server", { server: WATCH_MKT }).cat
 // 1.3.3: 移除啟動補檢查(wkBootChk) — 自動顯示由彈窗窗口(watchpop)負責,
 // 其 popTick 首次輪詢天然撿到既有 focus;主窗行情面板只在使用者點「行情」工具時開啟。
 
+
+/* 1.4.9: 依賴安裝引導 — npcap (行情監控) / Python + 采集庫 (一鍵采集) */
+(function(){
+  if (POP || !isDesktop()) return;
+  const bar = $("depbar");
+  function row(id, txt, label, note){
+    return `<div class="deprow"><span class="dept">${txt}</span><button class="depbtn" id="${id}">${label}</button></div><div class="depnote">${note}</div>`;
+  }
+  async function refresh(){
+    let st = null;
+    try { st = await tauriIpc("dep_check"); } catch(e){ return; }
+    if (st.npcap && st.python && st.deps){ bar.style.display = "none"; bar.innerHTML = ""; return; }
+    const rows = [];
+    if (!st.npcap) rows.push(row("depNp", "行情監控需要 Npcap（本機回環抓包）", "安裝 Npcap", "會下載官方安裝器並啟動，需同意 UAC 提權。"));
+    if (!st.python) rows.push(row("depPy", "一鍵采集需要 Python", "下載 Python", "安裝時勾選 \"Add Python to PATH\"，裝好後點「重新檢測」。"));
+    if (st.python && !st.deps) rows.push(row("depDs", "采集庫未安裝（mss / opencv / rapidocr）", "安裝依賴", "pip 下載中，可能要幾分鐘。"));
+    bar.innerHTML = rows.join("") + `<div class="deprow"><button class="depbtn" id="depRe">重新檢測</button><span class="depstat" id="depStat"></span></div>`;
+    bar.style.display = "block";
+    const setStat = s => { const el = $("depStat"); if (el) el.textContent = s; };
+    const dis = id => { const el = $(id); if (el) el.disabled = true; };
+    const np = $("depNp");
+    if (np) np.onclick = async () => { dis("depNp"); setStat("下載並安裝 Npcap 中…");
+      try { setStat(await tauriIpc("dep_install_npcap")); } catch(e){ setStat("失敗: " + e); }
+      refresh(); };
+    const py = $("depPy");
+    if (py) py.onclick = () => { const u = "https://www.python.org/downloads/";
+      if (window.__TAURI__ && window.__TAURI__.opener) window.__TAURI__.opener.openUrl(u).catch(()=>{ try{ window.open(u, "_blank"); }catch(e2){} });
+      else window.open(u, "_blank"); };
+    const ds = $("depDs");
+    if (ds) ds.onclick = async () => { dis("depDs"); setStat("pip 安裝依賴中…");
+      try { setStat(String(await tauriIpc("dep_install_deps")).split("\n").slice(-2).join("\n")); } catch(e){ setStat("失敗: " + String(e).split("\n").slice(-3).join("\n")); }
+      refresh(); };
+    const re = $("depRe");
+    if (re) re.onclick = () => refresh();
+  }
+  refresh();
+})();
 
 applySettings();
 syncKeys();

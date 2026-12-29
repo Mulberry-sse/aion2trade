@@ -20,3 +20,6 @@ __pycache__/
 # 系统
 Thumbs.db
 Desktop.ini
+
+# 備份產物
+*.bak
