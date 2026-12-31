@@ -1202,10 +1202,20 @@ async function loadVisits(){
 let CRAFT_R, CRAFT_N, CRAFT_CAT, CRAFT_QR, NAME_FIX, CN_FIX, CRAFT_G;
 let INHERIT_R, INHERIT_N;
 window.__DT = "__DATA_TOKEN__";
-/* 配方按伺服器緩存: ""=臺/韓 | "gl"=國際服 (兩套配方不同, 各自快取) */
-let _cdP = {};
+/* 配方按伺服器緩存: ""=臺/韓 | "gl"=國際服 (兩套配方不同, 各自快取)
+   _cdD=原始資料快取; 套用到全域前確認 srv 仍是目前版本, 防止切換時的過期響應覆蓋新資料 */
+let _cdP = {}, _cdD = {};
+function _craftApply(srv){
+  if (srv !== CRAFT_SRV_F) return;
+  const d = _cdD[srv]; if (!d) return;
+  const c = d[0], i = d[1];
+  CRAFT_R=c.craft_r; CRAFT_N=c.craft_n; CRAFT_CAT=c.craft_cat; CRAFT_QR=c.craft_qr;
+  NAME_FIX=c.name_fix; CN_FIX=c.cn_fix; CRAFT_G=c.craft_g;
+  INHERIT_R=i.inherit_r; INHERIT_N=i.inherit_n;
+}
 function loadCraftData(srv){
   srv = srv || "";
+  if (_cdD[srv]){ _craftApply(srv); return Promise.resolve(true); }
   if (_cdP[srv]) return _cdP[srv];
   const _h = {"X-Data-Token": (window.__DT && window.__DT.slice(0,2)!=="__") ? window.__DT : ""};
   const _q = srv ? "?srv="+srv : "";
@@ -1214,9 +1224,8 @@ function loadCraftData(srv){
     fetch("/api/data/craft"+_q,{headers:_h}).then(_fail("craft")),
     fetch("/api/data/inherit"+_q,{headers:_h}).then(_fail("inherit"))
   ]).then(([c,i])=>{
-    CRAFT_R=c.craft_r; CRAFT_N=c.craft_n; CRAFT_CAT=c.craft_cat; CRAFT_QR=c.craft_qr;
-    NAME_FIX=c.name_fix; CN_FIX=c.cn_fix; CRAFT_G=c.craft_g;
-    INHERIT_R=i.inherit_r; INHERIT_N=i.inherit_n;
+    _cdD[srv] = [c,i];
+    _craftApply(srv);
     return true;
   }).catch(e=>{ _cdP[srv]=null; throw e; });
   return _cdP[srv];
@@ -1234,7 +1243,7 @@ function craftSrvLoad(){
   if (_b) _b.innerHTML = `<div style="padding:12px;color:var(--dim);font-size:12px;">配方資料載入中…</div>`;
   return loadCraftData(CRAFT_SRV_F).then(()=>{
     CRAFT_HIDE = null;
-    renderCraftCats(); craftCalc();
+    craftMktRender(); renderCraftCats(); craftCalc();
   }).catch(e=>{
     const _b2=$("craftcats");
     if (_b2) _b2.innerHTML = `<div style="padding:12px;font-size:12px;">${e.message==="gl_missing"?"國際服配方尚未匯入, 請稍後再試":`配方資料載入失敗 (${e.message})`} <span onclick="craftSrvLoad()" style="color:#60a5fa;cursor:pointer;text-decoration:underline;">重試</span></div>`;
@@ -1256,20 +1265,55 @@ try{ CRAFT_ROWS = JSON.parse(localStorage.getItem("craft_rows")||"[]"); if(!Arra
 function craftSaveRows(){ try{ localStorage.setItem("craft_rows", JSON.stringify(CRAFT_ROWS)); }catch(e){} }
 /* 計價市場: 兩個下拉 (世界 + 區服), 只能選一個同種族世界和一個同種族區服, 至少選一項 */
 let CRAFT_WLD = 0, CRAFT_REG = 0;   /* CRAFT_WLD: 70/60 或 0=不選; CRAFT_REG: 區服 sid 或 0=不選 */
-function craftMF(id){ id=Number(id); if(id===70||id>=12000) return "M"; if(id===60||id>=11000) return "T"; return ""; }
+function craftMF(id){ id=Number(id); if(id>=12000) return "M"; if(id>=11000) return "T"; if(id>=70&&id<80) return "M"; if(id>=60&&id<70) return "T"; return ""; }
 function craftSids(){ const a=[]; if(CRAFT_WLD)a.push(CRAFT_WLD); if(CRAFT_REG)a.push(CRAFT_REG); return a; }
 function craftMktSave(){ try{ localStorage.setItem("craft_mkt", JSON.stringify({w:CRAFT_WLD, r:CRAFT_REG})); }catch(e){} }
+/* 國際服 meta 緩存: 配方版本=國際服時取 GL 市場配置 (獨立於主nav REGK, 主nav可能在臺/韓) */
+let _GLM = null, _GLMp = null;
+function craftGLMeta(){
+  if (_GLMp) return _GLMp;
+  _GLMp = j("/api/gl/meta").then(m=>{ _GLM = m || null; return _GLM; }).catch(()=>{ _GLMp = null; return null; });
+  return _GLMp;
+}
 function craftMktRender(){
-  const w = $("craftwld"), g = $("craftreg"); if(!w||!g||!META) return;
-  const mkts = (META.markets)||[];
-  const wName = f=>{ const m = mkts.find(x=>x.id===f); return m?m.name:(f===70?"魔族(世界)":f===60?"天族(世界)":""); };
-  w.innerHTML = `<option value="">世界: 不選</option>` + [70,60]
-    .map(id=>`<option value="${id}">${wName(id)}</option>`).join("");
+  const w = $("craftwld"), g = $("craftreg"); if(!w||!g) return;
+  const isGL = CRAFT_SRV_F === "gl";
+  const M = isGL ? _GLM : META;
+  if (!M){
+    if (isGL){
+      w.innerHTML = `<option value="">世界: 載入中…</option>`;
+      g.innerHTML = `<option value="">區服: 載入中…</option>`;
+      craftGLMeta().then(m=>{ if (m && CRAFT_SRV_F==="gl") craftMktRender(); });
+    }
+    return;
+  }
+  let changed = false;
+  if (isGL){
+    /* 世界: GL 全部交易行世界 (選項標大區); 區服: GL regions 按大區 optgroup 分組 */
+    const ws = (M.worlds||[]).filter(x=>x.t==="ah");
+    w.innerHTML = `<option value="">世界: 不選</option>` + ws.map(x=>
+      `<option value="${x.sid}">${x.g}·${x.f==="M"?"魔族":"天族"}世界</option>`).join("");
+    if (CRAFT_WLD && !ws.some(x=>x.sid===CRAFT_WLD)){ CRAFT_WLD = 0; changed = true; }
+    const groups = [...new Set(ws.map(x=>x.g))];
+    const regs = (M.regions||[]).filter(r=>r.sid && (!CRAFT_WLD||craftMF(CRAFT_WLD)===r.f));
+    g.innerHTML = `<option value="">區服: 不選</option>` + groups.map(gn=>{
+      const list = regs.filter(r=>r.g===gn);
+      return list.length ? `<optgroup label="${gn}">` + list.map(r=>
+        `<option value="${r.sid}">${r.f==="M"?"魔· ":"天· "}${r.n||r.sid}</option>`).join("") + `</optgroup>` : "";
+    }).join("");
+    if (CRAFT_REG && !regs.some(r=>r.sid===CRAFT_REG)){ CRAFT_REG = 0; changed = true; }
+  } else {
+    const mkts = (META.markets)||[];
+    const wName = f=>{ const m = mkts.find(x=>x.id===f); return m?m.name:(f===70?"魔族(世界)":f===60?"天族(世界)":""); };
+    w.innerHTML = `<option value="">世界: 不選</option>` + [70,60]
+      .map(id=>`<option value="${id}">${wName(id)}</option>`).join("");
+    const regs = (META.regions||[]).filter(r=>r.sid && mkts.some(m=>m.id===r.sid) && (!CRAFT_WLD||craftMF(CRAFT_WLD)===r.f));
+    g.innerHTML = `<option value="">區服: 不選</option>` + regs.map(r=>
+      `<option value="${r.sid}">${r.f==="M"?"魔· ":"天· "}${r.n||r.sid}</option>`).join("");
+  }
   w.value = CRAFT_WLD ? String(CRAFT_WLD) : "";
-  const regs = (META.regions||[]).filter(r=>r.sid && mkts.some(m=>m.id===r.sid) && (!CRAFT_WLD||craftMF(CRAFT_WLD)===r.f));
-  g.innerHTML = `<option value="">區服: 不選</option>` + regs.map(r=>
-    `<option value="${r.sid}">${r.f==="M"?"魔· ":"天· "}${r.n||r.sid}</option>`).join("");
   g.value = CRAFT_REG ? String(CRAFT_REG) : "";
+  if (changed) craftMktSave();
 }
 function craftWldChg(){
   const v = +(($("craftwld")||{}).value||0);
@@ -1370,12 +1414,16 @@ function isShine(k){ const n = craftItemName(k); return n.indexOf("閃耀的")>=
 const _CORESUF = {};
 function coreSuffix(k){ k=String(k); if(k in _CORESUF) return _CORESUF[k]; let s=""; if(typeof CRAFT_R!=="undefined" && CRAFT_R[k]) s = (CRAFT_R[k].i||[]).some(pr=>craftItemName(pr[0]).indexOf("核心")>=0) ? "(核心)" : ""; _CORESUF[k]=s; return s; }
 /* 展開配方 (演算法對應 gamers4.life crafting-graph; c=1 為絢彩专属, cp=trigger*100); 繼承模式只展開配方表单层, 底子算一個材料 */
-function craftExpand(item, qty, seen, acc, mode, top){
+function craftExpand(item, qty, seen, acc, mode, top, v){
   seen = seen || new Set(); acc = acc || {raw:{}, combos:[], gold:0};
   const k = String(item);
   if (qty <= 0) return acc;
   let r = null, g = 0, isI = 0;
-  if (mode === "i" && typeof INHERIT_R !== "undefined" && INHERIT_R[k]) { r = INHERIT_R[k]; isI = 1; g = r.g || 0; }
+  if (mode === "i" && typeof INHERIT_R !== "undefined" && INHERIT_R[k]) {
+    r = INHERIT_R[k]; isI = 1; g = r.g || 0;
+    /* 多底裝變體: v=2..N 對應 r.vs[v-2]; 不傳 v 或 v=1 = 主配方 */
+    if (v > 1 && r.vs && r.vs[v-2]) { const vr = r.vs[v-2]; r = { b:vr.b, bq:(vr.bq!=null?vr.bq:r.bq), i:vr.i, g:(vr.g!=null?vr.g:g), q:(vr.q!=null?vr.q:r.q) }; g = r.g; }
+  }
   else {
     const r0 = (typeof CRAFT_R !== "undefined") ? CRAFT_R[k] : null;
     r = (r0 && !isShine(k)) ? r0 : null;
@@ -1561,6 +1609,9 @@ function renderCraftEquip(){
     const sub = groups.get(c1);
     if (!sub.has(c2)) sub.set(c2, []);
     sub.get(c2).push(it);
+    /* 多底裝可選配方: 每個 vs 變體多列一行 (it[6]=變體序號v, it[7]=底裝id), 點擊按所選底子加入 */
+    const _vsR = (typeof INHERIT_R!=="undefined" && INHERIT_R[k] && INHERIT_R[k].vs) ? INHERIT_R[k].vs : null;
+    if (_vsR) _vsR.forEach((vr,vi)=>sub.get(c2).push([k,it[1],it[2],it[3],it[4]||"",[],vi+2,vr.b]));
   }
   const c1s = [...groups.keys()].sort((a,b)=>{
     const ia=CGROUP_ORDER.indexOf(a), ib=CGROUP_ORDER.indexOf(b);
@@ -1570,8 +1621,10 @@ function renderCraftEquip(){
       const k = String(it[0]);
       const craftable = (typeof CRAFT_R!=="undefined") && !!CRAFT_R[k] && !isShine(k);
       const inheritable = (typeof INHERIT_R!=="undefined") && !!INHERIT_R[k];
-      const noList = !(Array.isArray(it[5]) && it[5].length);
-      return `<div onclick="craftAdd('${k}'${inheritable?",'i'":""})" style="padding:5px 10px 5px 22px;cursor:pointer;font-size:12px;display:flex;gap:6px;align-items:center;min-width:0;" onmouseover="this.style.background='#1a2334'" onmouseout="this.style.background=''" title="ID:${k}${inheritable?" · 有繼承配方, 點擊自動展開底子+材料+費用":""}${noList?" · 目前無挂單":""}"><span style="flex:none;">${inheritable?"⚔️":(craftable?IMG_HAMMER:IMG_SHIELD)}</span><span class="${gcls(craftGrade(k))}" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${it[1]||k}">${it[1]||k}</span>${noList?`<span style="flex:none;color:var(--dim);font-size:10px;">無挂單</span>`:""}</div>`;
+      const noList = mi.has(k) && !(Array.isArray(it[5]) && it[5].length);
+      const v = it[6]||0;
+      const bsuf = it[7] ? `<span style="flex:none;color:#fbbf24;font-size:10px;white-space:nowrap;" title="繼承底裝">底:${craftItemName(it[7])}</span>` : "";
+      return `<div onclick="craftAdd('${k}'${inheritable?",'i'":""}${v?","+v:""})" style="padding:5px 10px 5px 22px;cursor:pointer;font-size:12px;display:flex;gap:6px;align-items:center;min-width:0;" onmouseover="this.style.background='#1a2334'" onmouseout="this.style.background=''" title="ID:${k}${inheritable?" · 有繼承配方, 點擊自動展開底子+材料+費用":""}${noList?" · 目前無挂單":""}"><span style="flex:none;">${inheritable?"⚔️":(craftable?IMG_HAMMER:IMG_SHIELD)}</span><span class="${gcls(craftGrade(k))}" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${it[1]||k}">${it[1]||k}</span>${bsuf}${noList?`<span style="flex:none;color:var(--dim);font-size:10px;">無挂單</span>`:""}</div>`;
     }).join("");
   let html = "";
   for (const c1 of c1s){
@@ -1662,9 +1715,11 @@ function craftRenderRows(){
     const e = r._exp;
     const craftable = (typeof CRAFT_R!=="undefined") && !!CRAFT_R[String(r.key)] && !isShine(r.key);
     const irow = r.m==="i";
+    const _vrr = (r.v && r.v>1 && typeof INHERIT_R!=="undefined" && INHERIT_R[String(r.key)] && INHERIT_R[String(r.key)].vs) ? INHERIT_R[String(r.key)].vs[r.v-2] : null;
+    const vsuf = _vrr ? `<span style="flex:none;color:#fbbf24;font-size:10px;font-weight:400;white-space:nowrap;" title="繼承底裝">底:${craftItemName(_vrr.b)}</span>` : "";
     const rtot = e&&e.mats ? (e.sub||0)+(e.gold||0) : 0;
     const head = `<div style="display:flex;align-items:center;gap:6px;padding:5px 2px;">
-      ${icoHtml(r.key)}<span class="${gcls(craftGrade(r.key))}" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${craftItemName(r.key)}">${irow?"⚔️ ":(craftable?IMG_HAMMER+" ":"")}${craftItemName(r.key)}</span>
+      ${icoHtml(r.key)}<span class="${gcls(craftGrade(r.key))}" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${craftItemName(r.key)}">${irow?"⚔️ ":(craftable?IMG_HAMMER+" ":"")}${craftItemName(r.key)}</span>${vsuf}
       <span style="flex:0 0 96px;text-align:right;font-weight:600;font-size:13px;">${e&&e.mats ? (rtot?fmt(rtot):`<span style="color:#f87171;font-size:12px;font-weight:400;">無挂單</span>`) : `<span style="color:var(--dim);font-size:12px;font-weight:400;">計算中…</span>`}</span>
       <input type="number" min="1" value="${r.qty}" onchange="craftQty(${i},this.value)" style="width:56px;padding:4px 6px;text-align:center;">
       <span onclick="craftDel(${i})" style="cursor:pointer;color:var(--dim);padding:0 4px;" title="移除">✕</span>
@@ -1709,15 +1764,21 @@ function craftSugg(){
     const loc = new Set(META.items.map(it=>String(it[0])));
     Object.keys(CRAFT_R).forEach(k=>{ if(!loc.has(k) && !isShine(k) && (k.includes(f) || mMatch(craftItemName(k),f,fT))) out.push({k, n:craftItemName(k), c:0}); });
   }
+  /* 非META的繼承物品 (如國際服天龍王/魔龍王線) 也要能搜索到 */
+  if (typeof INHERIT_R!=="undefined"){
+    const loc2 = new Set(META.items.map(it=>String(it[0])));
+    const pk = new Set(out.map(o=>o.k));
+    Object.keys(INHERIT_R).forEach(k=>{ if(!loc2.has(k) && !pk.has(k) && (k.includes(f) || mMatch(craftItemName(k),f,fT))) out.push({k, n:craftItemName(k), c:3}); });
+  }
   const list = out.slice(0,12);
   if (!list.length){ box.style.display="none"; return; }
   box.innerHTML = list.map(it=>`<div onmousedown="craftAdd('${it.k}'${it.c===3?",'i'":""})" style="padding:7px 10px;cursor:pointer;border-bottom:1px solid var(--line);">${it.c===3?"⚔️ ":(it.c!==1?IMG_HAMMER+" ":"")}<span class="${gcls(craftGrade(it.k))}">${it.n}</span> <span style="color:var(--dim);font-size:11px;">ID:${it.k}</span>${it.c===0?` <span style="color:#c084fc;font-size:11px;">可打造</span>`:""}${it.c===3?` <span style="color:#fbbf24;font-size:11px;">可繼承</span>`:""}</div>`).join("");
   box.style.display="block";
 }
-function craftAdd(k, m){
-  k = String(k); m = m || "";
-  const ex = CRAFT_ROWS.find(r=>String(r.key)===k && (r.m||"")===m);
-  if (ex) ex.qty += 1; else CRAFT_ROWS.push(m ? {key:k, qty:1, m} : {key:k, qty:1});
+function craftAdd(k, m, v){
+  k = String(k); m = m || ""; v = v || 1;
+  const ex = CRAFT_ROWS.find(r=>String(r.key)===k && (r.m||"")===m && (r.v||1)===v);
+  if (ex) ex.qty += 1; else CRAFT_ROWS.push(m ? (v>1 ? {key:k, qty:1, m, v} : {key:k, qty:1, m}) : {key:k, qty:1});
   $("craftsearch").value=""; $("craftsugg").style.display="none";
   craftRenderRows(); craftCalc(); craftSaveRows();
 }
@@ -1731,15 +1792,17 @@ function craftCalc(){
     const graw = {}, gown = {};
     let ggold = 0;
     CRAFT_ROWS.forEach(row=>{
-      const e = craftExpand(row.key, row.qty, null, null, row.m==="i"?"i":"c", true);
+      const e = craftExpand(row.key, row.qty, null, null, row.m==="i"?"i":"c", true, row.v);
       ggold += e.gold||0;
       e.mats = null; row._exp = e;
       for (const k in e.raw){ graw[k]=(graw[k]||0)+e.raw[k]; gown[k]=(gown[k]||0)+((row.mq && row.mq[k]!=null)?row.mq[k]:0); }
     });
     const keys = Object.keys(graw).join(",");
     try{
-      const r = await j(`/api/craft?keys=${encodeURIComponent(keys)}&sid=${sid}&reg=${REGK}`);
-      const mnames = {}; ((META&&META.markets)||[]).forEach(m=>mnames[m.id]=m.name);
+      const _regK = (CRAFT_SRV_F==="gl") ? "gl" : REGK;
+      const r = await j(`/api/craft?keys=${encodeURIComponent(keys)}&sid=${sid}&reg=${_regK}`);
+      const msrc = (CRAFT_SRV_F==="gl" && _GLM) ? _GLM : META;
+      const mnames = {}; ((msrc&&msrc.markets)||[]).forEach(m=>mnames[m.id]=m.name);
       const px = r.prices||{};
       const gp = {}; for (const k in graw) gp[k] = px[k] ? {p:px[k].p, sid:px[k].sid, mname:mnames[px[k].sid]||("市場"+px[k].sid)} : null;
       CRAFT_ROWS.forEach(row=>{
@@ -4261,13 +4324,16 @@ window.lotJoin = async function(){
         <img src="/a2/svg/desktop.svg" alt="" style="width:18px;height:18px;vertical-align:-4px"><div style="font-size:12.5px;line-height:1.55;"><b style="color:var(--txt);" data-edk="icard6_t">桌面浮視窗版 Aion2trade</b><br><span style="color:var(--dim);" data-edk="icard6_d">輪播迷你框可自由拖曳/鎖定大小, 置顶常駐不打擾遊戲, 一鍵安裝自動更新</span></div>
       </div>
     </div>
-    <div style="display:flex;align-items:center;gap:12px;margin-top:18px;">
+    <div style="display:flex;align-items:center;gap:12px;margin-top:18px;position:sticky;bottom:0;background:#181818;padding:10px 0 4px;z-index:2;">
+      <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--dim);cursor:pointer;white-space:nowrap;" title="勾選後關閉弹窗, 今天內不再自動彈出" data-edk="intro_today"><input type="checkbox" id="intro_today" style="width:15px;height:15px;accent-color:var(--accent);cursor:pointer;">今日不再彈出</label>
       <button onclick="introClose()" style="flex:1;background:var(--accent);color:#141414;border:0;border-radius:9px;padding:11px 0;font-size:14px;font-weight:700;cursor:pointer;"><img src="/a2/svg/start.svg" alt="" style="width:22px;height:22px;vertical-align:-4px"> 開始使用</button>
     </div>
   </div>
 </div>
 <script>
+function introDayKey(){ const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
 function introShow(){ if(!INTRO_ON) return;
+  try{ if(localStorage.getItem("intro_hide_day")===introDayKey()) return; }catch(e){}
   var mob = window.matchMedia && matchMedia("(max-width:640px)").matches;
   if(mob){ try{ if(localStorage.getItem("intro_seen_v1")) return; }catch(e){} }
   const o=$("introov"); if(o) o.style.display="flex";
@@ -4275,6 +4341,7 @@ function introShow(){ if(!INTRO_ON) return;
 function introClose(){
   const o=$("introov"); if(o) o.style.display="none";
   try{ localStorage.setItem("intro_seen_v1","1"); }catch(e){}
+  try{ const cb=$("intro_today"); if(cb&&cb.checked) localStorage.setItem("intro_hide_day", introDayKey()); else localStorage.removeItem("intro_hide_day"); }catch(e){}
 }
 setTimeout(introShow, 400);
 /* QQ群號複製 (http 環境無 clipboard API 時用 execCommand 後備) */

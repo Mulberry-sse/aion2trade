@@ -1,0 +1,407 @@
+== META 龍王 items: id / META-CN / db_names-EN / cache-name / kr ==
+    110130019 乾龍王巨劍 | dbEN: ['Star Dragon Lord Greatsword'] | cache: Star Dragon Lord Greatsword kr= False
+    110430019 乾龍王弓 | dbEN: ['Star Dragon Lord Bow'] | cache: Star Dragon Lord Bow kr= False
+    310330019 乾龍王戒指 | dbEN: ['Star Dragon Lord Ring'] | cache: Star Dragon Lord Ring kr= False
+    210530019 乾龍王手套 | dbEN: ['Star Dragon Lord Gloves'] | cache: Star Dragon Lord Gloves kr= False
+    210730019 乾龍王披風 | dbEN: ['Star Dragon Lord Cloak'] | cache: Star Dragon Lord Cloak kr= False
+    110930019 乾龍王拳甲 | dbEN: ['Star Dragon Lord Fist'] | cache: Star Dragon Lord Fist kr= False
+    110830019 乾龍王法杖 | dbEN: ['Star Dragon Lord Staff'] | cache: Star Dragon Lord Staff kr= False
+    110630019 乾龍王法珠 | dbEN: ['Star Dragon Lord Orb'] | cache: Star Dragon Lord Orb kr= False
+    110330019 乾龍王短劍 | dbEN: ['Star Dragon Lord Dagger'] | cache: Star Dragon Lord Dagger kr= False
+    310230019 乾龍王耳環 | dbEN: ['Star Dragon Lord Earrings'] | cache: Star Dragon Lord Earrings kr= False
+    210430019 乾龍王肩甲 | dbEN: ['Star Dragon Lord Pauldrons'] | cache: Star Dragon Lord Pauldrons kr= False
+    210130019 乾龍王胸甲 | dbEN: ['Star Dragon Lord Breastplate'] | cache: Star Dragon Lord Breastplate kr= False
+    210230019 乾龍王腿甲 | dbEN: ['Star Dragon Lord Greaves'] | cache: Star Dragon Lord Greaves kr= False
+    115030019 乾龍王臂甲 | dbEN: ['Star Dragon Lord Guard'] | cache: Star Dragon Lord Guard kr= False
+    110730019 乾龍王釘錘 | dbEN: ['Star Dragon Lord Mace'] | cache: Star Dragon Lord Mace kr= False
+    110230019 乾龍王長劍 | dbEN: ['Star Dragon Lord Longsword'] | cache: Star Dragon Lord Longsword kr= False
+    210630019 乾龍王長靴 | dbEN: ['Star Dragon Lord Boots'] | cache: Star Dragon Lord Boots kr= False
+    310130019 乾龍王項鍊 | dbEN: ['Star Dragon Lord Necklace'] | cache: Star Dragon Lord Necklace kr= False
+    210330019 乾龍王頭盔 | dbEN: ['Star Dragon Lord Helm'] | cache: Star Dragon Lord Helm kr= False
+    110530019 乾龍王魔法書 | dbEN: ['Star Dragon Lord Spellbook'] | cache: Star Dragon Lord Spellbook kr= False
+    110130015 真龍王巨劍 | dbEN: ['True Dragon Lord Greatsword'] | cache: True Dragon Lord Greatsword kr= False
+    110430015 真龍王弓 | dbEN: ['True Dragon Lord Bow'] | cache: True Dragon Lord Bow kr= False
+    310330015 真龍王戒指 | dbEN: ['True Dragon Lord Ring'] | cache: True Dragon Lord Ring kr= False
+    210530015 真龍王手套 | dbEN: ['True Dragon Lord Gloves'] | cache: True Dragon Lord Gloves kr= False
+    210730015 真龍王披風 | dbEN: ['True Dragon Lord Cloak'] | cache: True Dragon Lord Cloak kr= False
+    110930015 真龍王拳甲 | dbEN: ['True Dragon Lord Fist'] | cache: True Dragon Lord Fist kr= False
+    110830015 真龍王法杖 | dbEN: ['True Dragon Lord Staff'] | cache: True Dragon Lord Staff kr= False
+    110630015 真龍王法珠 | dbEN: ['True Dragon Lord Orb'] | cache: True Dragon Lord Orb kr= False
+    110330015 真龍王短劍 | dbEN: ['True Dragon Lord Dagger'] | cache: True Dragon Lord Dagger kr= False
+    310230015 真龍王耳環 | dbEN: ['True Dragon Lord Earrings'] | cache: True Dragon Lord Earrings kr= False
+    210430015 真龍王肩甲 | dbEN: ['True Dragon Lord Pauldrons'] | cache: True Dragon Lord Pauldrons kr= False
+    210130015 真龍王胸甲 | dbEN: ['True Dragon Lord Breastplate'] | cache: True Dragon Lord Breastplate kr= False
+    210230015 真龍王腿甲 | dbEN: ['True Dragon Lord Greaves'] | cache: True Dragon Lord Greaves kr= False
+    115030015 真龍王臂甲 | dbEN: ['True Dragon Lord Guard'] | cache: True Dragon Lord Guard kr= False
+    110730015 真龍王釘錘 | dbEN: ['True Dragon Lord Mace'] | cache: True Dragon Lord Mace kr= False
+    110230015 真龍王長劍 | dbEN: ['True Dragon Lord Longsword'] | cache: True Dragon Lord Longsword kr= False
+    210630015 真龍王長靴 | dbEN: ['True Dragon Lord Boots'] | cache: True Dragon Lord Boots kr= False
+    310130015 真龍王項鍊 | dbEN: ['True Dragon Lord Necklace'] | cache: True Dragon Lord Necklace kr= False
+    210330015 真龍王頭盔 | dbEN: ['True Dragon Lord Helm'] | cache: True Dragon Lord Helm kr= False
+    110530015 真龍王魔法書 | dbEN: ['True Dragon Lord Spellbook'] | cache: True Dragon Lord Spellbook kr= False
+    110130021 閃耀的乾龍王巨劍 | dbEN: ['Splendent Star Dragon Lord Greatsword'] | cache: Splendent Star Dragon Lord Greatsword kr= False
+    110430021 閃耀的乾龍王弓 | dbEN: ['Splendent Star Dragon Lord Bow'] | cache: Splendent Star Dragon Lord Bow kr= False
+    310330021 閃耀的乾龍王戒指 | dbEN: ['Splendent Star Dragon Lord Ring'] | cache: Splendent Star Dragon Lord Ring kr= False
+    210530021 閃耀的乾龍王手套 | dbEN: ['Splendent Star Dragon Lord Gloves'] | cache: Splendent Star Dragon Lord Gloves kr= False
+    210730021 閃耀的乾龍王披風 | dbEN: ['Splendent Star Dragon Lord Cloak'] | cache: Splendent Star Dragon Lord Cloak kr= False
+    110930021 閃耀的乾龍王拳甲 | dbEN: ['Splendent Star Dragon Lord Fist'] | cache: Splendent Star Dragon Lord Fist kr= False
+    110830021 閃耀的乾龍王法杖 | dbEN: ['Splendent Star Dragon Lord Staff'] | cache: Splendent Star Dragon Lord Staff kr= False
+    110630021 閃耀的乾龍王法珠 | dbEN: ['Splendent Star Dragon Lord Orb'] | cache: Splendent Star Dragon Lord Orb kr= False
+    110330021 閃耀的乾龍王短劍 | dbEN: ['Splendent Star Dragon Lord Dagger'] | cache: Splendent Star Dragon Lord Dagger kr= False
+    310230021 閃耀的乾龍王耳環 | dbEN: ['Splendent Star Dragon Lord Earrings'] | cache: Splendent Star Dragon Lord Earrings kr= False
+    210430021 閃耀的乾龍王肩甲 | dbEN: ['Splendent Star Dragon Lord Pauldrons'] | cache: Splendent Star Dragon Lord Pauldrons kr= False
+    210130021 閃耀的乾龍王胸甲 | dbEN: ['Splendent Star Dragon Lord Breastplate'] | cache: Splendent Star Dragon Lord Breastplate kr= False
+    210230021 閃耀的乾龍王腿甲 | dbEN: ['Splendent Star Dragon Lord Greaves'] | cache: Splendent Star Dragon Lord Greaves kr= False
+    115030021 閃耀的乾龍王臂甲 | dbEN: ['Splendent Star Dragon Lord Guard'] | cache: Splendent Star Dragon Lord Guard kr= False
+    110730021 閃耀的乾龍王釘錘 | dbEN: ['Splendent Star Dragon Lord Mace'] | cache: Splendent Star Dragon Lord Mace kr= False
+    110230021 閃耀的乾龍王長劍 | dbEN: ['Splendent Star Dragon Lord Longsword'] | cache: Splendent Star Dragon Lord Longsword kr= False
+    210630021 閃耀的乾龍王長靴 | dbEN: ['Splendent Star Dragon Lord Boots'] | cache: Splendent Star Dragon Lord Boots kr= False
+    310130021 閃耀的乾龍王項鍊 | dbEN: ['Splendent Star Dragon Lord Necklace'] | cache: Splendent Star Dragon Lord Necklace kr= False
+    210330021 閃耀的乾龍王頭盔 | dbEN: ['Splendent Star Dragon Lord Helm'] | cache: Splendent Star Dragon Lord Helm kr= False
+    110530021 閃耀的乾龍王魔法書 | dbEN: ['Splendent Star Dragon Lord Spellbook'] | cache: Splendent Star Dragon Lord Spellbook kr= False
+    110130017 閃耀的真龍王巨劍 | dbEN: ['Splendent True Dragon Lord Greatsword'] | cache: Splendent True Dragon Lord Greatsword kr= False
+    110430017 閃耀的真龍王弓 | dbEN: ['Splendent True Dragon Lord Bow'] | cache: Splendent True Dragon Lord Bow kr= False
+    310330017 閃耀的真龍王戒指 | dbEN: ['Splendent True Dragon Lord Ring'] | cache: Splendent True Dragon Lord Ring kr= False
+    210530017 閃耀的真龍王手套 | dbEN: ['Splendent True Dragon Lord Gloves'] | cache: Splendent True Dragon Lord Gloves kr= False
+    210730017 閃耀的真龍王披風 | dbEN: ['Splendent True Dragon Lord Cloak'] | cache: Splendent True Dragon Lord Cloak kr= False
+    110930017 閃耀的真龍王拳甲 | dbEN: ['Splendent True Dragon Lord Fist'] | cache: Splendent True Dragon Lord Fist kr= False
+    110830017 閃耀的真龍王法杖 | dbEN: ['Splendent True Dragon Lord Staff'] | cache: Splendent True Dragon Lord Staff kr= False
+    110630017 閃耀的真龍王法珠 | dbEN: ['Splendent True Dragon Lord Orb'] | cache: Splendent True Dragon Lord Orb kr= False
+    110330017 閃耀的真龍王短劍 | dbEN: ['Splendent True Dragon Lord Dagger'] | cache: Splendent True Dragon Lord Dagger kr= False
+    310230017 閃耀的真龍王耳環 | dbEN: ['Splendent True Dragon Lord Earrings'] | cache: Splendent True Dragon Lord Earrings kr= False
+    210430017 閃耀的真龍王肩甲 | dbEN: ['Splendent True Dragon Lord Pauldrons'] | cache: Splendent True Dragon Lord Pauldrons kr= False
+    210130017 閃耀的真龍王胸甲 | dbEN: ['Splendent True Dragon Lord Breastplate'] | cache: Splendent True Dragon Lord Breastplate kr= False
+    210230017 閃耀的真龍王腿甲 | dbEN: ['Splendent True Dragon Lord Greaves'] | cache: Splendent True Dragon Lord Greaves kr= False
+    115030017 閃耀的真龍王臂甲 | dbEN: ['Splendent True Dragon Lord Guard'] | cache: Splendent True Dragon Lord Guard kr= False
+    110730017 閃耀的真龍王釘錘 | dbEN: ['Splendent True Dragon Lord Mace'] | cache: Splendent True Dragon Lord Mace kr= False
+    110230017 閃耀的真龍王長劍 | dbEN: ['Splendent True Dragon Lord Longsword'] | cache: Splendent True Dragon Lord Longsword kr= False
+    210630017 閃耀的真龍王長靴 | dbEN: ['Splendent True Dragon Lord Boots'] | cache: Splendent True Dragon Lord Boots kr= False
+    310130017 閃耀的真龍王項鍊 | dbEN: ['Splendent True Dragon Lord Necklace'] | cache: Splendent True Dragon Lord Necklace kr= False
+    210330017 閃耀的真龍王頭盔 | dbEN: ['Splendent True Dragon Lord Helm'] | cache: Splendent True Dragon Lord Helm kr= False
+    110530017 閃耀的真龍王魔法書 | dbEN: ['Splendent True Dragon Lord Spellbook'] | cache: Splendent True Dragon Lord Spellbook kr= False
+
+== table Dragon Lord EN names -> db_names ids (in META?) ==
+    Celestial Dragon Lord Bow | 天龙王弓 | dbIDs: [] | inMETA: []
+    Celestial Dragon Lord Breastplate | 天龙王胸甲 | dbIDs: [] | inMETA: []
+    Celestial Dragon Lord Dagger | 天龙王短剑 | dbIDs: [] | inMETA: []
+    Celestial Dragon Lord Fist | 天龙王拳套 | dbIDs: [] | inMETA: []
+    Celestial Dragon Lord Greatsword | 天龙王巨剑 | dbIDs: [] | inMETA: []
+    Celestial Dragon Lord Greaves | 天龙王腿甲 | dbIDs: [] | inMETA: []
+    Celestial Dragon Lord Guard | 天龙王臂甲 | dbIDs: [] | inMETA: []
+    Celestial Dragon Lord Helm | 天龙王头盔 | dbIDs: [] | inMETA: []
+    Celestial Dragon Lord Longsword | 天龙王长剑 | dbIDs: [] | inMETA: []
+    Celestial Dragon Lord Mace | 天龙王钉锤 | dbIDs: [] | inMETA: []
+    Celestial Dragon Lord Orb | 天龙王法珠 | dbIDs: [] | inMETA: []
+    Celestial Dragon Lord Pauldrons | 天龙王肩甲 | dbIDs: [] | inMETA: []
+    Celestial Dragon Lord Spellbook | 天龙王魔法书 | dbIDs: [] | inMETA: []
+    Celestial Dragon Lord Staff | 天龙王法杖 | dbIDs: [] | inMETA: []
+    Dark Dragon Lord Boots | 黑龙王长靴 | dbIDs: ['210630020', '210630112'] | inMETA: []
+    Dark Dragon Lord Bow | 黑龙王弓 | dbIDs: ['110430020', '110430099'] | inMETA: []
+    Dark Dragon Lord Breastplate | 黑龙王胸甲 | dbIDs: ['210130020', '210130113'] | inMETA: []
+    Dark Dragon Lord Cloak | 黑龙王披风 | dbIDs: ['210730020', '210730112'] | inMETA: []
+    Dark Dragon Lord Dagger | 黑龙王短剑 | dbIDs: ['110330020', '110330099'] | inMETA: []
+    Dark Dragon Lord Earrings | 黑龙王耳环 | dbIDs: ['310230020', '310230116'] | inMETA: []
+    Dark Dragon Lord Fist | 黑龙王拳套 | dbIDs: ['110930020', '110930099'] | inMETA: []
+    Dark Dragon Lord Gloves | 黑龙王手套 | dbIDs: ['210530020', '210530112'] | inMETA: []
+    Dark Dragon Lord Greatsword | 黑龙王巨剑 | dbIDs: ['110130020', '110130099'] | inMETA: []
+    Dark Dragon Lord Greaves | 黑龙王腿甲 | dbIDs: ['210230020', '210230112'] | inMETA: []
+    Dark Dragon Lord Guard | 黑龙王臂甲 | dbIDs: ['115030020', '115030097'] | inMETA: []
+    Dark Dragon Lord Helm | 黑龙王头盔 | dbIDs: ['210330020', '210330112'] | inMETA: []
+    Dark Dragon Lord Longsword | 黑龙王长剑 | dbIDs: ['110230020', '110230099'] | inMETA: []
+    Dark Dragon Lord Mace | 黑龙王钉锤 | dbIDs: ['110730020', '110730099'] | inMETA: []
+    Dark Dragon Lord Necklace | 黑龙王项链 | dbIDs: ['310130020', '310130114'] | inMETA: []
+    Dark Dragon Lord Orb | 黑龙王法珠 | dbIDs: ['110630020', '110630099'] | inMETA: []
+    Dark Dragon Lord Pauldrons | 黑龙王肩甲 | dbIDs: ['210430020', '210430112'] | inMETA: []
+    Dark Dragon Lord Ring | 黑龙王戒指 | dbIDs: ['310330020', '310330116'] | inMETA: []
+    Dark Dragon Lord Spellbook | 黑龙王魔法书 | dbIDs: ['110530020', '110530099'] | inMETA: []
+    Dark Dragon Lord Staff | 黑龙王法杖 | dbIDs: ['110830020', '110830099'] | inMETA: []
+    Demonic Dragon Lord Bow | 魔龙王弓 | dbIDs: [] | inMETA: []
+    Demonic Dragon Lord Breastplate | 魔龙王胸甲 | dbIDs: [] | inMETA: []
+    Demonic Dragon Lord Dagger | 魔龙王短剑 | dbIDs: [] | inMETA: []
+    Demonic Dragon Lord Fist | 魔龙王拳套 | dbIDs: [] | inMETA: []
+    Demonic Dragon Lord Greatsword | 魔龙王巨剑 | dbIDs: [] | inMETA: []
+    Demonic Dragon Lord Greaves | 魔龙王腿甲 | dbIDs: [] | inMETA: []
+    Demonic Dragon Lord Guard | 魔龙王臂甲 | dbIDs: [] | inMETA: []
+    Demonic Dragon Lord Helm | 魔龙王头盔 | dbIDs: [] | inMETA: []
+    Demonic Dragon Lord Longsword | 魔龙王长剑 | dbIDs: [] | inMETA: []
+    Demonic Dragon Lord Mace | 魔龙王钉锤 | dbIDs: [] | inMETA: []
+    Demonic Dragon Lord Orb | 魔龙王法珠 | dbIDs: [] | inMETA: []
+    Demonic Dragon Lord Pauldrons | 魔龙王肩甲 | dbIDs: [] | inMETA: []
+    Demonic Dragon Lord Spellbook | 魔龙王魔法书 | dbIDs: [] | inMETA: []
+    Demonic Dragon Lord Staff | 魔龙王法杖 | dbIDs: [] | inMETA: []
+    Ebony Dragon Lord Boots | 暗龙王长靴 | dbIDs: ['210630024', '210630116'] | inMETA: []
+    Ebony Dragon Lord Bow | 暗龙王弓 | dbIDs: ['110430024', '110430103'] | inMETA: []
+    Ebony Dragon Lord Breastplate | 暗龙王胸甲 | dbIDs: ['210130024', '210130117'] | inMETA: []
+    Ebony Dragon Lord Cloak | 暗龙王披风 | dbIDs: ['210730024', '210730116'] | inMETA: []
+    Ebony Dragon Lord Dagger | 暗龙王短剑 | dbIDs: ['110330024', '110330103'] | inMETA: []
+    Ebony Dragon Lord Earrings | 暗龙王耳环 | dbIDs: ['310230024', '310230120'] | inMETA: []
+    Ebony Dragon Lord Fist | 暗龙王拳套 | dbIDs: ['110930024', '110930103'] | inMETA: []
+    Ebony Dragon Lord Gloves | 暗龙王手套 | dbIDs: ['210530024', '210530116'] | inMETA: []
+    Ebony Dragon Lord Greatsword | 暗龙王巨剑 | dbIDs: ['110130024', '110130103'] | inMETA: []
+    Ebony Dragon Lord Greaves | 暗龙王腿甲 | dbIDs: ['210230024', '210230116'] | inMETA: []
+    Ebony Dragon Lord Guard | 暗龙王臂甲 | dbIDs: ['115030024', '115030101'] | inMETA: []
+    Ebony Dragon Lord Helm | 暗龙王头盔 | dbIDs: ['210330024', '210330116'] | inMETA: []
+    Ebony Dragon Lord Longsword | 暗龙王长剑 | dbIDs: ['110230024', '110230103'] | inMETA: []
+    Ebony Dragon Lord Mace | 暗龙王钉锤 | dbIDs: ['110730024', '110730103'] | inMETA: []
+    Ebony Dragon Lord Necklace | 暗龙王项链 | dbIDs: ['310130024', '310130118'] | inMETA: []
+    Ebony Dragon Lord Orb | 暗龙王法珠 | dbIDs: ['110630024', '110630103'] | inMETA: []
+    Ebony Dragon Lord Pauldrons | 暗龙王肩甲 | dbIDs: ['210430024', '210430116'] | inMETA: []
+    Ebony Dragon Lord Ring | 暗龙王戒指 | dbIDs: ['310330024', '310330120'] | inMETA: []
+    Ebony Dragon Lord Spellbook | 暗龙王魔法书 | dbIDs: ['110530024', '110530103'] | inMETA: []
+    Ebony Dragon Lord Staff | 暗龙王法杖 | dbIDs: ['110830024', '110830103'] | inMETA: []
+    Horned Dragon Lord Bow | 夔龙王弓 | dbIDs: ['110420002', '110420022'] | inMETA: []
+    Horned Dragon Lord Breastplate | 夔龙王胸甲 | dbIDs: ['210120002', '210120022'] | inMETA: []
+    Horned Dragon Lord Dagger | 夔龙王短剑 | dbIDs: ['110320002', '110320022'] | inMETA: []
+    Horned Dragon Lord Fist | 夔龙王拳套 | dbIDs: ['110920002', '110920022'] | inMETA: []
+    Horned Dragon Lord Greatsword | 夔龙王巨剑 | dbIDs: ['110120002', '110120022'] | inMETA: []
+    Horned Dragon Lord Greaves | 夔龙王腿甲 | dbIDs: ['210220002', '210220022'] | inMETA: []
+    Horned Dragon Lord Guard | 夔龙王臂甲 | dbIDs: ['115020002', '115020022'] | inMETA: []
+    Horned Dragon Lord Helm | 夔龙王头盔 | dbIDs: ['210320002', '210320022'] | inMETA: []
+    Horned Dragon Lord Longsword | 夔龙王长剑 | dbIDs: ['110220002', '110220022'] | inMETA: []
+    Horned Dragon Lord Mace | 夔龙王钉锤 | dbIDs: ['110720002', '110720022'] | inMETA: []
+    Horned Dragon Lord Orb | 夔龙王法珠 | dbIDs: ['110620002', '110620022'] | inMETA: []
+    Horned Dragon Lord Pauldrons | 夔龙王肩甲 | dbIDs: ['210420002', '210420022'] | inMETA: []
+    Horned Dragon Lord Spellbook | 夔龙王魔法书 | dbIDs: ['110520002', '110520022'] | inMETA: []
+    Horned Dragon Lord Staff | 夔龙王法杖 | dbIDs: ['110820002', '110820022'] | inMETA: []
+    Noble Dragon Lord Bow | 应龙王弓 | dbIDs: ['110420001', '110420021'] | inMETA: []
+    Noble Dragon Lord Breastplate | 应龙王胸甲 | dbIDs: ['210120001', '210120021'] | inMETA: []
+    Noble Dragon Lord Dagger | 应龙王短剑 | dbIDs: ['110320001', '110320021'] | inMETA: []
+    Noble Dragon Lord Fist | 应龙王拳套 | dbIDs: ['110920001', '110920021'] | inMETA: []
+    Noble Dragon Lord Greatsword | 应龙王巨剑 | dbIDs: ['110120001', '110120021'] | inMETA: []
+    Noble Dragon Lord Greaves | 应龙王腿甲 | dbIDs: ['210220001', '210220021'] | inMETA: []
+    Noble Dragon Lord Guard | 应龙王臂甲 | dbIDs: ['115020001', '115020021'] | inMETA: []
+    Noble Dragon Lord Helm | 应龙王头盔 | dbIDs: ['210320001', '210320021'] | inMETA: []
+    Noble Dragon Lord Longsword | 应龙王长剑 | dbIDs: ['110220001', '110220021'] | inMETA: []
+    Noble Dragon Lord Mace | 应龙王钉锤 | dbIDs: ['110720001', '110720021'] | inMETA: []
+    Noble Dragon Lord Orb | 应龙王法珠 | dbIDs: ['110620001', '110620021'] | inMETA: []
+    Noble Dragon Lord Pauldrons | 应龙王肩甲 | dbIDs: ['210420001', '210420021'] | inMETA: []
+    Noble Dragon Lord Spellbook | 应龙王魔法书 | dbIDs: ['110520001', '110520021'] | inMETA: []
+    Noble Dragon Lord Staff | 应龙王法杖 | dbIDs: ['110820001', '110820021'] | inMETA: []
+    Splendent Dark Dragon Lord Boots | 闪耀的黑龙王长靴 | dbIDs: ['210630022', '210630114'] | inMETA: []
+    Splendent Dark Dragon Lord Bow | 闪耀的黑龙王弓 | dbIDs: ['110430022', '110430101'] | inMETA: []
+    Splendent Dark Dragon Lord Breastplate | 闪耀的黑龙王胸甲 | dbIDs: ['210130022', '210130115'] | inMETA: []
+    Splendent Dark Dragon Lord Cloak | 闪耀的黑龙王披风 | dbIDs: ['210730022', '210730114'] | inMETA: []
+    Splendent Dark Dragon Lord Dagger | 闪耀的黑龙王短剑 | dbIDs: ['110330022', '110330101'] | inMETA: []
+    Splendent Dark Dragon Lord Earrings | 闪耀的黑龙王耳环 | dbIDs: ['310230022', '310230118'] | inMETA: []
+    Splendent Dark Dragon Lord Fist | 闪耀的黑龙王拳套 | dbIDs: ['110930022', '110930101'] | inMETA: []
+    Splendent Dark Dragon Lord Gloves | 闪耀的黑龙王手套 | dbIDs: ['210530022', '210530114'] | inMETA: []
+    Splendent Dark Dragon Lord Greatsword | 闪耀的黑龙王巨剑 | dbIDs: ['110130022', '110130101'] | inMETA: []
+    Splendent Dark Dragon Lord Greaves | 闪耀的黑龙王腿甲 | dbIDs: ['210230022', '210230114'] | inMETA: []
+    Splendent Dark Dragon Lord Guard | 闪耀的黑龙王臂甲 | dbIDs: ['115030022', '115030099'] | inMETA: []
+    Splendent Dark Dragon Lord Helm | 闪耀的黑龙王头盔 | dbIDs: ['210330022', '210330114'] | inMETA: []
+    Splendent Dark Dragon Lord Longsword | 闪耀的黑龙王长剑 | dbIDs: ['110230022', '110230101'] | inMETA: []
+    Splendent Dark Dragon Lord Mace | 闪耀的黑龙王钉锤 | dbIDs: ['110730022', '110730101'] | inMETA: []
+    Splendent Dark Dragon Lord Necklace | 闪耀的黑龙王项链 | dbIDs: ['310130022', '310130116'] | inMETA: []
+    Splendent Dark Dragon Lord Orb | 闪耀的黑龙王法珠 | dbIDs: ['110630022', '110630101'] | inMETA: []
+    Splendent Dark Dragon Lord Pauldrons | 闪耀的黑龙王肩甲 | dbIDs: ['210430022', '210430114'] | inMETA: []
+    Splendent Dark Dragon Lord Ring | 闪耀的黑龙王戒指 | dbIDs: ['310330022', '310330118'] | inMETA: []
+    Splendent Dark Dragon Lord Spellbook | 闪耀的黑龙王魔法书 | dbIDs: ['110530022', '110530101'] | inMETA: []
+    Splendent Dark Dragon Lord Staff | 闪耀的黑龙王法杖 | dbIDs: ['110830022', '110830101'] | inMETA: []
+    Splendent Ebony Dragon Lord Boots | 闪耀的暗龙王长靴 | dbIDs: ['210630041', '210630118'] | inMETA: []
+    Splendent Ebony Dragon Lord Bow | 闪耀的暗龙王弓 | dbIDs: ['110430046', '110430105'] | inMETA: []
+    Splendent Ebony Dragon Lord Breastplate | 闪耀的暗龙王胸甲 | dbIDs: ['210130041', '210130119'] | inMETA: []
+    Splendent Ebony Dragon Lord Cloak | 闪耀的暗龙王披风 | dbIDs: ['210730041', '210730118'] | inMETA: []
+    Splendent Ebony Dragon Lord Dagger | 闪耀的暗龙王短剑 | dbIDs: ['110330046', '110330105'] | inMETA: []
+    Splendent Ebony Dragon Lord Earrings | 闪耀的暗龙王耳环 | dbIDs: ['310230041', '310230122'] | inMETA: []
+    Splendent Ebony Dragon Lord Fist | 闪耀的暗龙王拳套 | dbIDs: ['110930046', '110930105'] | inMETA: []
+    Splendent Ebony Dragon Lord Gloves | 闪耀的暗龙王手套 | dbIDs: ['210530041', '210530118'] | inMETA: []
+    Splendent Ebony Dragon Lord Greatsword | 闪耀的暗龙王巨剑 | dbIDs: ['110130046', '110130105'] | inMETA: []
+    Splendent Ebony Dragon Lord Greaves | 闪耀的暗龙王腿甲 | dbIDs: ['210230041', '210230118'] | inMETA: []
+    Splendent Ebony Dragon Lord Guard | 闪耀的暗龙王臂甲 | dbIDs: ['115030046', '115030103'] | inMETA: []
+    Splendent Ebony Dragon Lord Helm | 闪耀的暗龙王头盔 | dbIDs: ['210330041', '210330118'] | inMETA: []
+    Splendent Ebony Dragon Lord Longsword | 闪耀的暗龙王长剑 | dbIDs: ['110230046', '110230105'] | inMETA: []
+    Splendent Ebony Dragon Lord Mace | 闪耀的暗龙王钉锤 | dbIDs: ['110730046', '110730105'] | inMETA: []
+    Splendent Ebony Dragon Lord Necklace | 闪耀的暗龙王项链 | dbIDs: ['310130041', '310130120'] | inMETA: []
+    Splendent Ebony Dragon Lord Orb | 闪耀的暗龙王法珠 | dbIDs: ['110630046', '110630105'] | inMETA: []
+    Splendent Ebony Dragon Lord Pauldrons | 闪耀的暗龙王肩甲 | dbIDs: ['210430041', '210430118'] | inMETA: []
+    Splendent Ebony Dragon Lord Ring | 闪耀的暗龙王戒指 | dbIDs: ['310330041', '310330122'] | inMETA: []
+    Splendent Ebony Dragon Lord Spellbook | 闪耀的暗龙王魔法书 | dbIDs: ['110530046', '110530105'] | inMETA: []
+    Splendent Ebony Dragon Lord Staff | 闪耀的暗龙王法杖 | dbIDs: ['110830046', '110830105'] | inMETA: []
+    Splendent Horned Dragon Lord Bow | 闪耀的夔龙王弓 | dbIDs: ['110420007', '110420024'] | inMETA: []
+    Splendent Horned Dragon Lord Breastplate | 闪耀的夔龙王胸甲 | dbIDs: ['210120007', '210120024'] | inMETA: []
+    Splendent Horned Dragon Lord Dagger | 闪耀的夔龙王短剑 | dbIDs: ['110320007', '110320024'] | inMETA: []
+    Splendent Horned Dragon Lord Fist | 闪耀的夔龙王拳套 | dbIDs: ['110920007', '110920024'] | inMETA: []
+    Splendent Horned Dragon Lord Greatsword | 闪耀的夔龙王巨剑 | dbIDs: ['110120007', '110120024'] | inMETA: []
+    Splendent Horned Dragon Lord Greaves | 闪耀的夔龙王腿甲 | dbIDs: ['210220007', '210220024'] | inMETA: []
+    Splendent Horned Dragon Lord Guard | 闪耀的夔龙王臂甲 | dbIDs: ['115020007', '115020024'] | inMETA: []
+    Splendent Horned Dragon Lord Helm | 闪耀的夔龙王头盔 | dbIDs: ['210320007', '210320024'] | inMETA: []
+    Splendent Horned Dragon Lord Longsword | 闪耀的夔龙王长剑 | dbIDs: ['110220007', '110220024'] | inMETA: []
+    Splendent Horned Dragon Lord Mace | 闪耀的夔龙王钉锤 | dbIDs: ['110720007', '110720024'] | inMETA: []
+    Splendent Horned Dragon Lord Orb | 闪耀的夔龙王法珠 | dbIDs: ['110620007', '110620024'] | inMETA: []
+    Splendent Horned Dragon Lord Pauldrons | 闪耀的夔龙王肩甲 | dbIDs: ['210420007', '210420024'] | inMETA: []
+    Splendent Horned Dragon Lord Spellbook | 闪耀的夔龙王魔法书 | dbIDs: ['110520007', '110520024'] | inMETA: []
+    Splendent Horned Dragon Lord Staff | 闪耀的夔龙王法杖 | dbIDs: ['110820007', '110820024'] | inMETA: []
+    Splendent Noble Dragon Lord Bow | 闪耀的应龙王弓 | dbIDs: ['110420006', '110420023'] | inMETA: []
+    Splendent Noble Dragon Lord Breastplate | 闪耀的应龙王胸甲 | dbIDs: ['210120006', '210120023'] | inMETA: []
+    Splendent Noble Dragon Lord Dagger | 闪耀的应龙王短剑 | dbIDs: ['110320006', '110320023'] | inMETA: []
+    Splendent Noble Dragon Lord Fist | 闪耀的应龙王拳套 | dbIDs: ['110920006', '110920023'] | inMETA: []
+    Splendent Noble Dragon Lord Greatsword | 闪耀的应龙王巨剑 | dbIDs: ['110120006', '110120023'] | inMETA: []
+    Splendent Noble Dragon Lord Greaves | 闪耀的应龙王腿甲 | dbIDs: ['210220006', '210220023'] | inMETA: []
+    Splendent Noble Dragon Lord Guard | 闪耀的应龙王臂甲 | dbIDs: ['115020006', '115020023'] | inMETA: []
+    Splendent Noble Dragon Lord Helm | 闪耀的应龙王头盔 | dbIDs: ['210320006', '210320023'] | inMETA: []
+    Splendent Noble Dragon Lord Longsword | 闪耀的应龙王长剑 | dbIDs: ['110220006', '110220023'] | inMETA: []
+    Splendent Noble Dragon Lord Mace | 闪耀的应龙王钉锤 | dbIDs: ['110720006', '110720023'] | inMETA: []
+    Splendent Noble Dragon Lord Orb | 闪耀的应龙王法珠 | dbIDs: ['110620006', '110620023'] | inMETA: []
+    Splendent Noble Dragon Lord Pauldrons | 闪耀的应龙王肩甲 | dbIDs: ['210420006', '210420023'] | inMETA: []
+    Splendent Noble Dragon Lord Spellbook | 闪耀的应龙王魔法书 | dbIDs: ['110520006', '110520023'] | inMETA: []
+    Splendent Noble Dragon Lord Staff | 闪耀的应龙王法杖 | dbIDs: ['110820006', '110820023'] | inMETA: []
+    Splendent Star Dragon Lord Boots | 闪耀的干龙王长靴 | dbIDs: ['210630021', '210630113'] | inMETA: ['210630021']
+    Splendent Star Dragon Lord Bow | 闪耀的干龙王弓 | dbIDs: ['110430021', '110430100'] | inMETA: ['110430021']
+    Splendent Star Dragon Lord Breastplate | 闪耀的干龙王胸甲 | dbIDs: ['210130021', '210130114'] | inMETA: ['210130021']
+    Splendent Star Dragon Lord Cloak | 闪耀的干龙王披风 | dbIDs: ['210730021', '210730113'] | inMETA: ['210730021']
+    Splendent Star Dragon Lord Dagger | 闪耀的干龙王短剑 | dbIDs: ['110330021', '110330100'] | inMETA: ['110330021']
+    Splendent Star Dragon Lord Earrings | 闪耀的干龙王耳环 | dbIDs: ['310230021', '310230117'] | inMETA: ['310230021']
+    Splendent Star Dragon Lord Fist | 闪耀的干龙王拳套 | dbIDs: ['110930021', '110930100'] | inMETA: ['110930021']
+    Splendent Star Dragon Lord Gloves | 闪耀的干龙王手套 | dbIDs: ['210530021', '210530113'] | inMETA: ['210530021']
+    Splendent Star Dragon Lord Greatsword | 闪耀的干龙王巨剑 | dbIDs: ['110130021', '110130100'] | inMETA: ['110130021']
+    Splendent Star Dragon Lord Greaves | 闪耀的干龙王腿甲 | dbIDs: ['210230021', '210230113'] | inMETA: ['210230021']
+    Splendent Star Dragon Lord Guard | 闪耀的干龙王臂甲 | dbIDs: ['115030021', '115030098'] | inMETA: ['115030021']
+    Splendent Star Dragon Lord Helm | 闪耀的干龙王头盔 | dbIDs: ['210330021', '210330113'] | inMETA: ['210330021']
+    Splendent Star Dragon Lord Longsword | 闪耀的干龙王长剑 | dbIDs: ['110230021', '110230100'] | inMETA: ['110230021']
+    Splendent Star Dragon Lord Mace | 闪耀的干龙王钉锤 | dbIDs: ['110730021', '110730100'] | inMETA: ['110730021']
+    Splendent Star Dragon Lord Necklace | 闪耀的干龙王项链 | dbIDs: ['310130021', '310130115'] | inMETA: ['310130021']
+    Splendent Star Dragon Lord Orb | 闪耀的干龙王法珠 | dbIDs: ['110630021', '110630100'] | inMETA: ['110630021']
+    Splendent Star Dragon Lord Pauldrons | 闪耀的干龙王肩甲 | dbIDs: ['210430021', '210430113'] | inMETA: ['210430021']
+    Splendent Star Dragon Lord Ring | 闪耀的干龙王戒指 | dbIDs: ['310330021', '310330117'] | inMETA: ['310330021']
+    Splendent Star Dragon Lord Spellbook | 闪耀的干龙王魔法书 | dbIDs: ['110530021', '110530100'] | inMETA: ['110530021']
+    Splendent Star Dragon Lord Staff | 闪耀的干龙王法杖 | dbIDs: ['110830021', '110830100'] | inMETA: ['110830021']
+    Splendent True Dragon Lord Boots | 闪耀的真龙王长靴 | dbIDs: ['210630017', '210630109'] | inMETA: ['210630017']
+    Splendent True Dragon Lord Bow | 闪耀的真龙王弓 | dbIDs: ['110430017', '110430096'] | inMETA: ['110430017']
+    Splendent True Dragon Lord Breastplate | 闪耀的真龙王胸甲 | dbIDs: ['210130017', '210130110'] | inMETA: ['210130017']
+    Splendent True Dragon Lord Cloak | 闪耀的真龙王披风 | dbIDs: ['210730017', '210730109'] | inMETA: ['210730017']
+    Splendent True Dragon Lord Dagger | 闪耀的真龙王短剑 | dbIDs: ['110330017', '110330096'] | inMETA: ['110330017']
+    Splendent True Dragon Lord Earrings | 闪耀的真龙王耳环 | dbIDs: ['310230017', '310230113'] | inMETA: ['310230017']
+    Splendent True Dragon Lord Fist | 闪耀的真龙王拳套 | dbIDs: ['110930017', '110930096'] | inMETA: ['110930017']
+    Splendent True Dragon Lord Gloves | 闪耀的真龙王手套 | dbIDs: ['210530017', '210530109'] | inMETA: ['210530017']
+    Splendent True Dragon Lord Greatsword | 闪耀的真龙王巨剑 | dbIDs: ['110130017', '110130096'] | inMETA: ['110130017']
+    Splendent True Dragon Lord Greaves | 闪耀的真龙王腿甲 | dbIDs: ['210230017', '210230109'] | inMETA: ['210230017']
+    Splendent True Dragon Lord Guard | 闪耀的真龙王臂甲 | dbIDs: ['115030017', '115030094'] | inMETA: ['115030017']
+    Splendent True Dragon Lord Helm | 闪耀的真龙王头盔 | dbIDs: ['210330017', '210330109'] | inMETA: ['210330017']
+    Splendent True Dragon Lord Longsword | 闪耀的真龙王长剑 | dbIDs: ['110230017', '110230096'] | inMETA: ['110230017']
+    Splendent True Dragon Lord Mace | 闪耀的真龙王钉锤 | dbIDs: ['110730017', '110730096'] | inMETA: ['110730017']
+    Splendent True Dragon Lord Necklace | 闪耀的真龙王项链 | dbIDs: ['310130017', '310130111'] | inMETA: ['310130017']
+    Splendent True Dragon Lord Orb | 闪耀的真龙王法珠 | dbIDs: ['110630017', '110630096'] | inMETA: ['110630017']
+    Splendent True Dragon Lord Pauldrons | 闪耀的真龙王肩甲 | dbIDs: ['210430017', '210430109'] | inMETA: ['210430017']
+    Splendent True Dragon Lord Ring | 闪耀的真龙王戒指 | dbIDs: ['310330017', '310330113'] | inMETA: ['310330017']
+    Splendent True Dragon Lord Spellbook | 闪耀的真龙王魔法书 | dbIDs: ['110530017', '110530096'] | inMETA: ['110530017']
+    Splendent True Dragon Lord Staff | 闪耀的真龙王法杖 | dbIDs: ['110830017', '110830096'] | inMETA: ['110830017']
+    Splendent White Dragon Lord Boots | 闪耀的白龙王长靴 | dbIDs: ['210630018', '210630110'] | inMETA: []
+    Splendent White Dragon Lord Bow | 闪耀的白龙王弓 | dbIDs: ['110430018', '110430097'] | inMETA: []
+    Splendent White Dragon Lord Breastplate | 闪耀的白龙王胸甲 | dbIDs: ['210130018', '210130111'] | inMETA: []
+    Splendent White Dragon Lord Cloak | 闪耀的白龙王披风 | dbIDs: ['210730018', '210730110'] | inMETA: []
+    Splendent White Dragon Lord Dagger | 闪耀的白龙王短剑 | dbIDs: ['110330018', '110330097'] | inMETA: []
+    Splendent White Dragon Lord Earrings | 闪耀的白龙王耳环 | dbIDs: ['310230018', '310230114'] | inMETA: []
+    Splendent White Dragon Lord Fist | 闪耀的白龙王拳套 | dbIDs: ['110930018', '110930097'] | inMETA: []
+    Splendent White Dragon Lord Gloves | 闪耀的白龙王手套 | dbIDs: ['210530018', '210530110'] | inMETA: []
+    Splendent White Dragon Lord Greatsword | 闪耀的白龙王巨剑 | dbIDs: ['110130018', '110130097'] | inMETA: []
+    Splendent White Dragon Lord Greaves | 闪耀的白龙王腿甲 | dbIDs: ['210230018', '210230110'] | inMETA: []
+    Splendent White Dragon Lord Guard | 闪耀的白龙王臂甲 | dbIDs: ['115030018', '115030095'] | inMETA: []
+    Splendent White Dragon Lord Helm | 闪耀的白龙王头盔 | dbIDs: ['210330018', '210330110'] | inMETA: []
+    Splendent White Dragon Lord Longsword | 闪耀的白龙王长剑 | dbIDs: ['110230018', '110230097'] | inMETA: []
+    Splendent White Dragon Lord Mace | 闪耀的白龙王钉锤 | dbIDs: ['110730018', '110730097'] | inMETA: []
+    Splendent White Dragon Lord Necklace | 闪耀的白龙王项链 | dbIDs: ['310130018', '310130112'] | inMETA: []
+    Splendent White Dragon Lord Orb | 闪耀的白龙王法珠 | dbIDs: ['110630018', '110630097'] | inMETA: []
+    Splendent White Dragon Lord Pauldrons | 闪耀的白龙王肩甲 | dbIDs: ['210430018', '210430110'] | inMETA: []
+    Splendent White Dragon Lord Ring | 闪耀的白龙王戒指 | dbIDs: ['310330018', '310330114'] | inMETA: []
+    Splendent White Dragon Lord Spellbook | 闪耀的白龙王魔法书 | dbIDs: ['110530018', '110530097'] | inMETA: []
+    Splendent White Dragon Lord Staff | 闪耀的白龙王法杖 | dbIDs: ['110830018', '110830097'] | inMETA: []
+    Splendent Wise Dragon Lord Boots | 闪耀的鸣龙王长靴 | dbIDs: ['210630040', '210630117'] | inMETA: []
+    Splendent Wise Dragon Lord Bow | 闪耀的鸣龙王弓 | dbIDs: ['110430045', '110430104'] | inMETA: []
+    Splendent Wise Dragon Lord Breastplate | 闪耀的鸣龙王胸甲 | dbIDs: ['210130040', '210130118'] | inMETA: []
+    Splendent Wise Dragon Lord Cloak | 闪耀的鸣龙王披风 | dbIDs: ['210730040', '210730117'] | inMETA: []
+    Splendent Wise Dragon Lord Dagger | 闪耀的鸣龙王短剑 | dbIDs: ['110330045', '110330104'] | inMETA: []
+    Splendent Wise Dragon Lord Earrings | 闪耀的鸣龙王耳环 | dbIDs: ['310230040', '310230121'] | inMETA: []
+    Splendent Wise Dragon Lord Fist | 闪耀的鸣龙王拳套 | dbIDs: ['110930045', '110930104'] | inMETA: []
+    Splendent Wise Dragon Lord Gloves | 闪耀的鸣龙王手套 | dbIDs: ['210530040', '210530117'] | inMETA: []
+    Splendent Wise Dragon Lord Greatsword | 闪耀的鸣龙王巨剑 | dbIDs: ['110130045', '110130104'] | inMETA: []
+    Splendent Wise Dragon Lord Greaves | 闪耀的鸣龙王腿甲 | dbIDs: ['210230040', '210230117'] | inMETA: []
+    Splendent Wise Dragon Lord Guard | 闪耀的鸣龙王臂甲 | dbIDs: ['115030045', '115030102'] | inMETA: []
+    Splendent Wise Dragon Lord Helm | 闪耀的鸣龙王头盔 | dbIDs: ['210330040', '210330117'] | inMETA: []
+    Splendent Wise Dragon Lord Longsword | 闪耀的鸣龙王长剑 | dbIDs: ['110230045', '110230104'] | inMETA: []
+    Splendent Wise Dragon Lord Mace | 闪耀的鸣龙王钉锤 | dbIDs: ['110730045', '110730104'] | inMETA: []
+    Splendent Wise Dragon Lord Necklace | 闪耀的鸣龙王项链 | dbIDs: ['310130040', '310130119'] | inMETA: []
+    Splendent Wise Dragon Lord Orb | 闪耀的鸣龙王法珠 | dbIDs: ['110630045', '110630104'] | inMETA: []
+    Splendent Wise Dragon Lord Pauldrons | 闪耀的鸣龙王肩甲 | dbIDs: ['210430040', '210430117'] | inMETA: []
+    Splendent Wise Dragon Lord Ring | 闪耀的鸣龙王戒指 | dbIDs: ['310330040', '310330121'] | inMETA: []
+    Splendent Wise Dragon Lord Spellbook | 闪耀的鸣龙王魔法书 | dbIDs: ['110530045', '110530104'] | inMETA: []
+    Splendent Wise Dragon Lord Staff | 闪耀的鸣龙王法杖 | dbIDs: ['110830045', '110830104'] | inMETA: []
+    Star Dragon Lord Boots | 干龙王长靴 | dbIDs: ['210630019', '210630111'] | inMETA: ['210630019']
+    Star Dragon Lord Bow | 干龙王弓 | dbIDs: ['110430019', '110430098'] | inMETA: ['110430019']
+    Star Dragon Lord Breastplate | 干龙王胸甲 | dbIDs: ['210130019', '210130112'] | inMETA: ['210130019']
+    Star Dragon Lord Cloak | 干龙王披风 | dbIDs: ['210730019', '210730111'] | inMETA: ['210730019']
+    Star Dragon Lord Dagger | 干龙王短剑 | dbIDs: ['110330019', '110330098'] | inMETA: ['110330019']
+    Star Dragon Lord Earrings | 干龙王耳环 | dbIDs: ['310230019', '310230115'] | inMETA: ['310230019']
+    Star Dragon Lord Fist | 干龙王拳套 | dbIDs: ['110930019', '110930098'] | inMETA: ['110930019']
+    Star Dragon Lord Gloves | 干龙王手套 | dbIDs: ['210530019', '210530111'] | inMETA: ['210530019']
+    Star Dragon Lord Greatsword | 干龙王巨剑 | dbIDs: ['110130019', '110130098'] | inMETA: ['110130019']
+    Star Dragon Lord Greaves | 干龙王腿甲 | dbIDs: ['210230019', '210230111'] | inMETA: ['210230019']
+    Star Dragon Lord Guard | 干龙王臂甲 | dbIDs: ['115030019', '115030096'] | inMETA: ['115030019']
+    Star Dragon Lord Helm | 干龙王头盔 | dbIDs: ['210330019', '210330111'] | inMETA: ['210330019']
+    Star Dragon Lord Longsword | 干龙王长剑 | dbIDs: ['110230019', '110230098'] | inMETA: ['110230019']
+    Star Dragon Lord Mace | 干龙王钉锤 | dbIDs: ['110730019', '110730098'] | inMETA: ['110730019']
+    Star Dragon Lord Necklace | 干龙王项链 | dbIDs: ['310130019', '310130113'] | inMETA: ['310130019']
+    Star Dragon Lord Orb | 干龙王法珠 | dbIDs: ['110630019', '110630098'] | inMETA: ['110630019']
+    Star Dragon Lord Pauldrons | 干龙王肩甲 | dbIDs: ['210430019', '210430111'] | inMETA: ['210430019']
+    Star Dragon Lord Ring | 干龙王戒指 | dbIDs: ['310330019', '310330115'] | inMETA: ['310330019']
+    Star Dragon Lord Spellbook | 干龙王魔法书 | dbIDs: ['110530019', '110530098'] | inMETA: ['110530019']
+    Star Dragon Lord Staff | 干龙王法杖 | dbIDs: ['110830019', '110830098'] | inMETA: ['110830019']
+    True Dragon Lord Boots | 真龙王长靴 | dbIDs: ['210630015', '210630107'] | inMETA: ['210630015']
+    True Dragon Lord Bow | 真龙王弓 | dbIDs: ['110430015', '110430094'] | inMETA: ['110430015']
+    True Dragon Lord Breastplate | 真龙王胸甲 | dbIDs: ['210130015', '210130108'] | inMETA: ['210130015']
+    True Dragon Lord Cloak | 真龙王披风 | dbIDs: ['210730015', '210730107'] | inMETA: ['210730015']
+    True Dragon Lord Dagger | 真龙王短剑 | dbIDs: ['110330015', '110330094'] | inMETA: ['110330015']
+    True Dragon Lord Earrings | 真龙王耳环 | dbIDs: ['310230015', '310230111'] | inMETA: ['310230015']
+    True Dragon Lord Fist | 真龙王拳套 | dbIDs: ['110930015', '110930094'] | inMETA: ['110930015']
+    True Dragon Lord Gloves | 真龙王手套 | dbIDs: ['210530015', '210530107'] | inMETA: ['210530015']
+    True Dragon Lord Greatsword | 真龙王巨剑 | dbIDs: ['110130015', '110130094'] | inMETA: ['110130015']
+    True Dragon Lord Greaves | 真龙王腿甲 | dbIDs: ['210230015', '210230107'] | inMETA: ['210230015']
+    True Dragon Lord Guard | 真龙王臂甲 | dbIDs: ['115030015', '115030092'] | inMETA: ['115030015']
+    True Dragon Lord Helm | 真龙王头盔 | dbIDs: ['210330015', '210330107'] | inMETA: ['210330015']
+    True Dragon Lord Longsword | 真龙王长剑 | dbIDs: ['110230015', '110230094'] | inMETA: ['110230015']
+    True Dragon Lord Mace | 真龙王钉锤 | dbIDs: ['110730015', '110730094'] | inMETA: ['110730015']
+    True Dragon Lord Necklace | 真龙王项链 | dbIDs: ['310130015', '310130109'] | inMETA: ['310130015']
+    True Dragon Lord Orb | 真龙王法珠 | dbIDs: ['110630015', '110630094'] | inMETA: ['110630015']
+    True Dragon Lord Pauldrons | 真龙王肩甲 | dbIDs: ['210430015', '210430107'] | inMETA: ['210430015']
+    True Dragon Lord Ring | 真龙王戒指 | dbIDs: ['310330015', '310330111'] | inMETA: ['310330015']
+    True Dragon Lord Spellbook | 真龙王魔法书 | dbIDs: ['110530015', '110530094'] | inMETA: ['110530015']
+    True Dragon Lord Staff | 真龙王法杖 | dbIDs: ['110830015', '110830094'] | inMETA: ['110830015']
+    White Dragon Lord Boots | 白龙王长靴 | dbIDs: ['210630016', '210630108'] | inMETA: []
+    White Dragon Lord Bow | 白龙王弓 | dbIDs: ['110430016', '110430095'] | inMETA: []
+    White Dragon Lord Breastplate | 白龙王胸甲 | dbIDs: ['210130016', '210130109'] | inMETA: []
+    White Dragon Lord Cloak | 白龙王披风 | dbIDs: ['210730016', '210730108'] | inMETA: []
+    White Dragon Lord Dagger | 白龙王短剑 | dbIDs: ['110330016', '110330095'] | inMETA: []
+    White Dragon Lord Earrings | 白龙王耳环 | dbIDs: ['310230016', '310230112'] | inMETA: []
+    White Dragon Lord Fist | 白龙王拳套 | dbIDs: ['110930016', '110930095'] | inMETA: []
+    White Dragon Lord Gloves | 白龙王手套 | dbIDs: ['210530016', '210530108'] | inMETA: []
+    White Dragon Lord Greatsword | 白龙王巨剑 | dbIDs: ['110130016', '110130095'] | inMETA: []
+    White Dragon Lord Greaves | 白龙王腿甲 | dbIDs: ['210230016', '210230108'] | inMETA: []
+    White Dragon Lord Guard | 白龙王臂甲 | dbIDs: ['115030016', '115030093'] | inMETA: []
+    White Dragon Lord Helm | 白龙王头盔 | dbIDs: ['210330016', '210330108'] | inMETA: []
+    White Dragon Lord Longsword | 白龙王长剑 | dbIDs: ['110230016', '110230095'] | inMETA: []
+    White Dragon Lord Mace | 白龙王钉锤 | dbIDs: ['110730016', '110730095'] | inMETA: []
+    White Dragon Lord Necklace | 白龙王项链 | dbIDs: ['310130016', '310130110'] | inMETA: []
+    White Dragon Lord Orb | 白龙王法珠 | dbIDs: ['110630016', '110630095'] | inMETA: []
+    White Dragon Lord Pauldrons | 白龙王肩甲 | dbIDs: ['210430016', '210430108'] | inMETA: []
+    White Dragon Lord Ring | 白龙王戒指 | dbIDs: ['310330016', '310330112'] | inMETA: []
+    White Dragon Lord Spellbook | 白龙王魔法书 | dbIDs: ['110530016', '110530095'] | inMETA: []
+    White Dragon Lord Staff | 白龙王法杖 | dbIDs: ['110830016', '110830095'] | inMETA: []
+    Wise Dragon Lord Boots | 鸣龙王长靴 | dbIDs: ['210630023', '210630115'] | inMETA: []
+    Wise Dragon Lord Bow | 鸣龙王弓 | dbIDs: ['110430023', '110430102'] | inMETA: []
+    Wise Dragon Lord Breastplate | 鸣龙王胸甲 | dbIDs: ['210130023', '210130116'] | inMETA: []
+    Wise Dragon Lord Cloak | 鸣龙王披风 | dbIDs: ['210730023', '210730115'] | inMETA: []
+    Wise Dragon Lord Dagger | 鸣龙王短剑 | dbIDs: ['110330023', '110330102'] | inMETA: []
+    Wise Dragon Lord Earrings | 鸣龙王耳环 | dbIDs: ['310230023', '310230119'] | inMETA: []
+    Wise Dragon Lord Fist | 鸣龙王拳套 | dbIDs: ['110930023', '110930102'] | inMETA: []
+    Wise Dragon Lord Gloves | 鸣龙王手套 | dbIDs: ['210530023', '210530115'] | inMETA: []
+    Wise Dragon Lord Greatsword | 鸣龙王巨剑 | dbIDs: ['110130023', '110130102'] | inMETA: []
+    Wise Dragon Lord Greaves | 鸣龙王腿甲 | dbIDs: ['210230023', '210230115'] | inMETA: []
+    Wise Dragon Lord Guard | 鸣龙王臂甲 | dbIDs: ['115030023', '115030100'] | inMETA: []
+    Wise Dragon Lord Helm | 鸣龙王头盔 | dbIDs: ['210330023', '210330115'] | inMETA: []
+    Wise Dragon Lord Longsword | 鸣龙王长剑 | dbIDs: ['110230023', '110230102'] | inMETA: []
+    Wise Dragon Lord Mace | 鸣龙王钉锤 | dbIDs: ['110730023', '110730102'] | inMETA: []
+    Wise Dragon Lord Necklace | 鸣龙王项链 | dbIDs: ['310130023', '310130117'] | inMETA: []
+    Wise Dragon Lord Orb | 鸣龙王法珠 | dbIDs: ['110630023', '110630102'] | inMETA: []
+    Wise Dragon Lord Pauldrons | 鸣龙王肩甲 | dbIDs: ['210430023', '210430115'] | inMETA: []
+    Wise Dragon Lord Ring | 鸣龙王戒指 | dbIDs: ['310330023', '310330119'] | inMETA: []
+    Wise Dragon Lord Spellbook | 鸣龙王魔法书 | dbIDs: ['110530023', '110530102'] | inMETA: []
+    Wise Dragon Lord Staff | 鸣龙王法杖 | dbIDs: ['110830023', '110830102'] | inMETA: []

@@ -1,0 +1,304 @@
+== group counts by (mode, is_shine) ==
+  ('制造', False) = 166
+  ('继承打造', False) = 136
+  ('继承打造', True) = 148
+
+== shine targets (148) ==
+  天族 | 继承打造 | Splendent Noble Dragon Lord Bow | 闪耀的应龙王弓
+  天族 | 继承打造 | Splendent Noble Dragon Lord Breastplate | 闪耀的应龙王胸甲
+  天族 | 继承打造 | Splendent Noble Dragon Lord Dagger | 闪耀的应龙王短剑
+  天族 | 继承打造 | Splendent Noble Dragon Lord Fist | 闪耀的应龙王拳套
+  天族 | 继承打造 | Splendent Noble Dragon Lord Greatsword | 闪耀的应龙王巨剑
+  天族 | 继承打造 | Splendent Noble Dragon Lord Greaves | 闪耀的应龙王腿甲
+  天族 | 继承打造 | Splendent Noble Dragon Lord Guard | 闪耀的应龙王臂甲
+  天族 | 继承打造 | Splendent Noble Dragon Lord Helm | 闪耀的应龙王头盔
+  天族 | 继承打造 | Splendent Noble Dragon Lord Longsword | 闪耀的应龙王长剑
+  天族 | 继承打造 | Splendent Noble Dragon Lord Mace | 闪耀的应龙王钉锤
+  天族 | 继承打造 | Splendent Noble Dragon Lord Orb | 闪耀的应龙王法珠
+  天族 | 继承打造 | Splendent Noble Dragon Lord Pauldrons | 闪耀的应龙王肩甲
+  天族 | 继承打造 | Splendent Noble Dragon Lord Spellbook | 闪耀的应龙王魔法书
+  天族 | 继承打造 | Splendent Noble Dragon Lord Staff | 闪耀的应龙王法杖
+  天族 | 继承打造 | Splendent True Dragon Lord Boots | 闪耀的真龙王长靴
+  天族 | 继承打造 | Splendent True Dragon Lord Bow | 闪耀的真龙王弓
+  天族 | 继承打造 | Splendent True Dragon Lord Breastplate | 闪耀的真龙王胸甲
+  天族 | 继承打造 | Splendent True Dragon Lord Cloak | 闪耀的真龙王披风
+  天族 | 继承打造 | Splendent True Dragon Lord Dagger | 闪耀的真龙王短剑
+  天族 | 继承打造 | Splendent True Dragon Lord Earrings | 闪耀的真龙王耳环
+  天族 | 继承打造 | Splendent True Dragon Lord Fist | 闪耀的真龙王拳套
+  天族 | 继承打造 | Splendent True Dragon Lord Gloves | 闪耀的真龙王手套
+  天族 | 继承打造 | Splendent True Dragon Lord Greatsword | 闪耀的真龙王巨剑
+  天族 | 继承打造 | Splendent True Dragon Lord Greaves | 闪耀的真龙王腿甲
+  天族 | 继承打造 | Splendent True Dragon Lord Guard | 闪耀的真龙王臂甲
+  天族 | 继承打造 | Splendent True Dragon Lord Helm | 闪耀的真龙王头盔
+  天族 | 继承打造 | Splendent True Dragon Lord Longsword | 闪耀的真龙王长剑
+  天族 | 继承打造 | Splendent True Dragon Lord Mace | 闪耀的真龙王钉锤
+  天族 | 继承打造 | Splendent True Dragon Lord Necklace | 闪耀的真龙王项链
+  天族 | 继承打造 | Splendent True Dragon Lord Orb | 闪耀的真龙王法珠
+  天族 | 继承打造 | Splendent True Dragon Lord Pauldrons | 闪耀的真龙王肩甲
+  天族 | 继承打造 | Splendent True Dragon Lord Ring | 闪耀的真龙王戒指
+  天族 | 继承打造 | Splendent True Dragon Lord Spellbook | 闪耀的真龙王魔法书
+  天族 | 继承打造 | Splendent True Dragon Lord Staff | 闪耀的真龙王法杖
+  天族 | 继承打造 | Splendent White Dragon Lord Boots | 闪耀的白龙王长靴
+  天族 | 继承打造 | Splendent White Dragon Lord Bow | 闪耀的白龙王弓
+  天族 | 继承打造 | Splendent White Dragon Lord Breastplate | 闪耀的白龙王胸甲
+  天族 | 继承打造 | Splendent White Dragon Lord Cloak | 闪耀的白龙王披风
+  天族 | 继承打造 | Splendent White Dragon Lord Dagger | 闪耀的白龙王短剑
+  天族 | 继承打造 | Splendent White Dragon Lord Earrings | 闪耀的白龙王耳环
+  天族 | 继承打造 | Splendent White Dragon Lord Fist | 闪耀的白龙王拳套
+  天族 | 继承打造 | Splendent White Dragon Lord Gloves | 闪耀的白龙王手套
+  天族 | 继承打造 | Splendent White Dragon Lord Greatsword | 闪耀的白龙王巨剑
+  天族 | 继承打造 | Splendent White Dragon Lord Greaves | 闪耀的白龙王腿甲
+  天族 | 继承打造 | Splendent White Dragon Lord Guard | 闪耀的白龙王臂甲
+  天族 | 继承打造 | Splendent White Dragon Lord Helm | 闪耀的白龙王头盔
+  天族 | 继承打造 | Splendent White Dragon Lord Longsword | 闪耀的白龙王长剑
+  天族 | 继承打造 | Splendent White Dragon Lord Mace | 闪耀的白龙王钉锤
+  天族 | 继承打造 | Splendent White Dragon Lord Necklace | 闪耀的白龙王项链
+  天族 | 继承打造 | Splendent White Dragon Lord Orb | 闪耀的白龙王法珠
+  天族 | 继承打造 | Splendent White Dragon Lord Pauldrons | 闪耀的白龙王肩甲
+  天族 | 继承打造 | Splendent White Dragon Lord Ring | 闪耀的白龙王戒指
+  天族 | 继承打造 | Splendent White Dragon Lord Spellbook | 闪耀的白龙王魔法书
+  天族 | 继承打造 | Splendent White Dragon Lord Staff | 闪耀的白龙王法杖
+  天族 | 继承打造 | Splendent Wise Dragon Lord Boots | 闪耀的鸣龙王长靴
+  天族 | 继承打造 | Splendent Wise Dragon Lord Bow | 闪耀的鸣龙王弓
+  天族 | 继承打造 | Splendent Wise Dragon Lord Breastplate | 闪耀的鸣龙王胸甲
+  天族 | 继承打造 | Splendent Wise Dragon Lord Cloak | 闪耀的鸣龙王披风
+  天族 | 继承打造 | Splendent Wise Dragon Lord Dagger | 闪耀的鸣龙王短剑
+  天族 | 继承打造 | Splendent Wise Dragon Lord Earrings | 闪耀的鸣龙王耳环
+  天族 | 继承打造 | Splendent Wise Dragon Lord Fist | 闪耀的鸣龙王拳套
+  天族 | 继承打造 | Splendent Wise Dragon Lord Gloves | 闪耀的鸣龙王手套
+  天族 | 继承打造 | Splendent Wise Dragon Lord Greatsword | 闪耀的鸣龙王巨剑
+  天族 | 继承打造 | Splendent Wise Dragon Lord Greaves | 闪耀的鸣龙王腿甲
+  天族 | 继承打造 | Splendent Wise Dragon Lord Guard | 闪耀的鸣龙王臂甲
+  天族 | 继承打造 | Splendent Wise Dragon Lord Helm | 闪耀的鸣龙王头盔
+  天族 | 继承打造 | Splendent Wise Dragon Lord Longsword | 闪耀的鸣龙王长剑
+  天族 | 继承打造 | Splendent Wise Dragon Lord Mace | 闪耀的鸣龙王钉锤
+  天族 | 继承打造 | Splendent Wise Dragon Lord Necklace | 闪耀的鸣龙王项链
+  天族 | 继承打造 | Splendent Wise Dragon Lord Orb | 闪耀的鸣龙王法珠
+  天族 | 继承打造 | Splendent Wise Dragon Lord Pauldrons | 闪耀的鸣龙王肩甲
+  天族 | 继承打造 | Splendent Wise Dragon Lord Ring | 闪耀的鸣龙王戒指
+  天族 | 继承打造 | Splendent Wise Dragon Lord Spellbook | 闪耀的鸣龙王魔法书
+  天族 | 继承打造 | Splendent Wise Dragon Lord Staff | 闪耀的鸣龙王法杖
+  魔族 | 继承打造 | Splendent Dark Dragon Lord Boots | 闪耀的黑龙王长靴
+  魔族 | 继承打造 | Splendent Dark Dragon Lord Bow | 闪耀的黑龙王弓
+  魔族 | 继承打造 | Splendent Dark Dragon Lord Breastplate | 闪耀的黑龙王胸甲
+  魔族 | 继承打造 | Splendent Dark Dragon Lord Cloak | 闪耀的黑龙王披风
+  魔族 | 继承打造 | Splendent Dark Dragon Lord Dagger | 闪耀的黑龙王短剑
+  魔族 | 继承打造 | Splendent Dark Dragon Lord Earrings | 闪耀的黑龙王耳环
+  魔族 | 继承打造 | Splendent Dark Dragon Lord Fist | 闪耀的黑龙王拳套
+  魔族 | 继承打造 | Splendent Dark Dragon Lord Gloves | 闪耀的黑龙王手套
+  魔族 | 继承打造 | Splendent Dark Dragon Lord Greatsword | 闪耀的黑龙王巨剑
+  魔族 | 继承打造 | Splendent Dark Dragon Lord Greaves | 闪耀的黑龙王腿甲
+  魔族 | 继承打造 | Splendent Dark Dragon Lord Guard | 闪耀的黑龙王臂甲
+  魔族 | 继承打造 | Splendent Dark Dragon Lord Helm | 闪耀的黑龙王头盔
+  魔族 | 继承打造 | Splendent Dark Dragon Lord Longsword | 闪耀的黑龙王长剑
+  魔族 | 继承打造 | Splendent Dark Dragon Lord Mace | 闪耀的黑龙王钉锤
+  魔族 | 继承打造 | Splendent Dark Dragon Lord Necklace | 闪耀的黑龙王项链
+  魔族 | 继承打造 | Splendent Dark Dragon Lord Orb | 闪耀的黑龙王法珠
+  魔族 | 继承打造 | Splendent Dark Dragon Lord Pauldrons | 闪耀的黑龙王肩甲
+  魔族 | 继承打造 | Splendent Dark Dragon Lord Ring | 闪耀的黑龙王戒指
+  魔族 | 继承打造 | Splendent Dark Dragon Lord Spellbook | 闪耀的黑龙王魔法书
+  魔族 | 继承打造 | Splendent Dark Dragon Lord Staff | 闪耀的黑龙王法杖
+  魔族 | 继承打造 | Splendent Ebony Dragon Lord Boots | 闪耀的暗龙王长靴
+  魔族 | 继承打造 | Splendent Ebony Dragon Lord Bow | 闪耀的暗龙王弓
+  魔族 | 继承打造 | Splendent Ebony Dragon Lord Breastplate | 闪耀的暗龙王胸甲
+  魔族 | 继承打造 | Splendent Ebony Dragon Lord Cloak | 闪耀的暗龙王披风
+  魔族 | 继承打造 | Splendent Ebony Dragon Lord Dagger | 闪耀的暗龙王短剑
+  魔族 | 继承打造 | Splendent Ebony Dragon Lord Earrings | 闪耀的暗龙王耳环
+  魔族 | 继承打造 | Splendent Ebony Dragon Lord Fist | 闪耀的暗龙王拳套
+  魔族 | 继承打造 | Splendent Ebony Dragon Lord Gloves | 闪耀的暗龙王手套
+  魔族 | 继承打造 | Splendent Ebony Dragon Lord Greatsword | 闪耀的暗龙王巨剑
+  魔族 | 继承打造 | Splendent Ebony Dragon Lord Greaves | 闪耀的暗龙王腿甲
+  魔族 | 继承打造 | Splendent Ebony Dragon Lord Guard | 闪耀的暗龙王臂甲
+  魔族 | 继承打造 | Splendent Ebony Dragon Lord Helm | 闪耀的暗龙王头盔
+  魔族 | 继承打造 | Splendent Ebony Dragon Lord Longsword | 闪耀的暗龙王长剑
+  魔族 | 继承打造 | Splendent Ebony Dragon Lord Mace | 闪耀的暗龙王钉锤
+  魔族 | 继承打造 | Splendent Ebony Dragon Lord Necklace | 闪耀的暗龙王项链
+  魔族 | 继承打造 | Splendent Ebony Dragon Lord Orb | 闪耀的暗龙王法珠
+  魔族 | 继承打造 | Splendent Ebony Dragon Lord Pauldrons | 闪耀的暗龙王肩甲
+  魔族 | 继承打造 | Splendent Ebony Dragon Lord Ring | 闪耀的暗龙王戒指
+  魔族 | 继承打造 | Splendent Ebony Dragon Lord Spellbook | 闪耀的暗龙王魔法书
+  魔族 | 继承打造 | Splendent Ebony Dragon Lord Staff | 闪耀的暗龙王法杖
+  魔族 | 继承打造 | Splendent Horned Dragon Lord Bow | 闪耀的夔龙王弓
+  魔族 | 继承打造 | Splendent Horned Dragon Lord Breastplate | 闪耀的夔龙王胸甲
+  魔族 | 继承打造 | Splendent Horned Dragon Lord Dagger | 闪耀的夔龙王短剑
+  魔族 | 继承打造 | Splendent Horned Dragon Lord Fist | 闪耀的夔龙王拳套
+  魔族 | 继承打造 | Splendent Horned Dragon Lord Greatsword | 闪耀的夔龙王巨剑
+  魔族 | 继承打造 | Splendent Horned Dragon Lord Greaves | 闪耀的夔龙王腿甲
+  魔族 | 继承打造 | Splendent Horned Dragon Lord Guard | 闪耀的夔龙王臂甲
+  魔族 | 继承打造 | Splendent Horned Dragon Lord Helm | 闪耀的夔龙王头盔
+  魔族 | 继承打造 | Splendent Horned Dragon Lord Longsword | 闪耀的夔龙王长剑
+  魔族 | 继承打造 | Splendent Horned Dragon Lord Mace | 闪耀的夔龙王钉锤
+  魔族 | 继承打造 | Splendent Horned Dragon Lord Orb | 闪耀的夔龙王法珠
+  魔族 | 继承打造 | Splendent Horned Dragon Lord Pauldrons | 闪耀的夔龙王肩甲
+  魔族 | 继承打造 | Splendent Horned Dragon Lord Spellbook | 闪耀的夔龙王魔法书
+  魔族 | 继承打造 | Splendent Horned Dragon Lord Staff | 闪耀的夔龙王法杖
+  魔族 | 继承打造 | Splendent Star Dragon Lord Boots | 闪耀的干龙王长靴
+  魔族 | 继承打造 | Splendent Star Dragon Lord Bow | 闪耀的干龙王弓
+  魔族 | 继承打造 | Splendent Star Dragon Lord Breastplate | 闪耀的干龙王胸甲
+  魔族 | 继承打造 | Splendent Star Dragon Lord Cloak | 闪耀的干龙王披风
+  魔族 | 继承打造 | Splendent Star Dragon Lord Dagger | 闪耀的干龙王短剑
+  魔族 | 继承打造 | Splendent Star Dragon Lord Earrings | 闪耀的干龙王耳环
+  魔族 | 继承打造 | Splendent Star Dragon Lord Fist | 闪耀的干龙王拳套
+  魔族 | 继承打造 | Splendent Star Dragon Lord Gloves | 闪耀的干龙王手套
+  魔族 | 继承打造 | Splendent Star Dragon Lord Greatsword | 闪耀的干龙王巨剑
+  魔族 | 继承打造 | Splendent Star Dragon Lord Greaves | 闪耀的干龙王腿甲
+  魔族 | 继承打造 | Splendent Star Dragon Lord Guard | 闪耀的干龙王臂甲
+  魔族 | 继承打造 | Splendent Star Dragon Lord Helm | 闪耀的干龙王头盔
+  魔族 | 继承打造 | Splendent Star Dragon Lord Longsword | 闪耀的干龙王长剑
+  魔族 | 继承打造 | Splendent Star Dragon Lord Mace | 闪耀的干龙王钉锤
+  魔族 | 继承打造 | Splendent Star Dragon Lord Necklace | 闪耀的干龙王项链
+  魔族 | 继承打造 | Splendent Star Dragon Lord Orb | 闪耀的干龙王法珠
+  魔族 | 继承打造 | Splendent Star Dragon Lord Pauldrons | 闪耀的干龙王肩甲
+  魔族 | 继承打造 | Splendent Star Dragon Lord Ring | 闪耀的干龙王戒指
+  魔族 | 继承打造 | Splendent Star Dragon Lord Spellbook | 闪耀的干龙王魔法书
+  魔族 | 继承打造 | Splendent Star Dragon Lord Staff | 闪耀的干龙王法杖
+
+== shine targets whose normal version also exists (148) ==
+  ('天族', 'Splendent Noble Dragon Lord Bow')
+  ('天族', 'Splendent Noble Dragon Lord Breastplate')
+  ('天族', 'Splendent Noble Dragon Lord Dagger')
+  ('天族', 'Splendent Noble Dragon Lord Fist')
+  ('天族', 'Splendent Noble Dragon Lord Greatsword')
+  ('天族', 'Splendent Noble Dragon Lord Greaves')
+  ('天族', 'Splendent Noble Dragon Lord Guard')
+  ('天族', 'Splendent Noble Dragon Lord Helm')
+  ('天族', 'Splendent Noble Dragon Lord Longsword')
+  ('天族', 'Splendent Noble Dragon Lord Mace')
+  ('天族', 'Splendent Noble Dragon Lord Orb')
+  ('天族', 'Splendent Noble Dragon Lord Pauldrons')
+  ('天族', 'Splendent Noble Dragon Lord Spellbook')
+  ('天族', 'Splendent Noble Dragon Lord Staff')
+  ('天族', 'Splendent True Dragon Lord Boots')
+  ('天族', 'Splendent True Dragon Lord Bow')
+  ('天族', 'Splendent True Dragon Lord Breastplate')
+  ('天族', 'Splendent True Dragon Lord Cloak')
+  ('天族', 'Splendent True Dragon Lord Dagger')
+  ('天族', 'Splendent True Dragon Lord Earrings')
+  ('天族', 'Splendent True Dragon Lord Fist')
+  ('天族', 'Splendent True Dragon Lord Gloves')
+  ('天族', 'Splendent True Dragon Lord Greatsword')
+  ('天族', 'Splendent True Dragon Lord Greaves')
+  ('天族', 'Splendent True Dragon Lord Guard')
+  ('天族', 'Splendent True Dragon Lord Helm')
+  ('天族', 'Splendent True Dragon Lord Longsword')
+  ('天族', 'Splendent True Dragon Lord Mace')
+  ('天族', 'Splendent True Dragon Lord Necklace')
+  ('天族', 'Splendent True Dragon Lord Orb')
+  ('天族', 'Splendent True Dragon Lord Pauldrons')
+  ('天族', 'Splendent True Dragon Lord Ring')
+  ('天族', 'Splendent True Dragon Lord Spellbook')
+  ('天族', 'Splendent True Dragon Lord Staff')
+  ('天族', 'Splendent White Dragon Lord Boots')
+  ('天族', 'Splendent White Dragon Lord Bow')
+  ('天族', 'Splendent White Dragon Lord Breastplate')
+  ('天族', 'Splendent White Dragon Lord Cloak')
+  ('天族', 'Splendent White Dragon Lord Dagger')
+  ('天族', 'Splendent White Dragon Lord Earrings')
+  ('天族', 'Splendent White Dragon Lord Fist')
+  ('天族', 'Splendent White Dragon Lord Gloves')
+  ('天族', 'Splendent White Dragon Lord Greatsword')
+  ('天族', 'Splendent White Dragon Lord Greaves')
+  ('天族', 'Splendent White Dragon Lord Guard')
+  ('天族', 'Splendent White Dragon Lord Helm')
+  ('天族', 'Splendent White Dragon Lord Longsword')
+  ('天族', 'Splendent White Dragon Lord Mace')
+  ('天族', 'Splendent White Dragon Lord Necklace')
+  ('天族', 'Splendent White Dragon Lord Orb')
+  ('天族', 'Splendent White Dragon Lord Pauldrons')
+  ('天族', 'Splendent White Dragon Lord Ring')
+  ('天族', 'Splendent White Dragon Lord Spellbook')
+  ('天族', 'Splendent White Dragon Lord Staff')
+  ('天族', 'Splendent Wise Dragon Lord Boots')
+  ('天族', 'Splendent Wise Dragon Lord Bow')
+  ('天族', 'Splendent Wise Dragon Lord Breastplate')
+  ('天族', 'Splendent Wise Dragon Lord Cloak')
+  ('天族', 'Splendent Wise Dragon Lord Dagger')
+  ('天族', 'Splendent Wise Dragon Lord Earrings')
+  ('天族', 'Splendent Wise Dragon Lord Fist')
+  ('天族', 'Splendent Wise Dragon Lord Gloves')
+  ('天族', 'Splendent Wise Dragon Lord Greatsword')
+  ('天族', 'Splendent Wise Dragon Lord Greaves')
+  ('天族', 'Splendent Wise Dragon Lord Guard')
+  ('天族', 'Splendent Wise Dragon Lord Helm')
+  ('天族', 'Splendent Wise Dragon Lord Longsword')
+  ('天族', 'Splendent Wise Dragon Lord Mace')
+  ('天族', 'Splendent Wise Dragon Lord Necklace')
+  ('天族', 'Splendent Wise Dragon Lord Orb')
+  ('天族', 'Splendent Wise Dragon Lord Pauldrons')
+  ('天族', 'Splendent Wise Dragon Lord Ring')
+  ('天族', 'Splendent Wise Dragon Lord Spellbook')
+  ('天族', 'Splendent Wise Dragon Lord Staff')
+  ('魔族', 'Splendent Dark Dragon Lord Boots')
+  ('魔族', 'Splendent Dark Dragon Lord Bow')
+  ('魔族', 'Splendent Dark Dragon Lord Breastplate')
+  ('魔族', 'Splendent Dark Dragon Lord Cloak')
+  ('魔族', 'Splendent Dark Dragon Lord Dagger')
+  ('魔族', 'Splendent Dark Dragon Lord Earrings')
+  ('魔族', 'Splendent Dark Dragon Lord Fist')
+  ('魔族', 'Splendent Dark Dragon Lord Gloves')
+  ('魔族', 'Splendent Dark Dragon Lord Greatsword')
+  ('魔族', 'Splendent Dark Dragon Lord Greaves')
+  ('魔族', 'Splendent Dark Dragon Lord Guard')
+  ('魔族', 'Splendent Dark Dragon Lord Helm')
+  ('魔族', 'Splendent Dark Dragon Lord Longsword')
+  ('魔族', 'Splendent Dark Dragon Lord Mace')
+  ('魔族', 'Splendent Dark Dragon Lord Necklace')
+  ('魔族', 'Splendent Dark Dragon Lord Orb')
+  ('魔族', 'Splendent Dark Dragon Lord Pauldrons')
+  ('魔族', 'Splendent Dark Dragon Lord Ring')
+  ('魔族', 'Splendent Dark Dragon Lord Spellbook')
+  ('魔族', 'Splendent Dark Dragon Lord Staff')
+  ('魔族', 'Splendent Ebony Dragon Lord Boots')
+  ('魔族', 'Splendent Ebony Dragon Lord Bow')
+  ('魔族', 'Splendent Ebony Dragon Lord Breastplate')
+  ('魔族', 'Splendent Ebony Dragon Lord Cloak')
+  ('魔族', 'Splendent Ebony Dragon Lord Dagger')
+  ('魔族', 'Splendent Ebony Dragon Lord Earrings')
+  ('魔族', 'Splendent Ebony Dragon Lord Fist')
+  ('魔族', 'Splendent Ebony Dragon Lord Gloves')
+  ('魔族', 'Splendent Ebony Dragon Lord Greatsword')
+  ('魔族', 'Splendent Ebony Dragon Lord Greaves')
+  ('魔族', 'Splendent Ebony Dragon Lord Guard')
+  ('魔族', 'Splendent Ebony Dragon Lord Helm')
+  ('魔族', 'Splendent Ebony Dragon Lord Longsword')
+  ('魔族', 'Splendent Ebony Dragon Lord Mace')
+  ('魔族', 'Splendent Ebony Dragon Lord Necklace')
+  ('魔族', 'Splendent Ebony Dragon Lord Orb')
+  ('魔族', 'Splendent Ebony Dragon Lord Pauldrons')
+  ('魔族', 'Splendent Ebony Dragon Lord Ring')
+  ('魔族', 'Splendent Ebony Dragon Lord Spellbook')
+  ('魔族', 'Splendent Ebony Dragon Lord Staff')
+  ('魔族', 'Splendent Horned Dragon Lord Bow')
+  ('魔族', 'Splendent Horned Dragon Lord Breastplate')
+  ('魔族', 'Splendent Horned Dragon Lord Dagger')
+  ('魔族', 'Splendent Horned Dragon Lord Fist')
+  ('魔族', 'Splendent Horned Dragon Lord Greatsword')
+  ('魔族', 'Splendent Horned Dragon Lord Greaves')
+  ('魔族', 'Splendent Horned Dragon Lord Guard')
+  ('魔族', 'Splendent Horned Dragon Lord Helm')
+  ('魔族', 'Splendent Horned Dragon Lord Longsword')
+  ('魔族', 'Splendent Horned Dragon Lord Mace')
+  ('魔族', 'Splendent Horned Dragon Lord Orb')
+  ('魔族', 'Splendent Horned Dragon Lord Pauldrons')
+  ('魔族', 'Splendent Horned Dragon Lord Spellbook')
+  ('魔族', 'Splendent Horned Dragon Lord Staff')
+  ('魔族', 'Splendent Star Dragon Lord Boots')
+  ('魔族', 'Splendent Star Dragon Lord Bow')
+  ('魔族', 'Splendent Star Dragon Lord Breastplate')
+  ('魔族', 'Splendent Star Dragon Lord Cloak')
+  ('魔族', 'Splendent Star Dragon Lord Dagger')
+  ('魔族', 'Splendent Star Dragon Lord Earrings')
+  ('魔族', 'Splendent Star Dragon Lord Fist')
+  ('魔族', 'Splendent Star Dragon Lord Gloves')
+  ('魔族', 'Splendent Star Dragon Lord Greatsword')
+  ('魔族', 'Splendent Star Dragon Lord Greaves')
+  ('魔族', 'Splendent Star Dragon Lord Guard')
+  ('魔族', 'Splendent Star Dragon Lord Helm')
+  ('魔族', 'Splendent Star Dragon Lord Longsword')
+  ('魔族', 'Splendent Star Dragon Lord Mace')
+  ('魔族', 'Splendent Star Dragon Lord Necklace')
+  ('魔族', 'Splendent Star Dragon Lord Orb')
+  ('魔族', 'Splendent Star Dragon Lord Pauldrons')
+  ('魔族', 'Splendent Star Dragon Lord Ring')
+  ('魔族', 'Splendent Star Dragon Lord Spellbook')
+  ('魔族', 'Splendent Star Dragon Lord Staff')

@@ -1,0 +1,167 @@
+== GL META id overlap with TW ==
+   META ids in TW craft_qr: 355 / 1388
+   (sample) TW craft_qr keys sample: ['310260017', '210230096', '310220002', '210630018', '210630022']
+
+== targets with MULTIPLE META ids (via CN or EN): id / META-lvl / TW-qr / cache-kr / table-factions ==
+  TARGET: Artisan's Diamond Earrings | 达人钻石耳环 | factions: ['天族', '魔族']
+       310240013 lvl= 60 tw_qr= l kr= False dbEN= Artisan&#x27;s Diamond Earrings
+       310240015 lvl= 70 tw_qr= d kr= False dbEN= Artisan&#x27;s Diamond Earrings
+  TARGET: Artisan's Orichalcum Boots | 达人奥里哈康长靴 | factions: ['天族', '魔族']
+       210640013 lvl= 60 tw_qr= l kr= False dbEN= Artisan&#x27;s Orichalcum Boots
+       210640015 lvl= 70 tw_qr= d kr= False dbEN= Artisan&#x27;s Orichalcum Boots
+  TARGET: Artisan's Orichalcum Breastplate | 达人奥里哈康胸甲 | factions: ['天族', '魔族']
+       210140013 lvl= 60 tw_qr= l kr= False dbEN= Artisan&#x27;s Orichalcum Breastplate
+       210140015 lvl= 70 tw_qr= d kr= False dbEN= Artisan&#x27;s Orichalcum Breastplate
+  TARGET: Artisan's Orichalcum Cloak | 达人奥里哈康披风 | factions: ['天族', '魔族']
+       210740013 lvl= 60 tw_qr= l kr= False dbEN= Artisan&#x27;s Orichalcum Cloak
+       210740015 lvl= 70 tw_qr= d kr= False dbEN= Artisan&#x27;s Orichalcum Cloak
+  TARGET: Artisan's Orichalcum Dagger | 达人奥里哈康短剑 | factions: ['天族', '魔族']
+       110340013 lvl= 60 tw_qr= l kr= False dbEN= Artisan&#x27;s Orichalcum Dagger
+       110340015 lvl= 70 tw_qr= d kr= False dbEN= Artisan&#x27;s Orichalcum Dagger
+  TARGET: Artisan's Orichalcum Fist | 达人奥里哈康拳套 | factions: ['天族', '魔族']
+       110940013 lvl= 60 tw_qr= l kr= False dbEN= Artisan&#x27;s Orichalcum Fist
+       110940015 lvl= 70 tw_qr= d kr= False dbEN= Artisan&#x27;s Orichalcum Fist
+  TARGET: Artisan's Orichalcum Gloves | 达人奥里哈康手套 | factions: ['天族', '魔族']
+       210540013 lvl= 60 tw_qr= l kr= False dbEN= Artisan&#x27;s Orichalcum Gloves
+       210540015 lvl= 70 tw_qr= d kr= False dbEN= Artisan&#x27;s Orichalcum Gloves
+  TARGET: Artisan's Orichalcum Greatsword | 达人奥里哈康巨剑 | factions: ['天族', '魔族']
+       110140013 lvl= 60 tw_qr= l kr= False dbEN= Artisan&#x27;s Orichalcum Greatsword
+       110140015 lvl= 70 tw_qr= d kr= False dbEN= Artisan&#x27;s Orichalcum Greatsword
+  TARGET: Artisan's Orichalcum Greaves | 达人奥里哈康腿甲 | factions: ['天族', '魔族']
+       210240013 lvl= 60 tw_qr= l kr= False dbEN= Artisan&#x27;s Orichalcum Greaves
+       210240015 lvl= 70 tw_qr= d kr= False dbEN= Artisan&#x27;s Orichalcum Greaves
+  TARGET: Artisan's Orichalcum Guard | 达人奥里哈康臂甲 | factions: ['天族', '魔族']
+       115040013 lvl= 60 tw_qr= l kr= False dbEN= Artisan&#x27;s Orichalcum Guard
+       115040015 lvl= 70 tw_qr= d kr= False dbEN= Artisan&#x27;s Orichalcum Guard
+  TARGET: Artisan's Orichalcum Helm | 达人奥里哈康头盔 | factions: ['天族', '魔族']
+       210340013 lvl= 60 tw_qr= l kr= False dbEN= Artisan&#x27;s Orichalcum Helm
+       210340015 lvl= 70 tw_qr= d kr= False dbEN= Artisan&#x27;s Orichalcum Helm
+  TARGET: Artisan's Orichalcum Longsword | 达人奥里哈康长剑 | factions: ['天族', '魔族']
+       110240013 lvl= 60 tw_qr= l kr= False dbEN= Artisan&#x27;s Orichalcum Longsword
+       110240015 lvl= 70 tw_qr= d kr= False dbEN= Artisan&#x27;s Orichalcum Longsword
+  TARGET: Artisan's Orichalcum Mace | 达人奥里哈康钉锤 | factions: ['天族', '魔族']
+       110740013 lvl= 60 tw_qr= l kr= False dbEN= Artisan&#x27;s Orichalcum Mace
+       110740015 lvl= 70 tw_qr= d kr= False dbEN= Artisan&#x27;s Orichalcum Mace
+  TARGET: Artisan's Orichalcum Pauldrons | 达人奥里哈康肩甲 | factions: ['天族', '魔族']
+       210440013 lvl= 60 tw_qr= l kr= False dbEN= Artisan&#x27;s Orichalcum Pauldrons
+       210440015 lvl= 70 tw_qr= d kr= False dbEN= Artisan&#x27;s Orichalcum Pauldrons
+  TARGET: Artisan's Ruby Necklace | 达人红宝石项链 | factions: ['天族', '魔族']
+       310140013 lvl= 60 tw_qr= l kr= False dbEN= Artisan&#x27;s Ruby Necklace
+       310140015 lvl= 70 tw_qr= d kr= False dbEN= Artisan&#x27;s Ruby Necklace
+  TARGET: Artisan's Sapphire Ring | 达人蓝宝石戒指 | factions: ['天族', '魔族']
+       310340013 lvl= 60 tw_qr= l kr= False dbEN= Artisan&#x27;s Sapphire Ring
+       310340015 lvl= 70 tw_qr= d kr= False dbEN= Artisan&#x27;s Sapphire Ring
+  TARGET: Artisan's Truth Orb | 达人真实法珠 | factions: ['天族', '魔族']
+       110640013 lvl= 60 tw_qr= l kr= False dbEN= Artisan&#x27;s Truth Orb
+       110640015 lvl= 70 tw_qr= d kr= False dbEN= Artisan&#x27;s Truth Orb
+  TARGET: Artisan's Truth Spellbook | 达人真实魔法书 | factions: ['天族', '魔族']
+       110540013 lvl= 60 tw_qr= l kr= False dbEN= Artisan&#x27;s Truth Spellbook
+       110540015 lvl= 70 tw_qr= d kr= False dbEN= Artisan&#x27;s Truth Spellbook
+  TARGET: Diamond Earrings | 钻石耳环 | factions: ['天族', '魔族']
+       310260017 lvl= 60 tw_qr= l kr= False dbEN= Diamond Earrings
+       310260018 lvl= 70 tw_qr= d kr= False dbEN= Diamond Earrings
+  TARGET: Expert's Diamond Earrings | 匠人钻石耳环 | factions: ['天族', '魔族']
+       310250011 lvl= 60 tw_qr= l kr= False dbEN= Expert&#x27;s Diamond Earrings
+       310250013 lvl= 70 tw_qr= d kr= False dbEN= Expert&#x27;s Diamond Earrings
+  TARGET: Expert's Orichalcum Boots | 匠人奥里哈康长靴 | factions: ['天族', '魔族']
+       210650015 lvl= 60 tw_qr= l kr= False dbEN= Expert&#x27;s Orichalcum Boots
+       210650017 lvl= 70 tw_qr= d kr= False dbEN= Expert&#x27;s Orichalcum Boots
+  TARGET: Expert's Orichalcum Breastplate | 匠人奥里哈康胸甲 | factions: ['天族', '魔族']
+       210150015 lvl= 60 tw_qr= l kr= False dbEN= Expert&#x27;s Orichalcum Breastplate
+       210150017 lvl= 70 tw_qr= d kr= False dbEN= Expert&#x27;s Orichalcum Breastplate
+  TARGET: Expert's Orichalcum Cloak | 匠人奥里哈康披风 | factions: ['天族', '魔族']
+       210750015 lvl= 60 tw_qr= l kr= False dbEN= Expert&#x27;s Orichalcum Cloak
+       210750017 lvl= 70 tw_qr= d kr= False dbEN= Expert&#x27;s Orichalcum Cloak
+  TARGET: Expert's Orichalcum Dagger | 匠人奥里哈康短剑 | factions: ['天族', '魔族']
+       110350015 lvl= 60 tw_qr= l kr= False dbEN= Expert&#x27;s Orichalcum Dagger
+       110350017 lvl= 70 tw_qr= d kr= False dbEN= Expert&#x27;s Orichalcum Dagger
+  TARGET: Expert's Orichalcum Fist | 匠人奥里哈康拳套 | factions: ['天族', '魔族']
+       110950015 lvl= 60 tw_qr= l kr= False dbEN= Expert&#x27;s Orichalcum Fist
+       110950017 lvl= 12101 tw_qr= d kr= False dbEN= Expert&#x27;s Orichalcum Fist
+  TARGET: Expert's Orichalcum Gloves | 匠人奥里哈康手套 | factions: ['天族', '魔族']
+       210550015 lvl= 60 tw_qr= l kr= False dbEN= Expert&#x27;s Orichalcum Gloves
+       210550017 lvl= 70 tw_qr= d kr= False dbEN= Expert&#x27;s Orichalcum Gloves
+  TARGET: Expert's Orichalcum Greatsword | 匠人奥里哈康巨剑 | factions: ['天族', '魔族']
+       110150015 lvl= 60 tw_qr= l kr= False dbEN= Expert&#x27;s Orichalcum Greatsword
+       110150017 lvl= 70 tw_qr= d kr= False dbEN= Expert&#x27;s Orichalcum Greatsword
+  TARGET: Expert's Orichalcum Greaves | 匠人奥里哈康腿甲 | factions: ['天族', '魔族']
+       210250015 lvl= 60 tw_qr= l kr= False dbEN= Expert&#x27;s Orichalcum Greaves
+       210250017 lvl= 70 tw_qr= d kr= False dbEN= Expert&#x27;s Orichalcum Greaves
+  TARGET: Expert's Orichalcum Guard | 匠人奥里哈康臂甲 | factions: ['天族', '魔族']
+       115050015 lvl= 11507 tw_qr= l kr= False dbEN= Expert&#x27;s Orichalcum Guard
+       115050017 lvl= 70 tw_qr= d kr= False dbEN= Expert&#x27;s Orichalcum Guard
+  TARGET: Expert's Orichalcum Helm | 匠人奥里哈康头盔 | factions: ['天族', '魔族']
+       210350015 lvl= 60 tw_qr= l kr= False dbEN= Expert&#x27;s Orichalcum Helm
+       210350017 lvl= 12106 tw_qr= d kr= False dbEN= Expert&#x27;s Orichalcum Helm
+  TARGET: Expert's Orichalcum Longsword | 匠人奥里哈康长剑 | factions: ['天族', '魔族']
+       110250015 lvl= 60 tw_qr= l kr= False dbEN= Expert&#x27;s Orichalcum Longsword
+       110250017 lvl= 12102 tw_qr= d kr= False dbEN= Expert&#x27;s Orichalcum Longsword
+  TARGET: Expert's Orichalcum Mace | 匠人奥里哈康钉锤 | factions: ['天族', '魔族']
+       110750015 lvl= 60 tw_qr= l kr= False dbEN= Expert&#x27;s Orichalcum Mace
+       110750017 lvl= 70 tw_qr= d kr= False dbEN= Expert&#x27;s Orichalcum Mace
+  TARGET: Expert's Orichalcum Pauldrons | 匠人奥里哈康肩甲 | factions: ['天族', '魔族']
+       210450015 lvl= 60 tw_qr= l kr= False dbEN= Expert&#x27;s Orichalcum Pauldrons
+       210450017 lvl= 70 tw_qr= d kr= False dbEN= Expert&#x27;s Orichalcum Pauldrons
+  TARGET: Expert's Ruby Necklace | 匠人红宝石项链 | factions: ['天族', '魔族']
+       310150011 lvl= 11101 tw_qr= l kr= False dbEN= Expert&#x27;s Ruby Necklace
+       310150013 lvl= 70 tw_qr= d kr= False dbEN= Expert&#x27;s Ruby Necklace
+  TARGET: Expert's Sapphire Ring | 匠人蓝宝石戒指 | factions: ['天族', '魔族']
+       310350011 lvl= 60 tw_qr= l kr= False dbEN= Expert&#x27;s Sapphire Ring
+       310350013 lvl= 70 tw_qr= d kr= False dbEN= Expert&#x27;s Sapphire Ring
+  TARGET: Expert's Truth Orb | 匠人真实法珠 | factions: ['天族', '魔族']
+       110650015 lvl= 60 tw_qr= l kr= False dbEN= Expert&#x27;s Truth Orb
+       110650017 lvl= 70 tw_qr= d kr= False dbEN= Expert&#x27;s Truth Orb
+  TARGET: Expert's Truth Spellbook | 匠人真实魔法书 | factions: ['天族', '魔族']
+       110550015 lvl= 60 tw_qr= l kr= False dbEN= Expert&#x27;s Truth Spellbook
+       110550017 lvl= 70 tw_qr= d kr= False dbEN= Expert&#x27;s Truth Spellbook
+  TARGET: Orichalcum Boots | 奥里哈康长靴 | factions: ['天族', '魔族']
+       210660023 lvl= 60 tw_qr= l kr= False dbEN= Orichalcum Boots
+       210660024 lvl= 12108 tw_qr= d kr= False dbEN= Orichalcum Boots
+  TARGET: Orichalcum Breastplate | 奥里哈康胸甲 | factions: ['天族', '魔族']
+       210160023 lvl= 60 tw_qr= l kr= False dbEN= Orichalcum Breastplate
+       210160024 lvl= 70 tw_qr= d kr= False dbEN= Orichalcum Breastplate
+  TARGET: Orichalcum Cloak | 奥里哈康披风 | factions: ['天族', '魔族']
+       210760023 lvl= 60 tw_qr= l kr= False dbEN= Orichalcum Cloak
+       210760024 lvl= 12102 tw_qr= d kr= False dbEN= Orichalcum Cloak
+  TARGET: Orichalcum Dagger | 奥里哈康短剑 | factions: ['天族', '魔族']
+       110360023 lvl= 60 tw_qr= l kr= False dbEN= Orichalcum Dagger
+       110360024 lvl= 12204 tw_qr= d kr= False dbEN= Orichalcum Dagger
+  TARGET: Orichalcum Fist | 奥里哈康拳套 | factions: ['天族', '魔族']
+       110960023 lvl= 60 tw_qr= l kr= False dbEN= Orichalcum Fist
+       110960024 lvl= 70 tw_qr= d kr= False dbEN= Orichalcum Fist
+  TARGET: Orichalcum Gloves | 奥里哈康手套 | factions: ['天族', '魔族']
+       210560023 lvl= 60 tw_qr= l kr= False dbEN= Orichalcum Gloves
+       210560024 lvl= 70 tw_qr= d kr= False dbEN= Orichalcum Gloves
+  TARGET: Orichalcum Greatsword | 奥里哈康巨剑 | factions: ['天族', '魔族']
+       110160023 lvl= 60 tw_qr= l kr= False dbEN= Orichalcum Greatsword
+       110160024 lvl= 70 tw_qr= d kr= False dbEN= Orichalcum Greatsword
+  TARGET: Orichalcum Greaves | 奥里哈康腿甲 | factions: ['天族', '魔族']
+       210260023 lvl= 60 tw_qr= l kr= False dbEN= Orichalcum Greaves
+       210260024 lvl= 70 tw_qr= d kr= False dbEN= Orichalcum Greaves
+  TARGET: Orichalcum Guard | 奥里哈康臂甲 | factions: ['天族', '魔族']
+       115060023 lvl= 60 tw_qr= l kr= False dbEN= Orichalcum Guard
+       115060024 lvl= 70 tw_qr= d kr= False dbEN= Orichalcum Guard
+  TARGET: Orichalcum Helm | 奥里哈康头盔 | factions: ['天族', '魔族']
+       210360023 lvl= 60 tw_qr= l kr= False dbEN= Orichalcum Helm
+       210360024 lvl= 70 tw_qr= d kr= False dbEN= Orichalcum Helm
+  TARGET: Orichalcum Longsword | 奥里哈康长剑 | factions: ['天族', '魔族']
+       110260023 lvl= 60 tw_qr= l kr= False dbEN= Orichalcum Longsword
+       110260024 lvl= 70 tw_qr= d kr= False dbEN= Orichalcum Longsword
+  TARGET: Orichalcum Mace | 奥里哈康钉锤 | factions: ['天族', '魔族']
+       110760023 lvl= 60 tw_qr= l kr= False dbEN= Orichalcum Mace
+       110760024 lvl= 70 tw_qr= d kr= False dbEN= Orichalcum Mace
+  TARGET: Orichalcum Pauldrons | 奥里哈康肩甲 | factions: ['天族', '魔族']
+       210460023 lvl= 11304 tw_qr= l kr= False dbEN= Orichalcum Pauldrons
+       210460024 lvl= 70 tw_qr= d kr= False dbEN= Orichalcum Pauldrons
+  TARGET: Ruby Necklace | 红宝石项链 | factions: ['天族', '魔族']
+       310160017 lvl= 11101 tw_qr= l kr= False dbEN= Ruby Necklace
+       310160018 lvl= 70 tw_qr= d kr= False dbEN= Ruby Necklace
+  TARGET: Sapphire Ring | 蓝宝石戒指 | factions: ['天族', '魔族']
+       310360017 lvl= 60 tw_qr= l kr= False dbEN= Sapphire Ring
+       310360018 lvl= 70 tw_qr= d kr= False dbEN= Sapphire Ring
+  TARGET: Truth Orb | 真实法珠 | factions: ['天族', '魔族']
+       110660023 lvl= 60 tw_qr= l kr= False dbEN= Truth Orb
+       110660024 lvl= 70 tw_qr= d kr= False dbEN= Truth Orb
+  TARGET: Truth Spellbook | 真实魔法书 | factions: ['天族', '魔族']
+       110560023 lvl= 60 tw_qr= l kr= False dbEN= Truth Spellbook
+       110560024 lvl= 70 tw_qr= d kr= False dbEN= Truth Spellbook
