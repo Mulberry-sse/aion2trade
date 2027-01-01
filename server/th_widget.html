@@ -2280,6 +2280,9 @@ $("clsbtn").onclick = (e) => {
 /* ================= 遊戲輪播模式（偵測到 Aion2.exe 自動縮小） ================= */
 const MINI_H = 120;
 let AION2 = false, MINI = false, MNEXP = false, mnIdx = 0, mnTimer = null;
+/* 遊戲客户端區服: "kr"/"tw"/"gl"/null(未運行)。桌面版偵測到變化會 emit "aion2_region"。 */
+let REGION = null;
+function applyRegion(r){ REGION = r || null; window.__aion2Region = REGION; }
 function mnDraw(){
   if (!MK.cards || !MK.cards.length) return;
   const sel = MK.cards[mnIdx % MK.cards.length];
@@ -2329,6 +2332,9 @@ function applyAion(on){
 if (window.__TAURI__ && window.__TAURI__.event){
   window.__TAURI__.event.listen("aion2", e => applyAion(e.payload));
   tauriIpc("aion2_state").then(v => applyAion(v)).catch(() => {});
+  /* 區服識別(客户端路徑 VersionInfo 代号): kr/tw/gl */
+  window.__TAURI__.event.listen("aion2_region", e => applyRegion(e.payload));
+  tauriIpc("aion2_region").then(v => applyRegion(v)).catch(() => {});
 }
 /* 瀏覽器預覽鉤子: #mini 進輪播模式, #devpw 讓密碼框可打字（QA 用） */
 if (location.hash.includes("mini")) setTimeout(() => applyAion(true), 600);
